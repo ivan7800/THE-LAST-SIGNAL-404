@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.6.0-alpha · 27 de diciembre de 2026
+
+- El minuto prestado. Tres escenas, seis respuestas y consecuencias en el informe final. Nuevos objetos tridimensionales y detalles en los uniformes.
+- Madera, baldosa y roca estratificada en la estación, los recuerdos y el apeadero.
+- Pruebas de cámara y controles táctiles simulados en dos orientaciones. La campaña completa sigue teniendo 25 objetivos y la breve, 19.
+
 ## 1.5.0-alpha · 27 de diciembre de 2026
 
 - Cuatro texturas de baja resolución para Drenaje, con metal en relieve, humedad, agua y caparazón.

@@ -1,3 +1,5 @@
+import {surface} from './superficies'
+import {keepsakes,moments} from './hora'
 import {drainage,pressure} from './drenaje'
 import {haunting,notes,type Notebook} from './recuerdos'
 import {atmosphereProps} from './atmosfera'
@@ -48,6 +50,7 @@ function texture(label='',bg='#666860',ink='#f9ebce',floor=false){
  g.fillStyle=ink;g.textAlign='center';g.font='bold 30px monospace';g.fillText(label,64,78,116)
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter;return t
 }
+const ceramic=surface('ceramic'),grate=surface('tread'),wood=surface('wood'),masonry=surface('seep')
 const wall=texture(),tile=texture('','#424344','',true),steel=0x323234
 function box(x,y,z,w,h,d,c:any=steel,parent:any=scene,lit=false){
  const opt=c.isTexture?{map:c}:{color:c}
@@ -58,7 +61,7 @@ function sign(x,y,z,w,h,label,bg='#182022',ink='#ffdfab'){
  return box(x,y,z,w,h,.03,texture(label,bg,ink),scene,true)
 }
 for(let z=5;z>=-17;z-=2){
- for(let x of [-2,0,2]){box(x,-.06,z,2,.12,2,tile);box(x,3.27,z,2,.12,2,tile)}
+ for(let x of [-2,0,2]){box(x,-.06,z,2,.12,2,z<-2&&z>-10?ceramic:grate);box(x,3.27,z,2,.12,2,tile)}
  for(let s of [-1,1]){
  box(3.1*s,1.6,z,.2,3.2,2,wall)
  box(2.91*s,1.6,z-1,.17,3.2,.15)
@@ -123,6 +126,17 @@ function actor(X,Z,miner=false,rail=false){
  shape(body,0,.04,0,.39,.066,.31,0x231e21)
  box(.12,.29,.175,.128,.09,.014,0xeee3c5,body)
  box(.11,.29,.185,.07,.015,.01,0x523e36,body)
+ if(rail){
+  for(let i=0;i<3;i++)box(.125,.218-i*.036,.182,.093,.014,.013,0xc99446,body)
+  hoop(-.11,.314,.184,.044,0xe5bd59,body)
+ }else if(miner){
+  box(0,.35,.184,.33,.041,.019,0xe3b459,body)
+  for(let i=0;i<6;i++)box(-.09+i*.021,.312-i*.025,.188,.041,.035,.01,0x462e23,body)
+ }else{
+  box(.154,.297,.197,.013,.055,.008,0xb7382d,body)
+  box(.154,.297,.198,.046,.014,.008,0xb7382d,body)
+  box(-.126,.277,.189,.021,.134,.021,0x233d64,body).rotation.z=.14
+ }
  shape(body,0,.46,0,.16,.17,.15,skin)
  shape(neck,0,.12,0,.232,.31,.255,skin,1.3)
  shape(neck,0,.265,-.026,.317,.14,.319,hair,.81)
@@ -284,14 +298,14 @@ sign(1.94,1.86,-1.85,1.17,1.19,'01','#243339')
 sign(0,2.7,5.65,1.48,.44,'↓  B2','#842912').rotation.y=Math.PI
 light(0,2.1,5.35,0xff531e,3,3)
 // Lower level: pump hall, records office and seismic shaft
-const rock=texture('','#513935','',true)
+const rock=surface('slate')
 for(let j=5;j>=-17;j-=2){
  for(let u of [17,19,21,23]){
- box(u,-.09,j,2,.18,2,j<-10?rock:tile)
+ box(u,-.09,j,2,.18,2,j<-10?rock:grate)
  box(u,3.9,j,2,.18,2,tile)
  }
  for(let s of [-1,1]){
- box(20+s*4,1.93,j,.17,3.86,2,j<-10?rock:wall)
+ box(20+s*4,1.93,j,.17,3.86,2,j<-10?rock:masonry)
  box(20+s*3.4,1.93,j,.21,3.86,.22,0x612c20)
  box(20+s*.94,.012,j,.083,.017,1.76,0xe5a34d)
  if(j>0){
@@ -441,7 +455,7 @@ for(let j=5;j>=-33;j-=2){
  for(let side of [-1,1]){
   const u=40+side*radius
   box(u,2,j,.18,4,2,tunnel?rock:wall)
-  box(40+side*radius*.5,-.09,j,radius,.18,2,cave?rock:tunnel?rust:tile)
+  box(40+side*radius*.5,-.09,j,radius,.18,2,cave?rock:tunnel?rust:lab?ceramic:wood)
   box(40+side*radius*.5,4,j,radius,.18,2,tunnel?rock:tile)
   if(cave){
    for(let h=0;h<4;h++){
@@ -513,7 +527,8 @@ const lostMark=sign(40,1.73,-10.26,1.84,.58,'MURO  1972','#37352f')
 const glimpse=haunting(scene,cam,box,save,beep)
 const haunt=atmosphereProps(scene,box,sign,tube,hoop)
 const drain=drainage(scene,box,sign,hoop,steel)
-const platform=station(scene,box,sign,tile,steel)
+const insert=keepsakes(scene,box,sign,hoop,wood)
+const platform=station(scene,box,sign,ceramic,steel,masonry)
 const inspector=actor(71.3,-8,false,true)
 // Batch stationary architecture by material and room for mobile GPUs.
 const batches=new Map()
@@ -656,7 +671,7 @@ const cuts={...inserts,
 }
 function setShot(title,home){
  shot=home?'home':title.startsWith('Júlia')?'nurse':title.startsWith('Miquel')?'worker':title.startsWith('Bombas')?(choice?'worker':'lost'):title.startsWith('Casete')?'tape':title.startsWith('Pulsera')?'bed':title.startsWith('III   /   La prueba')?'void':title.startsWith('03:17')?'line':''
- shot=title.startsWith('Ferran   /')?'inspector':extraShot(title)||shot
+ shot=extraShot(title)||(title.startsWith('Ferran   /')?'inspector':shot)
  film.cue(shot,muted)
  main.dataset.scene=shot
  cutStart=performance.now();main.classList.toggle('cut',!!shot)
@@ -666,6 +681,7 @@ function direct(t){
  const {name:s,time:elapsed}=shotAt(id,clock,!!config.still)
  const a=cuts[s]
  film.animate(id,clock,!!config.still)
+ insert(s,elapsed,!!config.still)
  if(paused&&main.dataset.camera!==s)main.dataset.camera=s
  const wind=haunt(t,stage,z,!!config.still)
  faceLight.color.set(s==='inspector'?0xffbe80:s==='nurse'?0xb4e3e1:0xffce9e)
@@ -683,10 +699,15 @@ function direct(t){
  if(a){
  const k=s==='home'?.5-.5*Math.cos(elapsed*.39):1-Math.exp(-elapsed*.59)
  cam.position.set(...a[0]).lerp(new T.Vector3(...a[1]),k)
- cam.lookAt(...a[2]);cam.rotateY(cam.aspect>1.18?Math.atan(.33*cam.aspect):0)
+ if(cam.aspect<=1.18&&cam.position.x < -35){
+  const center=s==='register'?-49.79:s==='tin'?-55.91:-62.02
+  cam.position.set(center,2.38-.27*k,1.04)
+  cam.lookAt(center,.14,0)
+ }else cam.lookAt(...a[2])
+ cam.rotateY(cam.aspect>1.18?Math.atan(.33*cam.aspect):0)
  if(cam.aspect<=1.18)cam.rotateX(-.32)
  faceLight.position.copy(cam.position);faceLight.position.y+=.23
- faceLight.intensity=s==='void'?1:s==='home'?1.1+.36*Math.sin(t*1.32):1.55
+ faceLight.intensity=cam.position.x < -35?.54:s==='void'?1:s==='home'?1.1+.36*Math.sin(t*1.32):1.55
  }
  platform(t,stage,z,beep)
  inspector(t,stage===19||stage===20)
@@ -708,7 +729,7 @@ function direct(t){
 }
 
 type Entry={read:number[],order:number[],history:string[],solved:boolean,answer?:number,skipped?:boolean}
-function fresh(full=true){return {...({} as Notebook),full,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
+function fresh(full=true){return {...({} as Notebook),full,stories:{} as Record<number,number>,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
 let run=fresh(),active=false,previous=performance.now()
 function keepTime(){
  const now=performance.now()
@@ -738,9 +759,21 @@ function trace(i:number,a:string,b:string){
  const answer=run.entries[i]?.answer
  return answer===undefined?'':'\n\n'+(answer===0?a:b)
 }
+function interlude(i:number,finish:()=>void){
+ if(!run.full||run.stories?.[i]!==undefined)return finish()
+ const m=moments[i]
+ panel(m.title,m.question,[...m.labels.map((label,j)=>[label,()=>{
+  ;(run.stories??={})[i]=j
+  finish()
+ }]),['Seguir sin responder',finish]])
+}
 function report(){
  const rows=chronology.flatMap(i=>{const c=cases[i],a=run.entries[i]?.answer;return a===undefined?[]:[c.echo[a]]})
  if(run.ticket)rows.push(run.ticket==='Pau'?'Ferran encuentra un diente bajo el asiento. Esta vez lo guarda para su dueño.':'En la estación de llegada, Laia reconoce a su padre antes de que se quite el casco.')
+ moments.forEach((m,i)=>{
+  const reply=run.stories?.[i]
+  if(reply===0||reply===1)rows.push(m.after[reply])
+ })
  const marked=notes(run).filter(n=>n.trust!==undefined)
  if(marked.length)rows.push(marked.every(n=>n.trust)?'Júlia lee el cuaderno y se detiene en tu firma. «Yo te enseñé a escribir así. Tenías seis años».':marked.some(n=>n.trust)?'Dos tintas en el cuaderno. Bajo cada frase de Pau, alguien ha escrito a lápiz la fecha en que va a suceder.':'Las páginas que tachaste han quedado en blanco. Al trasluz se lee la presión de una mano diminuta. «Yo sí me acuerdo de ti».')
  panel('Después del turno',rows.join('\n\n')+'\n\nTiempo de partida   '+timing(),[['Repetir decisión',useAgain],['Menú',menu]])
@@ -843,7 +876,7 @@ function resume(data){
 function menu(){
  active=false;
  let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.5',[
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.6',[
  ...(data?[['Continuar',()=>resume(data)]]:[]),
  ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
  ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
@@ -939,7 +972,7 @@ function control(){x=0;z=4.8;yaw=pitch=0;jump(12)}
 function railway(){
  if(stage===19)return panel('Andén 2   /   Sin parada','El ascensor se abre al aire libre. Te llega el olor de la lana mojada. La máquina te devuelve un billete todavía caliente.'+trace(10,'En el canto se lee «Freno de emergencia». Te han cobrado el retraso en años.','Los dos billetes están grapados. Al separarlos queda un agujero justo donde debería ir el apellido.')+'\n\nEn la vía alguien silba la canción que tu padre tarareaba antes del derrumbe.',[['Picar el billete',()=>{chill();next()}]])
  if(stage===20){
-  const stamp=(name:string)=>{run.ticket=name;next();chill()}
+  const stamp=(name:string)=>{run.ticket=name;interlude(2,()=>{next();chill()})}
   return panel('Ferran   /   Interventor','—Conozco esa mano. Tu padre me la pasó por la ventanilla para que te subiera al tren. Tú te agarraste tan fuerte que tuve que hacer el trayecto entero de pie.\n\nSe quita el guante. Lleva cuatro pequeñas medias lunas blancas en la palma.\n\n—Cada noche bajo aquí a buscar al niño. Y cada noche me bajas tú, un poco más viejo. ¿A quién le doy el asiento?',[
    ['A Miquel',()=>stamp('Miquel')],['Al niño',()=>stamp('Pau')]])
  }
@@ -953,13 +986,13 @@ function use(){
  beep(195);if(stage>=22){underground();return}if(stage>=19){railway();return}if(stage>=13){aprilAction();return}
  switch(stage){
  case 0:panel('Registro automático   /   03:17','VOZ 1   ¿Cuántos bajasteis?\nTÚ   Cuatro.\nVOZ 1   Vuelve a contar.\n\nLa hora del sistema marca las 02:51. Faltan veintiséis minutos para que digas eso.',[['Buscar a Júlia',next]]);break
- case 1:panel('Júlia   /   Enfermería','—Me dijiste que lo desenchufara si volvía a hablar.\n—¿Al director?\n—Al altavoz, Pau.\n\nTe pone una llave en la mano. Sigue sujetándote los dedos.\n—Ayer me llamaste mamá, Pau. ¿Te acuerdas de eso?\n—El cuadro está al fondo a la derecha. Primero Clínica, después Radio y al final el Pozo.',[['Coger la llave',next]]);break
+ case 1:panel('Júlia   /   Enfermería','—Me dijiste que lo desenchufara si volvía a hablar.\n—¿Al director?\n—Al altavoz, Pau.\n\nTe pone una llave en la mano. Sigue sujetándote los dedos.\n—Ayer me llamaste mamá, Pau. ¿Te acuerdas de eso?\n—El cuadro está al fondo a la derecha. Primero Clínica, después Radio y al final el Pozo.',[['Coger la llave',()=>interlude(0,next)]]);break
  case 2:power();break
  case 3:panel('Casete 05','En la etiqueta reconoces tu letra.\n\n«Para cuando vuelva a preguntar por mí.»\n\nHay un pelo atrapado entre las dos mitades de la carcasa. Todavía está húmedo.',[['Llevar al terminal del fondo',next]]);break
  case 4:panel('Transcripción   /   Cara B','JÚLIA   Pau, si puedes oírme, mueve un dedo.\n\nSe oyen tres golpes en metal.\n\nJÚLIA   Bien. Ahora intenta abrir los ojos. Voy a quitarte las vendas.\n\nSe oye mi voz, muy cerca del micro. «Júlia, si abre los ojos, ¿qué hacemos conmigo?»',[['Volver a la cama',next]]);break
  case 5:panel('Pulsera de ingreso','PAU SERRA   /   TÉCNICO DE RADIO\n\nEl hombre de la cama te sujeta por la muñeca. Sientes tus propios dedos apretando desde el otro lado.\n\nJúlia ha dejado una nota en la mesilla. «Si vuelves a oírte en la cinta, no contestes. La última vez os despertasteis los dos».',[['Soltar la mano',next]]);break
  case 6:panel('II   /   El parte de bajas','El ascensor está abierto. Alguien ha pegado una foto al botón de la planta inferior.\n\nEn la foto, Júlia y tú sopláis las velas de una tarta. Llevas el uniforme de un hombre al que enterraste en abril.\n\nAl dorso, la fecha de mañana. Al cerrarse las puertas descubres una segunda foto pegada a la primera. En esa, Júlia sopla sola.',[['Bajar a Bombas',()=>{x=20;z=4.8;yaw=pitch=0;next()}]]);break
- case 7:panel('Miquel   /   Bombas','—¿Todavía te hace eso de los dedos?\n\nAl levantar la mano, Miquel descubre una alianza atada a la muñeca con un cordel.\n\n—Cada vez que te pregunta cuántos somos, le enseñas cuatro. Entonces me toca bajar. Hoy me gustaría cenar con vosotros.',[['Preguntar por la alianza',()=>panel('Miquel','—Mi mujer me la mandó por el montacargas. Aquí abajo se me hinchan las manos.\n\n»Busca el parte del día del derrumbe en el archivo. Tengo que enseñarle a la mutua que estaba fichado. Si no, a ella no le queda nada.',[['Buscar el parte',next]])]]);break
+ case 7:panel('Miquel   /   Bombas','—¿Todavía te hace eso de los dedos?\n\nAl levantar la mano, Miquel descubre una alianza atada a la muñeca con un cordel.\n\n—Cada vez que te pregunta cuántos somos, le enseñas cuatro. Entonces me toca bajar. Hoy me gustaría cenar con vosotros.',[['Preguntar por la alianza',()=>panel('Miquel','—Mi mujer me la mandó por el montacargas. Aquí abajo se me hinchan las manos.\n\n»Busca el parte del día del derrumbe en el archivo. Tengo que enseñarle a la mutua que estaba fichado. Si no, a ella no le queda nada.',[['Buscar el parte',()=>interlude(1,next)]])]]);break
  case 8:panel('Archivo   /   9 de abril','Dos hojas unidas por un clip oxidado.\n\n06:15   Entra el relevo. Cuatro firmas.\n06:20   Miquel baja a recoger una llave.\n06:24   Se hunde la galería.\n\nEn el margen, de tu puño y letra, «Borrar los nueve minutos. Que parezca que llegó tarde».', [['Memorizar las horas',()=>panel('9 de abril   /   06:09','Una fotografía cae de la carpeta. En la imagen duermes sobre una litera, con el uniforme de Miquel. El papel está tibio.',[['Entrar en el recuerdo',memoryStart]])]]);break
  case 9:rewind();break
  case 10:panel('III   /   La prueba','El geófono repite la voz de tu padre, el director.\n\n—Pau, si reconocemos que lo mandé bajar, nos cierran esto. Firma tú por mí.\n\nLa aguja abre una línea en el papel. Del altavoz sale el ruido de una cuchara golpeando un plato. Miquel sigue esperando la cena.',[['Emitir el parte original',()=>record(true)],['Borrar a Miquel del turno',()=>record(false)]]);break

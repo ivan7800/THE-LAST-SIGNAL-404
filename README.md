@@ -1,4 +1,10 @@
-# THE LAST SIGNAL — 404 · Alpha 1.5
+# THE LAST SIGNAL — 404 · Alpha 1.6
+
+## El minuto prestado
+
+En la campaña completa aparecen tres escenas al recoger la llave de Júlia, al terminar la conversación con Miquel en Bombas y al asignar el asiento con Ferran. Las respuestas se conservan en el guardado y tienen consecuencias en **Después del turno**. Puedes elegir **Seguir sin responder** para continuar. La versión breve evita estos diálogos adicionales.
+
+Las partidas antiguas mantienen su posición. Si ya pasaste un encuentro tendrás que volver a jugarlo desde un punto anterior para ver su escena nueva.
 
 ## El cierre
 
