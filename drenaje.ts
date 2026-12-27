@@ -149,7 +149,7 @@ export function drainage(scene:T.Scene,box,sign,hoop,steel){
  const chase=pursuit()
  let struck=false,clock=0,beat=0,side=1,last=-1,owner
  return (run,stage,dt,paused,x,z,yaw,noise,shot,elapsed,still)=>{
-  const here=stage>=22
+  const here=stage>=22&&stage<=24
   const closing=paused&&shot==='shutter',purging=paused&&shot==='purge'
   const filmTime=still?1.55:elapsed
   if(!closing)struck=false

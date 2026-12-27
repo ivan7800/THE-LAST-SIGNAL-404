@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.7.0-alpha · 27 de diciembre de 2026
+
+- La última operadora añade la planta 0, cuatro objetivos guiados y a Teresa Vidal.
+- Centralita con progreso guardado, pistas y conexión automática. La elección modifica la última llamada y el informe final.
+- Pruebas del recorrido manual y asistido, recarga tras el primer cable, cámaras y dos respuestas con controles táctiles simulados.
+
 ## 1.6.0-alpha · 27 de diciembre de 2026
 
 - El minuto prestado. Tres escenas, seis respuestas y consecuencias en el informe final. Nuevos objetos tridimensionales y detalles en los uniformes.

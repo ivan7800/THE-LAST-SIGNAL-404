@@ -3,6 +3,8 @@ import * as T from 'three'
 // Position, end of dolly and point of interest, in station coordinates.
 type Shot=[number[],number[],number[]]
 export const inserts:Record<string,Shot>={
+ operator:[[160.44,1.58,-4.41],[160.89,1.62,-5.1],[161.37,1.52,-6]],
+ switchboard:[[159.86,1.69,-10.51],[159.17,1.43,-11.01],[158.66,1.38,-12]],
  register:[[-50.26,1.52,1.04],[-49.98,1.12,.56],[-49.83,.04,0]],
  tin:[[-56.48,1.81,1.15],[-56.03,1.3,.81],[-55.94,.13,0]],
  returnTicket:[[-62.41,1.45,1.03],[-62.01,1.14,.59],[-61.94,.05,0]],
@@ -39,6 +41,8 @@ export function extraShot(title:string){
  if(title.endsWith('/   El libro de guardia'))return 'register'
  if(title.endsWith('/   La fiambrera'))return 'tin'
  if(title.endsWith('/   La vuelta'))return 'returnTicket'
+ if(title.startsWith('Teresa   /'))return 'operator'
+ if(title.startsWith('Línea 0   /'))return 'switchboard'
  if(title.startsWith('Purga   /'))return 'purge'
  if(title.startsWith('Cierre   /'))return 'shutter'
  if(title.startsWith('II   /   El parte'))return 'lift'
