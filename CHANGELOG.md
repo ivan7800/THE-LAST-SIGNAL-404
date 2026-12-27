@@ -1,5 +1,12 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.5.0-alpha · 27 de diciembre de 2026
+
+- Cuatro texturas de baja resolución para Drenaje, con metal en relieve, humedad, agua y caparazón.
+- Patas articuladas por parejas, dos filas de dientes y movimiento ondulante de las larvas.
+- Planos de válvula, criatura y reja. Golpe espacial sincronizado con el cierre. Goteo y ondas sobre el canal.
+- Pruebas de cámara fija, transición entre planos y reproducción única del golpe.
+
 ## 1.4.0-alpha · 27 de diciembre de 2026
 
 - Drenaje, pasarela de la galería B3 y montacargas. Tres objetivos en la ruta completa.

@@ -3,6 +3,9 @@ import * as T from 'three'
 // Position, end of dolly and point of interest, in station coordinates.
 type Shot=[number[],number[],number[]]
 export const inserts:Record<string,Shot>={
+ valve:[[109.68,1.57,1.64],[109.24,1.35,1.12],[108.78,1.35,.24]],
+ maw:[[109.52,.68,-2.36],[109.92,1.08,-3.22],[110,1,-4.75]],
+ shutter:[[110.43,1.14,-20.3],[110.03,.86,-19.58],[109.72,.69,-18.46]],
  incoming:[[-.98,1.67,1.7],[-.44,1.28,1.12],[-.675,1.06,.58]],
  lift:[[.84,1.36,3.04],[.06,1.86,3.88],[0,1.56,5.75]],
  face:[[20.62,1.58,2.1],[21,1.61,1.89],[21.54,1.62,1.1]],
@@ -18,7 +21,7 @@ export const inserts:Record<string,Shot>={
  shaft:[[.48,1.23,3.37],[.02,1.34,4.27],[0,1.43,5.73]],
 }
 const sequences:Record<string,[string,number,string?]>={
- lift:['lift',4,'line'],tape:['tape',3.3,'lock'],bed:['bed',4,'ward'],
+ purge:['valve',2.45,'maw'],lift:['lift',4,'line'],tape:['tape',3.3,'lock'],bed:['bed',4,'ward'],
  worker:['worker',4.2,'face'],line:['incoming',4.3,'line'],
  collapse:['collapse',3.9,'pit'],void:['void',4.5,'record'],reel:['reel',3.2,'bed'],
  returnWard:['returnWard',3.8,'ward'],shaft:['shaft',4.8,'disconnected'],
@@ -30,6 +33,8 @@ export function shotAt(id:string,t:number,still:boolean){
  return second&&t>=cut?{name:second,time:t-cut}:{name:first,time:t}
 }
 export function extraShot(title:string){
+ if(title.startsWith('Purga   /'))return 'purge'
+ if(title.startsWith('Cierre   /'))return 'shutter'
  if(title.startsWith('II   /   El parte'))return 'lift'
  if(title.startsWith('Galería   /'))return 'mine'
  if(title.startsWith('Cavidad   /'))return 'collapse'
