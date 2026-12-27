@@ -27,3 +27,4 @@ jobs:
       - run: node recuerdos.cjs
       - run: node drenaje.cjs
       - run: node hora.cjs
+      - run: node central.cjs

@@ -1,4 +1,10 @@
-# THE LAST SIGNAL — 404 · Alpha 1.6
+# THE LAST SIGNAL — 404 · Alpha 1.7
+
+## La última operadora
+
+En la campaña completa, el montacargas de Drenaje se detiene en la planta 0. Lee la placa de la izquierda y sigue el cable rojo hasta Teresa. La Bolsa conserva sus instrucciones. En la centralita puedes pedir una pista o usar **Conectar automáticamente**. El juego guarda cada enlace correcto y te deja decidir qué hacer con la llamada.
+
+Las partidas que ya están en la última llamada conservan su posición. Para ver la planta nueva hace falta un guardado anterior a la salida de Drenaje o una partida nueva. La versión breve conserva sus 19 objetivos.
 
 ## El minuto prestado
 
@@ -88,7 +94,7 @@ El juego guarda el estado en el navegador al avanzar y al entrar en pausa. **Par
 |---|---|
 | game.ts | Escenas, personajes, interacción y campaña |
 | ecos.ts | Sucesos ambientales y reacciones a la historia |
-| guia.ts | Trayectos, puertas y pistas de los 25 objetivos de la campaña completa |
+| guia.ts | Trayectos, puertas y pistas de los 29 objetivos de la campaña completa |
 | motor.ts | Inicialización gráfica, perfiles, controles y diagnóstico |
 | guardado.ts | Lectura, validación, copia y recuperación |
 | casos.ts y mesas.ts | Guion de las investigaciones y mecanismos |
@@ -138,7 +144,7 @@ Con Node 24 ejecuta npm ci y después npm run build.
 Para reproducir el recorrido en Linux, ejecuta npm test desde la raíz con Python 3 disponible y el puerto 8091 libre. La prueba usa Chromium con tiempo simulado y omite el renderizado para comprobar la lógica. Requiere un entorno aislado para el navegador sin sandbox. No mide rendimiento.
 
 ## Alcance
-Dos plantas, un recuerdo jugable, el apeadero y Drenaje, veinticinco objetivos de exploración, tres puzles de la ruta original más once investigaciones, decisiones y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Tres personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento. Pendientes las pruebas en dispositivos físicos y la campaña extendida.
+Tres plantas, un recuerdo jugable, el apeadero y Drenaje, veintinueve objetivos de exploración, cuatro puzles de ruta y once investigaciones, decisiones y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Cuatro personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento. Pendientes las pruebas en dispositivos físicos y la campaña extendida.
 
 ## Alpha 0.2
 El guardado de 0.1 se conserva por separado porque ha cambiado la secuencia de objetivos. Para acceder a la segunda planta, vuelve desde Clínica a Control y sigue hasta el ascensor al fondo. En la planta inferior mantén el centro del pasillo al regresar desde el pozo. Los muebles tienen colisión. Hay que acercarse y mirar hacia el objetivo para interactuar.
