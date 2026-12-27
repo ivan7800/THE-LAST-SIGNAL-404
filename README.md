@@ -1,4 +1,10 @@
-# THE LAST SIGNAL — 404 · Alpha 0.9
+# THE LAST SIGNAL — 404 · Alpha 1.0
+
+## El tren de las seis
+
+En la campaña completa hay tres expedientes nuevos en Archivo, Laboratorio y la segunda visita a Bombas. Las elecciones dejan pistas en el siguiente expediente. Si ya pasaste por esos puntos, puedes seguir tu partida o empezar otra para ver el arco entero.
+
+Pausa y el informe final separan el tiempo dedicado a los expedientes del resto del recorrido. El tiempo acumulado antes de esta versión aparece sin desglose. La medición es local y no descuenta la inactividad con la ventana enfocada.
 
 [Jugar en GitHub Pages](https://ivan7800.github.io/THE-LAST-SIGNAL-404/) · [Comprobar el dispositivo](https://ivan7800.github.io/THE-LAST-SIGNAL-404/comprobar.html) · [Cambios](CHANGELOG.md)
 
@@ -23,14 +29,14 @@ En Control, ve a la pantalla verde de la izquierda. Si elegiste Nueva partida, s
 3. Resuelve el mecanismo. Pista te indica un movimiento desde tu posición. También puedes pulsar Saltar y confirmar.
 4. Escoge tu respuesta y pulsa Volver al turno. El diálogo te indicará el objetivo siguiente.
 
-La opción Versión breve conserva los escenarios y omite los ocho expedientes. Empezar de nuevo reemplaza la partida actual y guarda una copia rotativa.
+La opción Versión breve conserva los escenarios y omite los once expedientes. Empezar de nuevo reemplaza la partida actual y guarda una copia rotativa.
 ## Ecos de la estación
 
 Hay seis sucesos ambientales nuevos. Algunos dependen de la dirección en la que miras y de lo que decidiste en la centralita o en el pozo. Los mensajes de ambiente en cursiva no son órdenes. La flecha y el objetivo superior siguen indicando el camino. No hay que perseguir las apariciones. Se conserva el formato de guardado de 0.7.
 
 ## Empezar
 
-Entra en **Nueva partida** para investigar los ocho expedientes. **Versión breve** recorre la estación sin los expedientes adicionales. **Continuar** lee el progreso del navegador, incluido el formato de la Alpha 0.5. Si vienes del ZIP local, el navegador separa ese guardado del de GitHub Pages.
+Entra en **Nueva partida** para investigar los once expedientes. **Versión breve** recorre la estación sin los expedientes adicionales. **Continuar** lee el progreso del navegador, incluido el formato de la Alpha 0.5. Si vienes del ZIP local, el navegador separa ese guardado del de GitHub Pages.
 
 Desde **Opciones** puedes escoger Rendimiento (240 líneas, sin sombras dinámicas), Clásico (320) o Detalle (480). Cambia la sensibilidad, la zona muerta del mando y el eje vertical. Usa Pantalla completa si el navegador lo permite. Si falla el arranque, abre el diagnóstico y comprueba la disponibilidad de WebGL 2.
 
@@ -82,7 +88,7 @@ El botón Guardar y salir vuelve al escenario. Interactúa de nuevo con el mismo
 
 Pausa y el final muestran tiempo de partida. Incluye la lectura con la ventana activa, excluye la pausa y las pestañas ocultas. Es un contador local aproximado, sin telemetría remota. Para calibrar la duración, registra el tiempo de llegada a cada bloque y los saltos utilizados en primeras partidas sin guía.
 
-El contenido de los casos está en casos.ts y las reglas de los ocho mecanismos en mesas.ts. Para generar game.js usa el comando indicado en Desarrollo. El juego compilado incluye ambos módulos. La comprobación de la campaña completa con bash run.sh usa un solucionador y no sirve para estimar la duración humana. node resume.cjs comprueba en un navegador táctil emulado que se puede recuperar un expediente a medias.
+El contenido de los casos está en casos.ts y las reglas de los once mecanismos en mesas.ts. Para generar game.js usa el comando indicado en Desarrollo. El juego compilado incluye ambos módulos. La comprobación de la campaña completa con bash run.sh usa un solucionador y no sirve para estimar la duración humana. node resume.cjs comprueba en un navegador táctil emulado que se puede recuperar un expediente a medias.
 
 Descomprime el ZIP y abre index.html con un navegador moderno con WebGL 2. El guardado depende del almacenamiento local del navegador y puede variar al abrir archivos locales. Nueva partida sobrescribe el único guardado.
 
@@ -96,7 +102,7 @@ Con Node 24 ejecuta npm ci y después npm run build.
 Para reproducir el recorrido en Linux, ejecuta npm test desde la raíz con Python 3 disponible y el puerto 8091 libre. La prueba usa Chromium con tiempo simulado y omite el renderizado para comprobar la lógica. Requiere un entorno aislado para el navegador sin sandbox. No mide rendimiento.
 
 ## Alcance
-Once zonas entre dos plantas y un recuerdo jugable, diecinueve objetivos de exploración, tres puzles de la ruta original más ocho investigaciones, una decisión y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Dos personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento. Pendientes las pruebas en dispositivos físicos y la campaña extendida.
+Once zonas entre dos plantas y un recuerdo jugable, diecinueve objetivos de exploración, tres puzles de la ruta original más once investigaciones, una decisión y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Dos personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento. Pendientes las pruebas en dispositivos físicos y la campaña extendida.
 
 ## Alpha 0.2
 El guardado de 0.1 se conserva por separado porque ha cambiado la secuencia de objetivos. Para acceder a la segunda planta, vuelve desde Clínica a Control y sigue hasta el ascensor al fondo. En la planta inferior mantén el centro del pasillo al regresar desde el pozo. Los muebles tienen colisión. Hay que acercarse y mirar hacia el objetivo para interactuar.

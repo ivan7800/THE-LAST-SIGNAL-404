@@ -648,15 +648,20 @@ function direct(t){
 }
 
 type Entry={read:number[],order:number[],history:string[],solved:boolean,answer?:number,skipped?:boolean}
-function fresh(full=true){return {full,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
+function fresh(full=true){return {full,caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
 let run=fresh(),active=false,previous=performance.now()
 function keepTime(){
  const now=performance.now()
- if(active&&document.hasFocus()&&!document.hidden&&!run.finished)run.elapsed+=Math.min(now-previous,2000)
+ if(active&&document.hasFocus()&&!document.hidden&&!run.finished){
+  const dt=Math.max(0,Math.min(now-previous,2000))
+  run.elapsed+=dt
+  const bucket=paused&&main.classList.contains('case')?'caseMs':'otherMs'
+  run[bucket]=(run[bucket]||0)+dt
+ }
  previous=now
 }
-function duration(){
- const n=Math.floor(run.elapsed/1000)
+function duration(ms=run.elapsed){
+ const n=Math.floor(ms/1000)
  return Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s'
 }
 function start(full){
@@ -664,9 +669,18 @@ function start(full){
  choice=stage=x=yaw=pitch=0;z=4.8;save(true)
  panel('Día 183','Llevas seis meses anotando temblores. Esta noche la aguja del sismógrafo ha escrito tu nombre.\n\nEl monitor verde de la izquierda se ha encendido solo.\n\nGira hasta que la flecha apunte hacia arriba. Avanza con W, el stick izquierdo o ▲. Al llegar, usa E, A o el botón Usar. Para ver el siguiente paso, pulsa Ayuda (H / RB).'+(full?'\n\nCuando abras un expediente, sigue el paso resaltado. Puedes pedir pistas y saltar el puzle.':''),[['Levantarme',play]])
 }
+const chronology=[0,1,2,3,8,4,9,5,6,10,7]
+function timing(){
+ const a=run.caseMs||0,b=run.otherMs||0,old=run.elapsed-a-b
+ return duration()+'   ·   Expedientes '+duration(a)+'   ·   Recorrido y escenas '+duration(b)+(old>=1000?'   ·   Sin desglose '+duration(old):'')
+}
+function trace(i:number,a:string,b:string){
+ const answer=run.entries[i]?.answer
+ return answer===undefined?'':'\n\n'+(answer===0?a:b)
+}
 function report(){
- const rows=cases.flatMap((c,i)=>{const a=run.entries[i]?.answer;return a===undefined?[]:[c.echo[a]]})
- panel('Después del turno',rows.join('\n\n')+'\n\nTiempo de partida   '+duration(),[['Repetir decisión',useAgain],['Menú',menu]])
+ const rows=chronology.flatMap(i=>{const c=cases[i],a=run.entries[i]?.answer;return a===undefined?[]:[c.echo[a]]})
+ panel('Después del turno',rows.join('\n\n')+'\n\nTiempo de partida   '+timing(),[['Repetir decisión',useAgain],['Menú',menu]])
 }
 const layout=[[2,0,3,1],[1,3,2,0],[3,1,0,2],[2,3,1,0]]
 function investigate(i:number){
@@ -674,7 +688,7 @@ function investigate(i:number){
  const show=(title,body,options,task='',primary='')=>{
   panel(title,body,options)
   main.classList.add('case')
-  main.querySelector('small')!.textContent='VALLFOSCA   /   '+String(i+1).padStart(2,'0')+' DE 08    ·    '+duration()
+  main.querySelector('small')!.textContent='VALLFOSCA   /   '+String(chronology.indexOf(i)+1).padStart(2,'0')+' DE '+cases.length+'    ·    '+duration()
   if(task){
    const guideText=document.createElement('div')
    guideText.className='guidance';guideText.textContent=task
@@ -689,7 +703,7 @@ function investigate(i:number){
  const title=j=>c.records[j][0]
  const order=layout[i%4]
  function hub(){
-  show(c.title,c.intro+'\n\n'+e.read.length+' de 4 fragmentos leídos. '+(e.read.length===4?c.prompt:'Abre los fragmentos en el orden que prefieras.'),[
+  show(c.title,c.intro+(i===9?trace(8,'La foto del bolsillo cruje. En ella, el viejo ya lleva puesto el zapato.','En el cristal de la puerta, el niño descalzo te hace sitio en el taburete.'):i===10?trace(9,'La llave se engancha en la rejilla. Dos orejas de conejo asoman entre los barrotes.','Algo cojea por el andén. Cada dos pasos oyes el golpe de un pie desnudo.'):i===7?trace(10,'Laia te pregunta si has visto bajar a su padre. Dice que lleva media hora esperando en el andén.','En el segundo billete aparece un nombre escrito a lápiz. Laia Serra.'): '')+'\n\n'+e.read.length+' de 4 fragmentos leídos. '+(e.read.length===4?c.prompt:'Abre los fragmentos en el orden que prefieras.'),[
   ...order.map(j=>[(e.read.includes(j)?'✓  ':'')+title(j),()=>page(j)]),
   ...(e.read.length===4?[[e.solved?'Tomar decisión':e.order.length===4?'Abrir mecanismo':'Ordenar fragmentos',()=>e.solved?decide():e.order.length===4?board():sort()]]:[]),
   ['Guardar y salir',play]],e.read.length<4?'1 / 4 · Lee los fragmentos sin marcar.':'2 / 4 · Pulsa Ordenar fragmentos para continuar.',e.read.length<4?title(order.find(j=>!e.read.includes(j))):'Ordenar fragmentos')
@@ -728,7 +742,7 @@ function investigate(i:number){
 }
 function archive(){
  const found=cases.flatMap((c,i)=>run.entries[i]?.read.length?[[c.title,()=>panel(c.title,'Elige un fragmento.',[...run.entries[i].read.map(j=>[c.records[j][0],()=>panel(c.records[j][0],c.records[j][1],[['Expedientes',archive]])]),['Volver',archive]])]]:[])
- panel('Expedientes',found.length?'Tiempo de partida   '+duration():'No has abierto ningún expediente.',[...found,['Cerrar',play]])
+ panel('Expedientes',found.length?'Tiempo de partida   '+timing():'No has abierto ningún expediente.',[...found,['Cerrar',play]])
 }
 
 function play(){
@@ -766,7 +780,7 @@ function resume(data){
 function menu(){
  active=false;
  let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 0.9',[
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.0',[
  ...(data?[['Continuar',()=>resume(data)]]:[]),
  ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
  ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
@@ -778,7 +792,7 @@ function pause(){
  if(paused)return
  active=false;save();options()
 }
-function options(){panel('Pausa',goals[stage]+' / '+duration(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Ayuda de ruta',explain],['Menú',menu]])}
+function options(){panel('Pausa',goals[stage]+' / '+timing(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Ayuda de ruta',explain],['Menú',menu]])}
 const goals=['Lee el monitor verde de Control','Habla con Júlia en Clínica','Restablece la corriente en el panel A B C','Busca REC 05 en Radio','Escucha la cinta en ON AIR','Vuelve a la cama de Clínica','Ve al ascensor al fondo de Control','Habla con Miquel a la derecha','Lee las actas a la izquierda en Archivo','Rebobina en el monitor de la derecha','Activa el geófono al final del Pozo','Da media vuelta y vuelve a Bombas','Regresa al monitor de Control']
 const targets=[[-1.6,.4],[-1.52,-4.75],[1.86,-9.3],[-2,-13],[0,-16.7],[-2,-7.7],[0,5.86],[21.54,1.1],[18.47,-5.7],[21.54,-8.92],[20,-16.3],[21.54,1.1],[-1.6,.4]]
 goals.push('Abril · Examina la foto de la litera izquierda','Lee el recibo de la derecha en Comedor','Abre la caja de la izquierda en Laboratorio','Encuentra a Miquel en la galería','Usa la llave en la cavidad','Da media vuelta y vuelve al muro del comedor')

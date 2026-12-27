@@ -44,3 +44,17 @@ export function guide(b:Board,start:string){
  }
  return null
 }
+
+boards.push(
+ {name:'La ampliadora',rule:'Deja los tres tiempos en 4, 2 y 3. Cada pulsación suma un segundo a los canales indicados. Después del 5 vuelve el 0.',start:'000',win:s=>s==='423',
+ view:s=>'Rojo   '+s[0]+'     Verde   '+s[1]+'     Azul   '+s[2],
+ moves:s=>['Rojo y verde','Verde y azul','Solo azul'].map((l,i)=>[l,pairs(s).map((v,j)=>j===i||j===i+1?(v+1)%6:v).join('')])},
+ {name:'La consigna',rule:'Forma 418. Girar una rueda suma 1 y resta 1 a la de su derecha. La última solo gira ella misma. Las cifras van de 0 a 9.',start:'396',win:s=>s==='418',
+ view:s=>'Cierre   '+s.split('').join('  ·  '),
+ moves:s=>['Izquierda','Centro','Derecha'].map((l,i)=>[l,pairs(s).map((v,j)=>(v+10+Number(i===j)-Number(j===i+1))%10).join('')])},
+ {name:'Vía muerta',rule:'Lleva la locomotora al extremo derecho con los coches en orden 1, 2, 3, 4. Puedes intercambiar la locomotora con un vecino o pasar el primer vehículo al final por la vía auxiliar o permutar los dos primeros.',start:'314L2',win:s=>s==='1234L',
+ view:s=>'Andén    '+s.split('').join(' — ')+'    Salida\nL = locomotora',
+ moves:s=>{const i=s.indexOf('L'),m:[string,string][]=[['Permutar',swap(s,0,1)],['Vía auxiliar',s.slice(1)+s[0]]]
+ if(i)m.push(['Retroceder',swap(s,i,i-1)])
+ if(i<4)m.push(['Avanzar',swap(s,i,i+1)])
+ return m}})

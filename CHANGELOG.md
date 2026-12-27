@@ -1,5 +1,10 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.0.0-alpha · 27 de diciembre de 2026
+
+- El hombre del fotomatón, Objetos perdidos y El tren de las seis. Doce fragmentos y tres mecanismos con pistas.
+- Decisiones enlazadas, numeración cronológica y desglose de tiempo compatible con partidas anteriores.
+
 ## 0.9.0-alpha · 27 de diciembre de 2026
 
 - Nuevos encuadres para las investigaciones y los tres desenlaces. Opción de cámara fija.
