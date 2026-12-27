@@ -1,41 +1,43 @@
-Alpha 0.6 · 27/12/2026 · Chromium Linux automatizado. La ruta lógica usa tiempo controlado sin renderizado. Pruebas independientes con WebGL por software. Sin pruebas físicas ni medición de duración.
-01 / Lee el monitor verde de Control [ E ] INTERACTUAR
+Alpha 0.7 · Chromium automatizado en Linux. Ruta manual y guiada con tiempo simulado sin renderizado. Pruebas independientes con WebGL por software. Sin validación en hardware físico.
+1 / 19   ·   Control     Lee el monitor verde Abrir investigación · E · Usar
 Resuelto La niña de la línea tres La centralita
-02 / Habla con Júlia en Clínica [ E ] INTERACTUAR
-03 / Restablece la corriente en el panel A B C [ E ] INTERACTUAR
+2 / 19   ·   Clínica     Habla con Júlia Interactuar · E · Usar
+3 / 19   ·   Clínica     Activa el panel A B C Abrir investigación · E · Usar
 Resuelto Los siete minutos de Júlia El reloj de guardia
-04 / Busca REC 05 en Radio [ E ] INTERACTUAR
-05 / Escucha la cinta en ON AIR [ E ] INTERACTUAR
+4 / 19   ·   Radio     Recoge la cinta REC 05 Interactuar · E · Usar
+5 / 19   ·   Radio     Reproduce la cinta Abrir investigación · E · Usar
 Resuelto El hombre que grababa los domingos La cinta cortada
-06 / Vuelve a la cama de Clínica [ E ] INTERACTUAR
-07 / Ve al ascensor al fondo de Control [ E ] INTERACTUAR
-08 / Habla con Miquel a la derecha [ E ] INTERACTUAR
+6 / 19   ·   Clínica     Examina la cama Interactuar · E · Usar
+7 / 19   ·   Control     Baja en el ascensor Interactuar · E · Usar
+8 / 19   ·   Bombas     Habla con Miquel Abrir investigación · E · Usar
 Resuelto Una nómina de menos El último puente
-09 / Lee las actas a la izquierda en Archivo [ E ] INTERACTUAR
-10 / Abril · Examina la foto de la litera izquierda [ E ] INTERACTUAR
-11 / Lee el recibo de la derecha en Comedor [ E ] INTERACTUAR
+9 / 19   ·   Archivo     Lee las actas Interactuar · E · Usar
+10 / 19   ·   Dormitorio     Examina la fotografía Interactuar · E · Usar
+11 / 19   ·   Comedor     Recoge el recibo Abrir investigación · E · Usar
 Resuelto La mesa de los que faltan La receta de Mercè
-12 / Abre la caja de la izquierda en Laboratorio [ E ] INTERACTUAR
-13 / Encuentra a Miquel en la galería [ E ] INTERACTUAR
+12 / 19   ·   Laboratorio     Abre la caja de negativos Interactuar · E · Usar
+13 / 19   ·   Galería     Busca a Miquel Abrir investigación · E · Usar
 Resuelto El día que la roca aprendió a hablar Los raíles
-14 / Usa la llave en la cavidad [ E ] INTERACTUAR
-15 / Da media vuelta y vuelve al muro del comedor [ E ] INTERACTUAR
-16 / Rebobina en el monitor de la derecha [ E ] INTERACTUAR
-17 / Activa el geófono al final del Pozo [ E ] INTERACTUAR
+14 / 19   ·   Cavidad     Gira la llave Interactuar · E · Usar
+15 / 19   ·   Laboratorio     Regresa al comedor Interactuar · E · Usar
+16 / 19   ·   Archivo     Rebobina la cinta Interactuar · E · Usar
+17 / 19   ·   Pozo     Activa el geófono Abrir investigación · E · Usar
 Resuelto La declaración de tu padre Los fusibles del pozo
-18 / Da media vuelta y vuelve a Bombas [ E ] INTERACTUAR
-19 / Regresa al monitor de Control [ E ] INTERACTUAR
+18 / 19   ·   Bombas     Vuelve junto a las bombas Interactuar · E · Usar
+19 / 19   ·   Control     Contesta la llamada Abrir investigación · E · Usar
 Resuelto El último abonado La última bobina
 I / Alta médica
 II / Relevo
 III / Línea muerta
 Offline, rango de audio, opciones, carga antigua y copia recuperada OK
 Diagnóstico sin WebGL OK
+Guía hasta 19 objetivos + cancelación manual OK
 Touch: portrait, rotation, movement and interaction OK
+Ayuda táctil y LB, RB simulados OK
 Simulated pad: left stick, A, Start and D-pad OK
+Táctil, recuperación del cableado y salto voluntario OK
 [
-  [ 'turno.mp3', 42, 1.945961, undefined ],
-  [ 'eco.mp3', 9, 1.689938, undefined ]
+  [ 'turno.mp3', 42, 2.175422, undefined ],
+  [ 'eco.mp3', 9, 1.663345, undefined ]
 ]
 Audio local y silencio OK
-Táctil, recuperación del cableado y salto voluntario OK
