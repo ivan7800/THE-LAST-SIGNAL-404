@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.8.0-alpha · 27 de diciembre de 2026
+
+- Nuevo menú principal con ubicación y tiempo de partida. Prólogo opcional de tres escenas.
+- Ocho capítulos con puntos de entrada y decisiones guardadas al avanzar en la campaña completa. Alternativa predefinida para capítulos aún sin registro.
+- Guardado de repetición independiente, con reanudación. Pruebas de aislamiento, menú adaptable, cámaras y decisiones.
+
 ## 1.7.0-alpha · 27 de diciembre de 2026
 
 - La última operadora añade la planta 0, cuatro objetivos guiados y a Teresa Vidal.

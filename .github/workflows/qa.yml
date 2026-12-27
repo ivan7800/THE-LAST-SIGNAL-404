@@ -28,3 +28,4 @@ jobs:
       - run: node drenaje.cjs
       - run: node hora.cjs
       - run: node central.cjs
+      - run: node capitulos.cjs

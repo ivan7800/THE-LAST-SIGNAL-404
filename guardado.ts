@@ -26,3 +26,14 @@ export function restore(){
  if(previous)write(previous,true)
  return previous
 }
+
+// Chapter starts and replay progress never rotate the campaign backup.
+const replayKey=key+'.replay'
+function slot(id?:number){return id===undefined?replayKey:key+'.chapter.'+id}
+export function readSide(id?:number){
+ try{return decode(localStorage.getItem(slot(id)))}catch{return null}
+}
+export function writeSide(snapshot:any[],id?:number){
+ try{localStorage.setItem(slot(id),JSON.stringify(snapshot))}
+ catch{notice('No hay espacio para guardar el capítulo. La partida principal está intacta.')}
+}
