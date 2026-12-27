@@ -1,12 +1,11 @@
+import {graphics,config,profiles,change,sensitivity,vertical,deadzones,axis as stick,fullScreen,notice} from './motor'
+import {read,write,restore,key} from './guardado'
 import {cases} from './casos'
 import {boards,guide} from './mesas'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 const $=(s:string)=>document.querySelector(s) as HTMLElement
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.04,36),r=new T.WebGLRenderer()
-document.body.prepend(r.domElement)
-onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(Math.round(320*cam.aspect),320,false)}
-window.dispatchEvent(new Event('resize'))
+const {scene,cam,r}=graphics()
 scene.fog=new T.FogExp2(0x140e14,.083)
 scene.background=new T.Color(0x140e14)
 scene.add(new T.HemisphereLight(0xffead5,0x765762,.85))
@@ -357,7 +356,7 @@ const lampBeam=new T.SpotLight(0xffe6ae,0,13,.4,.57,1.3)
 scene.add(lampBeam,lampBeam.target)
 lampBeam.castShadow=true;lampBeam.shadow.mapSize.set(512,512)
 lampBeam.shadow.bias=-.0006;lampBeam.shadow.normalBias=.02
-r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
+r.shadowMap.type=T.PCFShadowMap
 for(let j=5;j>=-33;j-=2){
  const cave=j<-25,tunnel=j<-17,lab=j<-9
  const radius=cave?5:tunnel?2:3.6
@@ -463,7 +462,7 @@ scene.traverse(node=>{
  }
 })
 let x=0,z=4.8,yaw=0,pitch=0,stage=0,paused=true,keys={},ac,gain,muted=false,choice=0
-const main=$('main'),hud=$('#hud'),key='tls404.2'
+const main=$('main'),hud=$('#hud')
 let torch=false,turned=false,april=false
 const score=new Audio('turno.mp3'),breath=new Audio('eco.mp3')
 score.loop=true
@@ -526,7 +525,7 @@ function atmosphere(t){
  lampBeam.intensity=torch&&!paused?19:0
  lampBeam.position.copy(cam.position)
  lampBeam.target.position.set(.03,-.05,-1).applyQuaternion(cam.quaternion).add(cam.position)
- lampBeam.shadow.autoUpdate=!!lampBeam.intensity
+ lampBeam.shadow.autoUpdate=!!lampBeam.intensity&&config.profile!==0
  if(mem){motes.position.x=40;motes.position.z=cam.position.z+4}
  if(inside)lamp.intensity=torch?.72:.36
  else lamp.intensity=2
@@ -544,8 +543,7 @@ function beep(f=460){
  if(!ac)return
  let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.connect(v);v.connect(gain);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.32);o.start();o.stop(ac.currentTime+.33)
 }
-function save(){try{localStorage.setItem(key,JSON.stringify([stage,x,z,yaw,pitch,choice,torch,april,run]))}catch{}}
-function read(){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
+function save(restart=false){write([stage,x,z,yaw,pitch,choice,torch,april,run],restart)}
 // Each shot stores the camera dolly path and its focal point.
 let shot='',cutStart=0,lastCue=-1
 const cuts={
@@ -605,7 +603,7 @@ function duration(){
 }
 function start(full){
  run=fresh(full);active=true;previous=performance.now();seq='';torch=april=false;lastCue=-1
- choice=stage=x=yaw=pitch=0;z=4.8;save()
+ choice=stage=x=yaw=pitch=0;z=4.8;save(true)
  panel('Día 183','Llevas seis meses anotando temblores. Esta noche la aguja del sismógrafo ha escrito tu nombre.\n\nEl monitor verde de la izquierda se ha encendido solo.'+(full?'\n\nEn cada investigación puedes guardar, pedir una pista o saltar el mecanismo. Las decisiones dejan huella en el epílogo.':''),[['Levantarme',play]])
 }
 function report(){
@@ -679,12 +677,29 @@ function panel(title,body,options:any[],home=false){
  }
  main.querySelector('button')!.focus();main.scrollTop=0
 }
+function settings(back){
+ const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected)
+ function rotate(field,count){change(field,count);settings(back)}
+ panel('Opciones',(pad?'Mando conectado · '+(pad.mapping==='standard'?'estándar':'asignación propia'):'No se detecta mando. Pulsa un botón para conectarlo.')+'\nResolución interna   '+r.domElement.width+' × '+r.domElement.height,[
+ ['Gráficos · '+profiles[config.profile],()=>rotate('profile',3)],
+ ['Sensibilidad · '+sensitivity()+'×',()=>rotate('sensitivity',4)],
+ ['Zona muerta · '+Math.round(deadzones[config.dead]*100)+'%',()=>rotate('dead',4)],
+ ['Eje Y · '+(config.inverted?'invertido':'normal'),()=>rotate('inverted',2)],
+ ['Pantalla completa',fullScreen],['Controles',()=>help(()=>settings(back))],['Volver',back]])
+}
+function resume(data){
+ if(!data)return menu()
+ ;[stage,x,z,yaw,pitch,choice,torch=false,april=false,run=fresh(false)]=data
+ active=true;previous=performance.now();seq='';play()
+}
+
 function menu(){
  active=false;
  let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 0.5',[
- ...(data?[['Continuar',()=>{[stage,x,z,yaw,pitch,choice,torch=false,april=false,run=fresh(false)]=data;active=true;previous=performance.now();play()}]]:[]),
- ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)]],true)
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 0.6',[
+ ...(data?[['Continuar',()=>resume(data)]]:[]),
+ ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
+ ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
 }
 function help(back){
  panel('Controles','WASD o flechas para caminar y girar. Pulsa en la escena para mirar con el ratón. E para usar. P para pausar. F para linterna e I para inventario.\n\nEn móvil, arrastra para mirar. Mando estándar con dos sticks, A para usar y Start para pausa. X para luz e Y para inventario. En menús usa la cruceta y A.\n\nAutoguardado al avanzar. Hay luces fluctuantes.',[['Volver',back]])
@@ -693,7 +708,7 @@ function pause(){
  if(paused)return
  active=false;save();options()
 }
-function options(){panel('Pausa',goals[stage]+' / '+duration(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()],['Menú',menu]])}
+function options(){panel('Pausa',goals[stage]+' / '+duration(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Menú',menu]])}
 const goals=['Lee el monitor verde de Control','Habla con Júlia en Clínica','Restablece la corriente en el panel A B C','Busca REC 05 en Radio','Escucha la cinta en ON AIR','Vuelve a la cama de Clínica','Ve al ascensor al fondo de Control','Habla con Miquel a la derecha','Lee las actas a la izquierda en Archivo','Rebobina en el monitor de la derecha','Activa el geófono al final del Pozo','Da media vuelta y vuelve a Bombas','Regresa al monitor de Control']
 const targets=[[-1.6,.4],[-1.52,-4.75],[1.86,-9.3],[-2,-13],[0,-16.7],[-2,-7.7],[0,5.86],[21.54,1.1],[18.47,-5.7],[21.54,-8.92],[20,-16.3],[21.54,1.1],[-1.6,.4]]
 goals.push('Abril · Examina la foto de la litera izquierda','Lee el recibo de la derecha en Comedor','Abre la caja de la izquierda en Laboratorio','Encuentra a Miquel en la galería','Usa la llave en la cavidad','Da media vuelta y vuelve al muro del comedor')
@@ -760,8 +775,8 @@ r.domElement.onpointerdown=e=>{
 r.domElement.onlostpointercapture=()=>drag=null
 onpointermove=e=>{
  if(paused)return
- if(document.pointerLockElement){yaw-=e.movementX*.003;pitch-=e.movementY*.003}
- else if(drag&&r.domElement.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-drag[0])*.007;pitch-=(e.clientY-drag[1])*.005;drag=[e.clientX,e.clientY]}
+ if(document.pointerLockElement){yaw-=e.movementX*.003*sensitivity();pitch-=e.movementY*.003*sensitivity()*vertical()}
+ else if(drag&&r.domElement.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-drag[0])*.007*sensitivity();pitch-=(e.clientY-drag[1])*.005*sensitivity()*vertical();drag=[e.clientX,e.clientY]}
 }
 function valid(a,b){
  if(stage>=13){
@@ -778,7 +793,7 @@ function frame(ms){
  keepTime()
  const dt=Math.min(.06,(ms-last)/1000),t=ms*.001;last=ms
  let pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected),buttons=pad?.buttons.map(b=>b.pressed)||[]
- const hit=i=>buttons[i]&&!pressed[i],axis=i=>Math.abs(pad?.axes[i]||0)>.16?pad!.axes[i]:0
+ const hit=i=>buttons[i]&&!pressed[i],axis=i=>stick(pad,i)
  if(paused){
  const all=Array.from(main.querySelectorAll('button'))
  let dir=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:0
@@ -788,7 +803,7 @@ function frame(ms){
  pressed=buttons
  if(!paused){
  const k=s=>keys[s]?1:0
- yaw+=dt*2.35*(k('ArrowLeft')-k('ArrowRight')-axis(2));pitch=T.MathUtils.clamp(pitch-dt*axis(3)*1.6,-1.23,1.23)
+ yaw+=dt*2.35*(k('ArrowLeft')-k('ArrowRight')-axis(2)*sensitivity());pitch=T.MathUtils.clamp(pitch-dt*axis(3)*1.6*vertical()*sensitivity(),-1.23,1.23)
  const f=k('KeyW')+k('ArrowUp')-k('KeyS')-k('ArrowDown')-axis(1),a=k('KeyD')-k('KeyA')+axis(0),v=dt*2.55/Math.max(1,Math.hypot(f,a))
  const nx=x+(Math.cos(yaw)*a-Math.sin(yaw)*f)*v,nz=z-(Math.cos(yaw)*f+Math.sin(yaw)*a)*v
  if(valid(nx,z))x=nx;if(valid(x,nz))z=nz
@@ -803,3 +818,8 @@ function frame(ms){
  direct(t);atmosphere(t);lamp.position.copy(cam.position);r.render(scene,cam);requestAnimationFrame(frame)
 }
 menu();requestAnimationFrame(frame)
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
+ .then(()=>{if(!navigator.onLine)notice('Modo sin conexión')})
+ .catch(()=>notice('Modo sin conexión no disponible en este navegador.'))
+}
