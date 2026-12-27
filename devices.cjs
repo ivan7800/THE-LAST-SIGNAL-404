@@ -35,7 +35,7 @@ await press(0)
 assert.match(await p.locator('h2').innerText(),/Júlia/)
 await press(0);await press(9);await press(13);await press(13);await press(0)
 assert.equal(await p.locator('h2').innerText(),'Controles')
-await press(0);await press(0);await press(5);assert.match(await p.locator('h2').innerText(),/Objetivo/);await press(0);await press(4);await frames(1);assert.notEqual(await p.locator('#walk').innerText(),'Detener');await p.locator('#help').tap();assert.match(await p.locator('h2').innerText(),/Objetivo/);console.log('Ayuda táctil y LB, RB simulados OK')
+await press(0);await press(0);await press(5);assert.match(await p.locator('h2').innerText(),/Objetivo/);await press(0);await press(4);await frames(1);assert(await p.locator('#compass.ping').isVisible());assert.equal(await p.locator('#walk').count(),0);await p.locator('#help').tap();assert.match(await p.locator('h2').innerText(),/Objetivo/);console.log('Ayuda táctil y LB, RB simulados OK')
 assert.deepEqual(errors,[])
 console.log('Simulated pad: left stick, A, Start and D-pad OK')
 }finally{await b.close()}

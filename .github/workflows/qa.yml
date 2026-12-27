@@ -22,3 +22,4 @@ jobs:
       - run: node devices.cjs
       - run: node audio-test.cjs
       - run: node resume.cjs
+      - run: node echoes.cjs

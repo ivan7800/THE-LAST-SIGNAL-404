@@ -33,6 +33,13 @@ export function route(x:number,z:number,target:number[],valid:Check,stage:number
   for(let j=1;j<=n;j++)if(!valid(a+(c-a)*j/n,b+(d-b)*j/n))return false
   return true
  }
+ // Prefer the actual object when the player can walk directly into range.
+ const length=Math.hypot(tx-x,tz-z)
+ if(length>1.8){
+  const k=1-1.8/length
+  const stop:Point=[x+(tx-x)*k,z+(tz-z)*k]
+  if(reached(...stop)&&clear([x,z],stop))return [stop]
+ }
  const dirs=[[0,-1],[0,1],[1,0],[-1,0]]
  for(let i=0;i<q.length&&i<9000;i++){
   const [a,b]=q[i]
