@@ -33,6 +33,17 @@ const assert=require('node:assert/strict')
   await frames(38);await click('Cruzar sin persecución')
   const s=await p.evaluate(()=>JSON.parse(localStorage.getItem('tls404.2')))
   assert.equal(s[0],24);assert.equal(s[8].ticket,'Pau')
+  await p.evaluate(s=>localStorage.setItem('tls404.2',JSON.stringify(s)),[23,110,-16,0,0,1,false,true,{full:true,ticket:'Pau',entries:{},elapsed:0}])
+  await p.reload()
+  await click('Continuar')
+  const counts=await p.evaluate(()=>{
+   let time=0
+   performance.now=()=>time
+   onkeydown({code:'KeyE'})
+   return [0,750,780,1500].map(ms=>{time=ms;tick(t+=60);return sources.length})
+  })
+  assert.deepEqual(counts,[0,0,1,1])
+  console.log('Golpe único al cerrar la reja OK')
   assert.deepEqual(errors,[])
   console.log('Drenaje, orientación del audio HRTF, pausa, captura, reintento y cruce asistido OK')
  }finally{await b.close()}

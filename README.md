@@ -1,4 +1,10 @@
-# THE LAST SIGNAL — 404 · Alpha 1.4
+# THE LAST SIGNAL — 404 · Alpha 1.5
+
+## El cierre
+
+En Drenaje, la cámara pasa de la válvula al ciempiés mientras lees. La persecución empieza al pulsar **Abrir y correr**. Puedes avanzar sin esperar a que termine el plano. Al llegar al cierre, pulsa Usar frente al mando rojo de la derecha.
+
+Si prefieres mantener el encuadre, elige **Opciones → Cámara en escenas → Fija**. El modo fijo muestra la válvula y la reja ya cerrada sin desplazamiento de cámara.
 
 ## Galería B3
 

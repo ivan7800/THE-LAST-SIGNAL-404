@@ -512,7 +512,7 @@ const lostMark=sign(40,1.73,-10.26,1.84,.58,'MURO  1972','#37352f')
 
 const glimpse=haunting(scene,cam,box,save,beep)
 const haunt=atmosphereProps(scene,box,sign,tube,hoop)
-const drain=drainage(scene,box,sign,hoop,tile,steel)
+const drain=drainage(scene,box,sign,hoop,steel)
 const platform=station(scene,box,sign,tile,steel)
 const inspector=actor(71.3,-8,false,true)
 // Batch stationary architecture by material and room for mobile GPUs.
@@ -843,7 +843,7 @@ function resume(data){
 function menu(){
  active=false;
  let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.4',[
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.5',[
  ...(data?[['Continuar',()=>resume(data)]]:[]),
  ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
  ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
@@ -1045,7 +1045,7 @@ function frame(ms){
  cam.position.set(x,1.54+.022*Math.sin(step),z);cam.rotation.set(pitch,yaw,0,'YXZ')
  const caught=drain(run,stage,dt,paused,x,z,yaw,(dx,dz,angle,metal)=>{
   if(ac&&!muted)pressure(ac,gain,dx,dz,angle,metal)
- })
+ },shot,Math.max(0,(performance.now()-cutStart)/1000),!!config.still)
  if(caught){
   chill()
   panel('Bajo la pasarela','Una pata te rodea el tobillo. Al abrir los ojos vuelves a tener la mano sobre la válvula. Conservas tus decisiones y tus objetos.',[['Reintentar',()=>{run={...run};escape()}],['Cruzar sin persecución',crossDrain]])
