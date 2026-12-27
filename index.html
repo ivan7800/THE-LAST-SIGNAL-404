@@ -50,3 +50,10 @@ main.home h1{font-weight:900;text-shadow:3px 1px #782e21;letter-spacing:-.064em}
 @media(max-height:500px){#compass{top:17%;gap:0}#bearing{width:37px;height:37px}#direction{font-size:11px;padding:3px 6px}#whisper{bottom:20%;font-size:14px;max-width:43%}#tools{display:grid;grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#compass.ping #bearing{animation:none}}
 </style>
+<style>
+main.cut:not(.home) h2{color:#ffd39e;font-size:clamp(16px,1.85vw,32px);max-width:49vw}
+main.cut:not(.home) p{font-size:clamp(15px,1.25vw,21px);line-height:1.36}
+main.cut:not(.home){justify-content:safe center}
+@media(max-aspect-ratio:118/100){main.cut:not(.home){justify-content:flex-start;padding:37vh 5vw 6vh}main.cut:not(.home) h2{max-width:100%}}
+@media(max-height:500px) and (min-aspect-ratio:118/100){main.cut:not(.home) p{font-size:14px;line-height:1.19}main.cut:not(.home){padding:4vh 4vw}main.cut:not(.home) button{padding:7px}}
+</style>

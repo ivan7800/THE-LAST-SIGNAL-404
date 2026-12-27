@@ -1,8 +1,12 @@
-# THE LAST SIGNAL — 404 · Alpha 0.8
+# THE LAST SIGNAL — 404 · Alpha 0.9
 
 [Jugar en GitHub Pages](https://ivan7800.github.io/THE-LAST-SIGNAL-404/) · [Comprobar el dispositivo](https://ivan7800.github.io/THE-LAST-SIGNAL-404/comprobar.html) · [Cambios](CHANGELOG.md)
 
 Terror en primera persona en español. Requiere WebGL 2. Contiene luces fluctuantes y sonidos súbitos. La campaña completa apunta a 90 minutos pendientes de medir con jugadores.
+
+## Escenas
+
+En Opciones → Cámara en escenas puedes elegir Cine o Fija. Puedes avanzar el diálogo en cualquier momento. La llamada de las 03:17, la cinta, el ascensor y el derrumbe tienen efectos propios que se guardan para jugar sin conexión. Los diálogos se leen en pantalla.
 
 ## Si no sabes qué hacer
 

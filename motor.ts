@@ -2,11 +2,11 @@ import * as T from 'three'
 export const profiles=['Rendimiento','Clásico','Detalle']
 export const sensitivities=[0.7,1,1.4,1.8]
 export const deadzones=[0.1,0.16,0.24,0.32]
-export const config={profile:1,sensitivity:1,dead:1,inverted:0}
+export const config={profile:1,sensitivity:1,dead:1,inverted:0,still:0}
 try{
  const data=JSON.parse(localStorage.getItem('tls404.video')||'{}')
  for(const k of Object.keys(config)){
-  const value=data[k],length=k==='profile'?3:k==='inverted'?2:4
+  const value=data[k],length=k==='profile'?3:(k==='inverted'||k==='still')?2:4
   if(Number.isInteger(value)&&value>=0&&value<length)config[k]=value
  }
 }catch{}
