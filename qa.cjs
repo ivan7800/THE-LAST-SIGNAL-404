@@ -69,7 +69,10 @@ await p.evaluate(()=>{onkeydown({code:'ArrowRight'});for(let i=0;i<23;i++)tick(t
 await key('KeyW',32);await use();await click('Picar el billete')
 await p.reload();await click('Continuar')
 await key('KeyW',52);await use();await click('Al niño')
-await key('KeyW',54);await use();await click('Volver a Control')
+await key('KeyW',54);await use();await click('Bajar a Drenaje')
+await key('KeyW',27);await use();await click('Abrir y correr')
+await key('KeyW',112);await use();await click('Soltar la palanca')
+await key('KeyW',32);await use();await click('Volver a Control')
 await key('KeyW',22);await use()
 for(let s of ['Cuatro','Cinco','Colgar']){await click(s);console.log(await p.locator('h2').innerText());await click('Después del turno');require('assert').match(await p.locator('main').innerText(),/Ferran encuentra/);await click('Repetir decisión')}
 require('assert').equal(ci,11)

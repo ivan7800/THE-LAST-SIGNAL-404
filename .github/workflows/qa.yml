@@ -25,3 +25,4 @@ jobs:
       - run: node echoes.cjs
       - run: node cinematic.cjs
       - run: node recuerdos.cjs
+      - run: node drenaje.cjs

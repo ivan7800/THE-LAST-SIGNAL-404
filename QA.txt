@@ -1,36 +1,39 @@
-Alpha 1.3 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico.
-1 / 22   ·   Control     Lee el monitor verde Abrir investigación · E · Usar
+Alpha 1.4 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico.
+1 / 25   ·   Control     Lee el monitor verde Abrir investigación · E · Usar
 Resuelto La niña de la línea tres La centralita
-2 / 22   ·   Clínica     Habla con Júlia Interactuar · E · Usar
-3 / 22   ·   Clínica     Activa el panel A B C Abrir investigación · E · Usar
+2 / 25   ·   Clínica     Habla con Júlia Interactuar · E · Usar
+3 / 25   ·   Clínica     Activa el panel A B C Abrir investigación · E · Usar
 Resuelto Los siete minutos de Júlia El reloj de guardia
-4 / 22   ·   Radio     Recoge la cinta REC 05 Interactuar · E · Usar
-5 / 22   ·   Radio     Reproduce la cinta Abrir investigación · E · Usar
+4 / 25   ·   Radio     Recoge la cinta REC 05 Interactuar · E · Usar
+5 / 25   ·   Radio     Reproduce la cinta Abrir investigación · E · Usar
 Resuelto El hombre que grababa los domingos La cinta cortada
-6 / 22   ·   Clínica     Examina la cama Interactuar · E · Usar
-7 / 22   ·   Control     Baja en el ascensor Interactuar · E · Usar
-8 / 22   ·   Bombas     Habla con Miquel Abrir investigación · E · Usar
+6 / 25   ·   Clínica     Examina la cama Interactuar · E · Usar
+7 / 25   ·   Control     Baja en el ascensor Interactuar · E · Usar
+8 / 25   ·   Bombas     Habla con Miquel Abrir investigación · E · Usar
 Resuelto Una nómina de menos El último puente
-9 / 22   ·   Archivo     Lee las actas Abrir investigación · E · Usar
+9 / 25   ·   Archivo     Lee las actas Abrir investigación · E · Usar
 Resuelto El hombre del fotomatón La ampliadora
-10 / 22   ·   Dormitorio     Examina la fotografía Interactuar · E · Usar
-11 / 22   ·   Comedor     Recoge el recibo Abrir investigación · E · Usar
+10 / 25   ·   Dormitorio     Examina la fotografía Interactuar · E · Usar
+11 / 25   ·   Comedor     Recoge el recibo Abrir investigación · E · Usar
 Resuelto La mesa de los que faltan La receta de Mercè
-12 / 22   ·   Laboratorio     Abre la caja de negativos Abrir investigación · E · Usar
+12 / 25   ·   Laboratorio     Abre la caja de negativos Abrir investigación · E · Usar
 Resuelto Objetos perdidos La consigna
-13 / 22   ·   Galería     Busca a Miquel Abrir investigación · E · Usar
+13 / 25   ·   Galería     Busca a Miquel Abrir investigación · E · Usar
 Resuelto El día que la roca aprendió a hablar Los raíles
-14 / 22   ·   Cavidad     Gira la llave Interactuar · E · Usar
-15 / 22   ·   Laboratorio     Regresa al comedor Interactuar · E · Usar
-16 / 22   ·   Archivo     Rebobina la cinta Interactuar · E · Usar
-17 / 22   ·   Pozo     Activa el geófono Abrir investigación · E · Usar
+14 / 25   ·   Cavidad     Gira la llave Interactuar · E · Usar
+15 / 25   ·   Laboratorio     Regresa al comedor Interactuar · E · Usar
+16 / 25   ·   Archivo     Rebobina la cinta Interactuar · E · Usar
+17 / 25   ·   Pozo     Activa el geófono Abrir investigación · E · Usar
 Resuelto La declaración de tu padre Los fusibles del pozo
-18 / 22   ·   Bombas     Vuelve junto a las bombas Abrir investigación · E · Usar
+18 / 25   ·   Bombas     Vuelve junto a las bombas Abrir investigación · E · Usar
 Resuelto El tren de las seis Vía muerta
-19 / 22   ·   Apeadero     Valida el billete Interactuar · E · Usar
-20 / 22   ·   Andén 2     Habla con el revisor Interactuar · E · Usar
-21 / 22   ·   Salida     Abre el paso Interactuar · E · Usar
-22 / 22   ·   Control     Contesta la llamada Abrir investigación · E · Usar
+19 / 25   ·   Apeadero     Valida el billete Interactuar · E · Usar
+20 / 25   ·   Andén 2     Habla con el revisor Interactuar · E · Usar
+21 / 25   ·   Salida     Abre el paso Interactuar · E · Usar
+22 / 25   ·   Drenaje     Abre la válvula roja Interactuar · E · Usar
+23 / 25   ·   Galería B3     Alcanza el cierre verde Interactuar · E · Usar
+24 / 25   ·   Montacargas     Sube a Control Interactuar · E · Usar
+25 / 25   ·   Control     Contesta la llamada Abrir investigación · E · Usar
 Resuelto El último abonado La última bobina
 I / Alta médica
 II / Relevo
@@ -39,8 +42,5 @@ Guardado anterior, tiempos de recorrido y expediente OK
 Offline, rango de audio, opciones, carga antigua y copia recuperada OK
 Diagnóstico sin WebGL OK
 19 objetivos con flecha, giros y avance manual + 6 ecos OK
-Flecha del apeadero y billete de Miquel OK
-Duración según decisión y pausa OK
-Recuerdo 5 mirar y recarga OK
-Recuerdo 9 pasar y recarga OK
-Recuerdo 21 mirar y recarga OK
+Flecha de Drenaje y del apeadero y billete de Miquel OK
+Drenaje, orientación del audio HRTF, pausa, captura, reintento y cruce asistido OK

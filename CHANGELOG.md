@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.4.0-alpha · 27 de diciembre de 2026
+
+- Drenaje, pasarela de la galería B3 y montacargas. Tres objetivos en la ruta completa.
+- Ciempiés articulado, larvas, efectos de presión y metal en audio espacial.
+- Persecución opcional, reintento local y cruce asistido. Pruebas de orientación del sonido, navegación y recuperación.
+
 ## 1.3.0-alpha · 27 de diciembre de 2026
 
 - Tres encuentros opcionales con el niño del impermeable. La cámara y el tiempo de observación determinan lo que recuerda Pau.
