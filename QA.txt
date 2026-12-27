@@ -1,4 +1,4 @@
-Alpha 1.2 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico.
+Alpha 1.3 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico.
 1 / 22   ·   Control     Lee el monitor verde Abrir investigación · E · Usar
 Resuelto La niña de la línea tres La centralita
 2 / 22   ·   Clínica     Habla con Júlia Interactuar · E · Usar
@@ -40,13 +40,7 @@ Offline, rango de audio, opciones, carga antigua y copia recuperada OK
 Diagnóstico sin WebGL OK
 19 objetivos con flecha, giros y avance manual + 6 ecos OK
 Flecha del apeadero y billete de Miquel OK
-12 incoming line llamada.mp3 OK
-6 lift line ascensor.mp3 OK
-3 tape lock magnetofono.mp3 OK
-17 collapse pit derrumbe.mp3 OK
-16 mine mine  OK
-1 nurse nurse  OK
-20 inspector inspector  OK
-7 worker face  OK
-5 bed bed  fixed
-Finales, cámara fija y reproducción de cuatro efectos OK
+Duración según decisión y pausa OK
+Recuerdo 5 mirar y recarga OK
+Recuerdo 9 pasar y recarga OK
+Recuerdo 21 mirar y recarga OK

@@ -1,4 +1,10 @@
-# THE LAST SIGNAL — 404 · Alpha 1.2
+# THE LAST SIGNAL — 404 · Alpha 1.3
+
+## El impermeable
+
+El niño aparece en el borde de la pantalla en determinadas visitas a Clínica, Archivo y el apeadero. La versión breve omite el apeadero. Mirar hacia él o seguir de largo cambia la anotación que deja Pau y aparecen objetos en el lugar de la visita.
+
+Cuando veas un punto ámbar en Bolsa, abre **Recuerdos de Pau**. Puedes creer la anotación, dudar de ella o dejarla para después. Las dudas acortan las visitas posteriores. Tus respuestas quedan en el guardado y modifican el informe final de la campaña completa. La flecha siempre indica el objetivo de la historia.
 
 ## Segunda visita
 

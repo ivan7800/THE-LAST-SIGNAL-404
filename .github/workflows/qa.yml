@@ -24,3 +24,4 @@ jobs:
       - run: node resume.cjs
       - run: node echoes.cjs
       - run: node cinematic.cjs
+      - run: node recuerdos.cjs

@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.3.0-alpha · 27 de diciembre de 2026
+
+- Tres encuentros opcionales con el niño del impermeable. La cámara y el tiempo de observación determinan lo que recuerda Pau.
+- Nuevos objetos en las salas y anotaciones revisables en la Bolsa. Variaciones según las decisiones anteriores y el billete.
+- Pruebas de aparición, pausa, duración, decisiones y recarga.
+
 ## 1.2.0-alpha · 27 de diciembre de 2026
 
 - Nuevo plano de Ferran y gestos faciales de los tres personajes.
