@@ -1,3 +1,4 @@
+import {haunting,notes,type Notebook} from './recuerdos'
 import {atmosphereProps} from './atmosfera'
 import {station} from './apeadero'
 import {production,inserts,shotAt,extraShot} from './cine'
@@ -508,6 +509,7 @@ const recallLight=light(40,2.64,1,0xffad6b,8,7)
 const heartbeat=light(40,2.12,-31.1,0xff2511,6,6)
 const lostMark=sign(40,1.73,-10.26,1.84,.58,'MURO  1972','#37352f')
 
+const glimpse=haunting(scene,cam,box,save,beep)
 const haunt=atmosphereProps(scene,box,sign,tube,hoop)
 const platform=station(scene,box,sign,tile,steel)
 const inspector=actor(71.3,-8,false,true)
@@ -566,6 +568,17 @@ function backToFile(){
  x=20;z=-4.38;yaw=pitch=0
  jump(9)
 }
+function recollections(){
+ const items=notes(run)
+ panel('Recuerdos de Pau','Lo que creo recordar no siempre coincide con las cintas. Puedo cambiar de opinión.',[
+  ...items.map(n=>[n.title+(n.trust===undefined?'  ·  Nuevo':n.trust?'  ·  Lo creo':'  ·  Lo dudo'),()=>{
+   const decide=(answer:boolean)=>{
+    ;(run.trust??={})[n.stage]=answer
+    save();recollections()
+   }
+   panel(n.title,n.body,[['Lo recuerdo así',()=>decide(true)],['No pudo ocurrir',()=>decide(false)],['Volver',recollections]])
+  }]),['Volver a la bolsa',journal]])
+}
 function journal(){
  let list=['Linterna de servicio   /   '+(torch?'encendida':'apagada')]
  if(stage>=2)list.push('Llave del cuadro de Clínica')
@@ -575,7 +588,7 @@ function journal(){
  if(april&&(stage>=15||stage<13))list.push('Recibo de cocina   /   5 bandejas · 1 sin sal · mesa 7.')
  if(april&&(stage>=16||stage<13))list.push('Negativo   /   La cámara del comedor muestra un muro sin puerta.')
  if(april&&(stage>=17||stage<13))list.push('Llave del doce   /   Encontrada junto a Miquel.')
- panel('Bolsillos de Pau',list.join('\n\n'),[['Cerrar',play],['Linterna',()=>{torch=!torch;journal()}]])
+ panel('Bolsillos de Pau',list.join('\n\n'),[['Cerrar',play],...(notes(run).length?[['Recuerdos de Pau',recollections]]:[]),['Linterna',()=>{torch=!torch;journal()}]])
 }
 function flip(){
  turned=!turned
@@ -688,7 +701,7 @@ function direct(t){
 }
 
 type Entry={read:number[],order:number[],history:string[],solved:boolean,answer?:number,skipped?:boolean}
-function fresh(full=true){return {full,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
+function fresh(full=true){return {...({} as Notebook),full,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
 let run=fresh(),active=false,previous=performance.now()
 function keepTime(){
  const now=performance.now()
@@ -721,6 +734,8 @@ function trace(i:number,a:string,b:string){
 function report(){
  const rows=chronology.flatMap(i=>{const c=cases[i],a=run.entries[i]?.answer;return a===undefined?[]:[c.echo[a]]})
  if(run.ticket)rows.push(run.ticket==='Pau'?'Ferran encuentra un diente bajo el asiento. Esta vez lo guarda para su dueño.':'En la estación de llegada, Laia reconoce a su padre antes de que se quite el casco.')
+ const marked=notes(run).filter(n=>n.trust!==undefined)
+ if(marked.length)rows.push(marked.every(n=>n.trust)?'Júlia lee el cuaderno y se detiene en tu firma. «Yo te enseñé a escribir así. Tenías seis años».':marked.some(n=>n.trust)?'Dos tintas en el cuaderno. Bajo cada frase de Pau, alguien ha escrito a lápiz la fecha en que va a suceder.':'Las páginas que tachaste han quedado en blanco. Al trasluz se lee la presión de una mano diminuta. «Yo sí me acuerdo de ti».')
  panel('Después del turno',rows.join('\n\n')+'\n\nTiempo de partida   '+timing(),[['Repetir decisión',useAgain],['Menú',menu]])
 }
 const layout=[[2,0,3,1],[1,3,2,0],[3,1,0,2],[2,3,1,0]]
@@ -821,7 +836,7 @@ function resume(data){
 function menu(){
  active=false;
  let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.2',[
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.3',[
  ...(data?[['Continuar',()=>resume(data)]]:[]),
  ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
  ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
@@ -1004,7 +1019,10 @@ function frame(ms){
  echo.intensity=6+3*Math.sin(t*4);motes.position.set(x>10?20:0,.16*Math.sin(.53*t),0)
  lights[2].color.set(stage===5?0x71d9ce:0xff3215);lights[2].intensity=stage===5?5+1.6*Math.sin(t*2.3):9+Math.sin(t*7);lights[4].intensity=stage>=3?7:0
  cam.position.set(x,1.54+.022*Math.sin(step),z);cam.rotation.set(pitch,yaw,0,'YXZ')
- direct(t);atmosphere(t);echoes.update(dt,stage,z,yaw,paused,run,choice,beep);lamp.position.copy(cam.position);r.render(scene,cam);requestAnimationFrame(frame)
+ direct(t);atmosphere(t);echoes.update(dt,stage,z,yaw,paused,run,choice,beep);const event=glimpse(run,stage,paused,dt)
+ if(hud.dataset.memory!==event)hud.dataset.memory=event
+ $('#bag').classList.toggle('unread',!!run.seen&&Object.keys(run.seen).some(k=>run.trust?.[k]===undefined))
+ lamp.position.copy(cam.position);r.render(scene,cam);requestAnimationFrame(frame)
 }
 menu();requestAnimationFrame(frame)
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
