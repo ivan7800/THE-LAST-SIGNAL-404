@@ -1,5 +1,34 @@
-# THE LAST SIGNAL — 404 · Alpha 0.5
-La voz de las tres y diecisiete. Prototipo breve en español. Contiene luces fluctuantes.
+# THE LAST SIGNAL — 404 · Alpha 0.6
+
+[Jugar en GitHub Pages](https://ivan7800.github.io/THE-LAST-SIGNAL-404/) · [Comprobar el dispositivo](https://ivan7800.github.io/THE-LAST-SIGNAL-404/comprobar.html) · [Cambios](CHANGELOG.md)
+
+Terror en primera persona en español. Requiere WebGL 2. Contiene luces fluctuantes y sonidos súbitos. La campaña completa apunta a 90 minutos pendientes de medir con jugadores.
+
+## Empezar
+
+Entra en **Nueva partida** para investigar los ocho expedientes. **Versión breve** recorre la estación sin los expedientes adicionales. **Continuar** lee el progreso del navegador, incluido el formato de la Alpha 0.5. Si vienes del ZIP local, el navegador separa ese guardado del de GitHub Pages.
+
+Desde **Opciones** puedes escoger Rendimiento (240 líneas, sin sombras dinámicas), Clásico (320) o Detalle (480). Cambia la sensibilidad, la zona muerta del mando y el eje vertical. Usa Pantalla completa si el navegador lo permite. Si falla el arranque, abre el diagnóstico y comprueba la disponibilidad de WebGL 2.
+
+## Instalación y guardado
+
+Abre la web con conexión y espera a que se descarguen los recursos. En iPhone usa Compartir → Añadir a pantalla de inicio. En Chrome o Edge usa la opción de instalación si aparece. Para obtener una actualización cierra todas las pestañas y ventanas del juego y vuelve a entrar con conexión. La caché sin red y la instalación requieren HTTPS o localhost. El archivo local permite jugar sin instalar.
+
+El juego guarda el estado en el navegador al avanzar y al entrar en pausa. **Partida anterior** intercambia el estado actual por la copia del último cambio de objetivo o de partida. Es una copia rotativa, no una colección de ranuras. Borrar los datos del sitio puede eliminar ambas.
+
+## Estructura técnica
+
+| Archivo | Función |
+|---|---|
+| game.ts | Escenas, personajes, interacción y campaña |
+| motor.ts | Inicialización gráfica, perfiles, controles y diagnóstico |
+| guardado.ts | Lectura, validación, copia y recuperación |
+| casos.ts y mesas.ts | Guion de las investigaciones y mecanismos |
+| build.cjs y worker.template | Generación del juego y de la caché versionada |
+| .github/workflows/qa.yml | Compilación y regresión en pull requests y main |
+
+La publicación sirve los archivos ya compilados de la raíz. Tras modificar código o recursos ejecuta `npm run build` y conserva los cambios de game.js y sw.js en el mismo commit. El flujo de verificación detecta si esos archivos se han quedado desactualizados. GitHub Pages despliega por separado.
+
 ## Alpha 0.5 · El último abonado
 
 Elige **Nueva partida** para la campaña ampliada o **Versión breve** para la ruta de 0.4. Las dos usan la misma ranura. Continuar con un guardado antiguo mantiene el recorrido breve. Iniciar una partida reemplaza ese guardado.
@@ -37,8 +66,8 @@ WASD mueve, flechas izquierda y derecha giran, clic en el escenario activa el ra
 Sube el contenido de esta carpeta a la raíz del repositorio THE-LAST-SIGNAL-404. En Settings → Pages selecciona Deploy from a branch, main y / (root). El juego compilado incluye Three.js. No requiere servidor de aplicaciones ni claves.
 
 ## Desarrollo
-Con Node 24 ejecuta npm ci y después npx esbuild game.ts --bundle --minify --outfile=game.js.
-Para reproducir el recorrido en Linux, sirve la carpeta superior mediante python3 -m http.server 8091 y desde el proyecto ejecuta node qa.cjs. La prueba usa Chromium con tiempo simulado y omite el renderizado para comprobar la lógica. Requiere un entorno aislado para el navegador sin sandbox. No mide rendimiento.
+Con Node 24 ejecuta npm ci y después npm run build.
+Para reproducir el recorrido en Linux, ejecuta npm test desde la raíz con Python 3 disponible y el puerto 8091 libre. La prueba usa Chromium con tiempo simulado y omite el renderizado para comprobar la lógica. Requiere un entorno aislado para el navegador sin sandbox. No mide rendimiento.
 
 ## Alcance
 Once zonas entre dos plantas y un recuerdo jugable, diecinueve objetivos de exploración, tres puzles de la ruta original más ocho investigaciones, una decisión y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Dos personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento. Pendientes las pruebas en dispositivos físicos y la campaña extendida.
@@ -56,7 +85,7 @@ Esta revisión mantiene los trece objetivos y las partidas de 0.2 en el mismo or
 
 Los planos se generan en tiempo real mientras lees. Avanza cuando quieras con el botón de diálogo. Hay movimientos de cámara, sonidos súbitos y cambios de luz. Las escenas incluyen primeros planos de personajes, el magnetófono, la cama, el geófono y dos variantes de la vuelta a Bombas. Fíjate en el tablón de Control y en el monitor de la clínica cuando regreses.
 
-El ZIP incluye el juego compilado, el código fuente, las pruebas y QA.txt. Para GitHub Pages basta con index.html, game.js, turno.mp3, eco.mp3, THREE-LICENSE.txt y comprobar.html. Para reproducir las comprobaciones adicionales de la decisión alternativa ejecuta node branches.cjs tras instalar dependencias. Los archivos shots.cjs y phone.cjs generan imágenes de prueba en el directorio superior con puntos de control simulados. Las pruebas automatizadas emplean Chromium aislado con renderizado por software y no certifican el rendimiento en dispositivos físicos.
+El ZIP incluye el juego compilado, el código fuente, las pruebas y QA.txt. Conserva también el manifiesto, los dos iconos PNG y sw.js para el modo instalable. Para reproducir las comprobaciones adicionales de la decisión alternativa ejecuta node branches.cjs tras instalar dependencias. Los archivos shots.cjs y phone.cjs generan imágenes de prueba en el directorio superior con puntos de control simulados. Las pruebas automatizadas emplean Chromium aislado con renderizado por software y no certifican el rendimiento en dispositivos físicos.
 
 ## Alpha 0.4 · El turno de abril
 Para acceder al recuerdo, lee las actas en Archivo antes de rebobinar la cinta. Una partida de 0.3 que ya pasó ese punto puede continuar directamente al final. Para ver el recuerdo en ese caso tendrás que iniciar otra partida. Se conserva un único guardado en cada origen.
