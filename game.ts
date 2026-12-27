@@ -1,3 +1,4 @@
+import {station} from './apeadero'
 import {production,inserts,shotAt,extraShot} from './cine'
 import {createEchoes} from './ecos'
 import {route,steps} from './guia'
@@ -102,7 +103,7 @@ sign(-1.85,2,-9.84,1.25,1,'+','#86342a')
 desk(1.86,-9.3,1.8,.74,1.85);sign(1.86,1.46,-8.9,1.5,.57,'A  B  C','#92331a')
 desk(-2,-13,1.4,1.1);sign(-2,1.18,-12.49,1.1,.54,'REC 05')
 // Rigid low-poly segments attached to an articulated bone hierarchy.
-function actor(X,Z,miner=false){
+function actor(X,Z,miner=false,rail=false){
  const root=new T.Group();scene.add(root);root.position.set(X,0,Z)
  const bones:T.Bone[]=[]
  function joint(parent,x,y,z){
@@ -112,7 +113,7 @@ function actor(X,Z,miner=false){
   const mesh=new T.Mesh(new T.CylinderGeometry(.5*top,.5,1,n),new T.MeshLambertMaterial({color:c,flatShading:true}))
   mesh.scale.set(w,h,d);mesh.position.set(x,y,z);parent.add(mesh);return mesh
  }
- const uniform=miner?0xb65320:0x397b74,skin=miner?0xa66948:0xe1a27f,hair=miner?0x372928:0x281a1c
+ const uniform=rail?0x243658:miner?0xb65320:0x397b74,skin=miner?0xa66948:0xe1a27f,hair=rail?0x938776:miner?0x372928:0x281a1c
  const hip=joint(root,0,.88,0),body=joint(hip,0,.07,0),neck=joint(body,0,.49,0)
  shape(hip,0,.02,0,.42,.24,.31,uniform,.88)
  shape(body,0,.19,0,.35,.42,.26,uniform,1.39)
@@ -125,7 +126,15 @@ function actor(X,Z,miner=false){
  shape(neck,0,.136,-.087,.31,.24,.197,hair)
  shape(neck,0,.106,.143,.042,.075,.05,skin,.3,5)
  box(0,.044,.138,.074,.011,.014,0x613133,neck)
- if(miner){
+ if(rail){
+  shape(neck,0,.32,0,.4,.14,.4,uniform,1.15)
+  shape(neck,0,.269,0,.392,.035,.395,0xd1a357)
+  box(0,.25,.16,.34,.026,.18,0x151723,neck)
+  box(0,.322,.216,.075,.05,.014,0xf2bc60,neck)
+  box(0,.072,.16,.136,.036,.03,hair,neck)
+  for(const s of [-1,1])hoop(.059*s,.144,.157,.052,0xb58a55,neck)
+  box(-.066,.15,.185,.054,.31,.05,0x8c2934,body).rotation.z=-.22
+ }else if(miner){
  shape(neck,0,.31,0,.37,.14,.38,0xe29d25,.58)
  shape(neck,0,.25,.033,.39,.032,.44,0xfcb539)
  box(0,.3,.172,.12,.08,.05,0xffedb5,neck,true)
@@ -142,7 +151,7 @@ function actor(X,Z,miner=false){
   box(side*.062,.143,.138,.059,.022,.012,0xc3ac91,neck)
   box(side*.087,.104,.129,.038,.007,.011,0x88564c,neck).rotation.z=side*.19
  }
- if(!miner){
+ if(!miner&&!rail){
   for(const yy of [.27,.38])tube([[-.064,yy,.172],[-.018,yy+.012,.19],[.04,yy-.02,.178]],0x235851,.006,body)
  }
  for(const side of [-1,1]){
@@ -152,7 +161,7 @@ function actor(X,Z,miner=false){
   if(miner){
    box(.174*side,.225,.165,.044,.364,.023,0xd7ac61,body).rotation.z=-side*.15
    hoop(.059*side,.144,.157,.052,0x302620,neck)
-  }else{
+  }else if(!rail){
    tube([[side*.106,.414,.145],[side*.096,.203,.193],[0,.112,.201]],0x191925,.009,body)
    for(let i=0;i<3;i++)box(0,.028+.026*i,.17,.182,.008,.006,0x709a98,neck)
   }
@@ -482,6 +491,8 @@ const recallLight=light(40,2.64,1,0xffad6b,8,7)
 const heartbeat=light(40,2.12,-31.1,0xff2511,6,6)
 const lostMark=sign(40,1.73,-10.26,1.84,.58,'MURO  1972','#37352f')
 
+const platform=station(scene,box,sign,tile,steel)
+const inspector=actor(71.3,-8,false,true)
 // Batch stationary architecture by material and room for mobile GPUs.
 const batches=new Map()
 for(const m of [...scene.children]){
@@ -524,7 +535,8 @@ function mix(){
 function chill(){
  breath.currentTime=0;breath.play().catch(()=>{})
 }
-function number(){return stage>=13?stage-3:stage>=9?stage+7:stage+1}
+function total(){return run.full?22:19}
+function number(){return stage===12?total():stage>=19?stage:stage>=13?stage-3:stage>=9?stage+7:stage+1}
 function jump(n){
  stage=n;save();play();mix()
 }
@@ -565,7 +577,7 @@ function aprilAction(){
  }
 }
 function atmosphere(t){
- const inside=stage>=13&&!paused,mem=cam.position.x>30
+ const inside=stage>=13&&stage<19&&!paused,mem=cam.position.x>30&&cam.position.x<55
  bulk.visible=lostMark.visible=stage>=16
  photo.visible=stage===13
  memory(t,mem&&stage<17,!paused)
@@ -630,6 +642,8 @@ function direct(t){
  faceLight.position.copy(cam.position);faceLight.position.y+=.23
  faceLight.intensity=s==='void'?1:s==='home'?1.1+.36*Math.sin(t*1.32):1.55
  }
+ platform(t,stage,z,beep)
+ inspector(t,stage===19||stage===20)
  const lower=cam.position.x>10&&cam.position.x<30
  nurse(t,stage<5&&!lower);worker(t,lower&&(stage!==11||!!choice))
  footprint.visible=stage<5
@@ -648,7 +662,7 @@ function direct(t){
 }
 
 type Entry={read:number[],order:number[],history:string[],solved:boolean,answer?:number,skipped?:boolean}
-function fresh(full=true){return {full,caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
+function fresh(full=true){return {full,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
 let run=fresh(),active=false,previous=performance.now()
 function keepTime(){
  const now=performance.now()
@@ -680,6 +694,7 @@ function trace(i:number,a:string,b:string){
 }
 function report(){
  const rows=chronology.flatMap(i=>{const c=cases[i],a=run.entries[i]?.answer;return a===undefined?[]:[c.echo[a]]})
+ if(run.ticket)rows.push(run.ticket==='Pau'?'Ferran encuentra un diente bajo el asiento. Esta vez lo guarda para su dueño.':'En la estación de llegada, Laia reconoce a su padre antes de que se quite el casco.')
  panel('Después del turno',rows.join('\n\n')+'\n\nTiempo de partida   '+timing(),[['Repetir decisión',useAgain],['Menú',menu]])
 }
 const layout=[[2,0,3,1],[1,3,2,0],[3,1,0,2],[2,3,1,0]]
@@ -780,7 +795,7 @@ function resume(data){
 function menu(){
  active=false;
  let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.0',[
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.1',[
  ...(data?[['Continuar',()=>resume(data)]]:[]),
  ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
  ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
@@ -797,6 +812,8 @@ const goals=['Lee el monitor verde de Control','Habla con Júlia en Clínica','R
 const targets=[[-1.6,.4],[-1.52,-4.75],[1.86,-9.3],[-2,-13],[0,-16.7],[-2,-7.7],[0,5.86],[21.54,1.1],[18.47,-5.7],[21.54,-8.92],[20,-16.3],[21.54,1.1],[-1.6,.4]]
 goals.push('Abril · Examina la foto de la litera izquierda','Lee el recibo de la derecha en Comedor','Abre la caja de la izquierda en Laboratorio','Encuentra a Miquel en la galería','Usa la llave en la cavidad','Da media vuelta y vuelve al muro del comedor')
 targets.push([38.56,1],[41.57,-6],[38.46,-14],[41.47,-22],[40,-31.85],[40,-10.26])
+targets.push([68.52,0],[71.3,-8],[70,-17.35])
+goals.push(...steps.slice(19).map(row=>row[1]))
 const heading=$('header'),bearing=$('#bearing'),direction=$('#direction'),prompt=$('footer')
 const compass=$('#compass'),echoes=createEchoes(scene,$('#whisper'))
 let waypoints:[number,number][]=[],routeStage=-1,fromX=0,fromZ=0,lastText=''
@@ -817,7 +834,7 @@ function clue(){
  return entry.read.length===4?'Vuelve al expediente y pulsa Ordenar fragmentos.':'Vuelve al expediente. Te quedan '+(4-entry.read.length)+' fragmentos por leer.'
 }
 function explain(){
- panel('Objetivo '+number()+' de '+19+' · '+steps[stage][0],
+ panel('Objetivo '+number()+' de '+total()+' · '+steps[stage][0],
  (stage===11&&!choice?'Vuelve por Archivo y busca la alianza que ha dejado Miquel en Bombas.':steps[stage][2])+'\n\n'+(clue()||'Cuando se ilumine Usar, pulsa E, el botón A del mando o toca Usar.')+'\n\nGira hasta que la flecha apunte hacia arriba y avanza. En móvil arrastra para girar. Pulsa G o LB para destacar la flecha.',
  [[near()?'Interactuar':'Ver flecha',()=>{play();if(near())use();else highlight()}],['Bolsa',journal]])
 }
@@ -831,7 +848,7 @@ function assist(dt,pad){
  let distance=0,u=x,v=z
  for(const [a,b] of [...waypoints,[tx,tz]]){distance+=Math.hypot(a-u,b-v);u=a;v=b}
  const zone=steps[stage][0],action=steps[stage][1]
- const text=number()+' / 19   ·   '+zone+'     '+(stage===11&&!choice?'Encuentra la alianza':action)
+ const text=number()+' / '+total()+'   ·   '+zone+'     '+(stage===11&&!choice?'Encuentra la alianza':action)
  if(text!==lastText){lastText=text;heading.textContent=text;highlight()}
  const turn=Math.abs(angle)>2.46?'Media vuelta':angle>.14?'Izquierda':angle<-.14?'Derecha':'Avanza'
  const input=pad?'A':matchMedia('(pointer:coarse)').matches?'Toca Usar':'E · Usar'
@@ -845,7 +862,7 @@ $('#help').onclick=explain
 
 function near(){
  const [a,b]=targets[stage],dx=a-x,dz=b-z,d=Math.hypot(dx,dz)
- return d<2.55&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)>.22*d&& !(stage>=13?[-2,-18,-26]:[-2,-10]).some(v=>(v-b)*(v-z)<0)
+ return d<2.55&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)>.22*d&& !(stage>=19?[-11]:stage>=13?[-2,-18,-26]:[-2,-10]).some(v=>(v-b)*(v-z)<0)
 }
 function next(){stage++;save();play()}
 let seq=''
@@ -857,12 +874,22 @@ function power(){
  else power()
  }]).concat([['Salir',play]] as any))
 }
+function control(){x=0;z=4.8;yaw=pitch=0;jump(12)}
+function railway(){
+ if(stage===19)return panel('Andén 2   /   Sin parada','El ascensor se abre al aire libre. Te llega el olor de la lana mojada. La máquina te devuelve un billete todavía caliente.'+trace(10,'En el canto se lee «Freno de emergencia». Te han cobrado el retraso en años.','Los dos billetes están grapados. Al separarlos queda un agujero justo donde debería ir el apellido.')+'\n\nEn la vía alguien silba la canción que tu padre tarareaba antes del derrumbe.',[['Picar el billete',()=>{chill();next()}]])
+ if(stage===20){
+  const stamp=(name:string)=>{run.ticket=name;next();chill()}
+  return panel('Ferran   /   Interventor','—Conozco esa mano. Tu padre me la pasó por la ventanilla para que te subiera al tren. Tú te agarraste tan fuerte que tuve que hacer el trayecto entero de pie.\n\nSe quita el guante. Lleva cuatro pequeñas medias lunas blancas en la palma.\n\n—Cada noche bajo aquí a buscar al niño. Y cada noche me bajas tú, un poco más viejo. ¿A quién le doy el asiento?',[
+   ['A Miquel',()=>stamp('Miquel')],['Al niño',()=>stamp('Pau')]])
+ }
+ panel('Salida   /   Un viajero',run.ticket==='Pau'?'El revisor ha desaparecido. A través de los barrotes, un niño te enseña la palma abierta. Acaba de perder un diente.\n\nCuando el torno gira, notas que te cabe la lengua en el hueco.':'En el asiento junto a la ventanilla hay un casco amarillo. Una mano limpia el vaho desde dentro y escribe LAIA al revés para que puedas leerlo.\n\nPor la megafonía se oye a Ferran pedirte que sueltes ya la mano.',[['Volver a Control',control]])
+}
 function use(){
  if(paused)return
  if(!near()){explain();return}
  const chapter=cases.findIndex(c=>c.at===stage)
  if(run.full&&chapter>=0&&run.entries[chapter]?.answer===undefined){investigate(chapter);return}
- beep(195);if(stage>=13){aprilAction();return}
+ beep(195);if(stage>=19){railway();return}if(stage>=13){aprilAction();return}
  switch(stage){
  case 0:panel('Registro automático   /   03:17','VOZ 1   ¿Cuántos bajasteis?\nTÚ   Cuatro.\nVOZ 1   Vuelve a contar.\n\nLa hora del sistema marca las 02:51. Faltan veintiséis minutos para que digas eso.',[['Buscar a Júlia',next]]);break
  case 1:panel('Júlia   /   Enfermería','—Me dijiste que lo desenchufara si volvía a hablar.\n—¿Al director?\n—Al altavoz, Pau.\n\nTe pone una llave en la mano. Sigue sujetándote los dedos.\n—Ayer me llamaste mamá, Pau. ¿Te acuerdas de eso?\n—El cuadro está al fondo a la derecha. Primero Clínica, después Radio y al final el Pozo.',[['Coger la llave',next]]);break
@@ -875,7 +902,7 @@ function use(){
  case 8:panel('Archivo   /   9 de abril','Dos hojas unidas por un clip oxidado.\n\n06:15   Entra el relevo. Cuatro firmas.\n06:20   Miquel baja a recoger una llave.\n06:24   Se hunde la galería.\n\nEn el margen, de tu puño y letra, «Borrar los nueve minutos. Que parezca que llegó tarde».', [['Memorizar las horas',()=>panel('9 de abril   /   06:09','Una fotografía cae de la carpeta. En la imagen duermes sobre una litera, con el uniforme de Miquel. El papel está tibio.',[['Entrar en el recuerdo',memoryStart]])]]);break
  case 9:rewind();break
  case 10:panel('III   /   La prueba','El geófono repite la voz de tu padre, el director.\n\n—Pau, si reconocemos que lo mandé bajar, nos cierran esto. Firma tú por mí.\n\nLa aguja abre una línea en el papel. Del altavoz sale el ruido de una cuchara golpeando un plato. Miquel sigue esperando la cena.',[['Emitir el parte original',()=>record(true)],['Borrar a Miquel del turno',()=>record(false)]]);break
- case 11:panel('Bombas   /   03:16',choice?'Miquel sostiene el resguardo de la transmisión. Lo pliega en cuatro y te lo guarda en el bolsillo.\n\n—Guárdalo tú. Yo siempre me dejo los papeles en el mono y luego van a la lavadora.':'En el suelo hay una alianza. El cordel sigue tenso, suspendido en el aire a la altura de una muñeca.\n\nUna voz al otro lado de la puerta pregunta quién se queda a cenar.',[['Subir a Control',()=>{x=0;z=4.8;yaw=pitch=0;next()}]]);break
+ case 11:panel('Bombas   /   03:16',choice?'Miquel sostiene el resguardo de la transmisión. Lo pliega en cuatro y te lo guarda en el bolsillo.\n\n—Guárdalo tú. Yo siempre me dejo los papeles en el mono y luego van a la lavadora.':'En el suelo hay una alianza. El cordel sigue tenso, suspendido en el aire a la altura de una muñeca.\n\nUna voz al otro lado de la puerta pregunta quién se queda a cenar.',[[run.full?'Abrir el ascensor':'Subir a Control',()=>{if(!run.full)return control();x=70;z=6;yaw=pitch=0;jump(19)}]]);break
  case 12:panel('03:17   /   Llamada entrante','—¿Cuántos bajasteis?\n\nJúlia te mira desde el reflejo del monitor. Levanta cuatro dedos. En la cama, al fondo, un hombre levanta uno más.\n\nEn el auricular, Laia coge aire. Te espera.',[['Cuatro',()=>end(0)],['Cinco',()=>end(1)],['Colgar',()=>end(2)]])
  }
 }
@@ -910,6 +937,12 @@ onpointermove=e=>{
  else if(drag&&r.domElement.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-drag[0])*.007*sensitivity();pitch-=(e.clientY-drag[1])*.005*sensitivity()*vertical();drag=[e.clientX,e.clientY]}
 }
 function valid(a,b){
+ if(stage>=19){
+  const u=a-70
+  return Math.abs(u)<2&&b<6.45&&b>-18.35&&!(Math.abs(b+11)<.52&&Math.abs(u)>.83)
+   &&!(u<-1.02&&[0,-5,-16].some(v=>Math.abs(b-v)<1.55))
+   &&!(stage!==21&&Math.hypot(u-1.3,b+8)<.58)&&!(Math.abs(u)<.94&&b<-16.66)
+ }
  if(stage>=13){
   const max=stage===13?-1.5:stage===14?-9.5:stage===15?-17.5:stage===16?-25.5:-30.98
   const limit=b<-26?2.16:b<-18?1.32:b<-10?.98:b<-2?.76:1.32
