@@ -1,4 +1,4 @@
-Alpha 0.8 · Chromium Linux automatizado. La prueba de la flecha usa entradas de teclado y tiempo simulado. Comprobaciones visuales con WebGL por software. Sin medición en hardware físico.
+Alpha 0.9 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico.
 1 / 19   ·   Control     Lee el monitor verde Abrir investigación · E · Usar
 Resuelto La niña de la línea tres La centralita
 2 / 19   ·   Clínica     Habla con Júlia Interactuar · E · Usar
@@ -36,9 +36,13 @@ Touch: portrait, rotation, movement and interaction OK
 Ayuda táctil y LB, RB simulados OK
 Simulated pad: left stick, A, Start and D-pad OK
 Táctil, recuperación del cableado y salto voluntario OK
-[
-  [ 'turno.mp3', 42, 1.943613, undefined ],
-  [ 'eco.mp3', 9, 1.708046, undefined ]
-]
 Audio local y silencio OK
 Variantes de la llamada, el pozo y pausa OK
+12 incoming line llamada.mp3 OK
+6 lift line ascensor.mp3 OK
+3 tape lock magnetofono.mp3 OK
+17 collapse pit derrumbe.mp3 OK
+16 mine mine  OK
+7 worker face  OK
+5 bed bed  fixed
+Finales, cámara fija y reproducción de cuatro efectos OK

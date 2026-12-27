@@ -23,3 +23,4 @@ jobs:
       - run: node audio-test.cjs
       - run: node resume.cjs
       - run: node echoes.cjs
+      - run: node cinematic.cjs

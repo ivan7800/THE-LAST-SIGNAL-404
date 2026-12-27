@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 0.9.0-alpha · 27 de diciembre de 2026
+
+- Nuevos encuadres para las investigaciones y los tres desenlaces. Opción de cámara fija.
+- Teléfono de disco, puertas del ascensor, desprendimientos y gestos de los personajes.
+- Cuatro efectos de sonido y prueba automatizada de escenas en Chromium.
+
 ## 0.8.0-alpha · 27 de diciembre de 2026
 
 - Una flecha ámbar sustituye al recorrido automático. Indica giros, rodea obstáculos y da paso a la interacción al llegar.
