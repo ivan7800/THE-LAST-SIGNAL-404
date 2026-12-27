@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.1.0-alpha · 27 de diciembre de 2026
+
+- Nuevo apeadero con tren en movimiento, tres objetivos guiados y Ferran, el revisor.
+- Dos destinos para el billete y variantes en la salida y el epílogo.
+- Pruebas del recorrido, recarga en el andén y guía manual para las dos rutas.
+
 ## 1.0.0-alpha · 27 de diciembre de 2026
 
 - El hombre del fotomatón, Objetos perdidos y El tren de las seis. Doce fragmentos y tres mecanismos con pistas.

@@ -65,9 +65,13 @@ for(const [n,label] of [[16,'Preguntar por la alianza'],[44,'Memorizar las horas
  }
  if(n===22){await click('Rebobinar');await click('−4 min');await click('Ir al pozo')}
 }
-await p.evaluate(()=>{onkeydown({code:'ArrowRight'});for(let i=0;i<23;i++)tick(t+=Math.PI*1000/2.35/23);onkeyup({code:'ArrowRight'})});await key('KeyW',94);await key('KeyP');require('assert').equal(await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('tls404.2'))[8].entries).length),9);await click('Seguir');await key('KeyW',1);await use();await click('Subir a Control')
+await p.evaluate(()=>{onkeydown({code:'ArrowRight'});for(let i=0;i<23;i++)tick(t+=Math.PI*1000/2.35/23);onkeyup({code:'ArrowRight'})});await key('KeyW',94);await key('KeyP');require('assert').equal(await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('tls404.2'))[8].entries).length),9);await click('Seguir');await key('KeyW',1);await use();await click('Abrir el ascensor')
+await key('KeyW',32);await use();await click('Picar el billete')
+await p.reload();await click('Continuar')
+await key('KeyW',52);await use();await click('Al niño')
+await key('KeyW',54);await use();await click('Volver a Control')
 await key('KeyW',22);await use()
-for(let s of ['Cuatro','Cinco','Colgar']){await click(s);console.log(await p.locator('h2').innerText());await click('Después del turno');await click('Repetir decisión')}
+for(let s of ['Cuatro','Cinco','Colgar']){await click(s);console.log(await p.locator('h2').innerText());await click('Después del turno');require('assert').match(await p.locator('main').innerText(),/Ferran encuentra/);await click('Repetir decisión')}
 require('assert').equal(ci,11)
 const assert=require('node:assert/strict')
 await p.evaluate(()=>localStorage.setItem('tls404.2',JSON.stringify([11,20,1.1,-Math.PI/2,0,1,false,false,{full:true,elapsed:60000,finished:false,entries:{6:{answer:1,history:['0'],read:[],order:[]}}}])))

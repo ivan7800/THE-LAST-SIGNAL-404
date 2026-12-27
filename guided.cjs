@@ -12,16 +12,21 @@ const assert=require('node:assert/strict')
   await route.fulfill({response:res,body:js})
  })
  await p.goto('http://127.0.0.1:8091/')
- const result=await p.evaluate(()=>{
+ for(const station of [false,true]){
+ if(station){
+  await p.evaluate(()=>localStorage.setItem('tls404.2',JSON.stringify([19,70,6,0,0,1,false,true,{full:true,entries:{},elapsed:0}])))
+  await p.reload()
+ }
+ const result=await p.evaluate(station=>{
  const tap=s=>{const el=[...document.querySelectorAll('main button')].find(v=>v.textContent===s);if(!el)throw Error('Missing '+s+' '+document.querySelector('main').innerText);el.click()}
  const qs=s=>document.querySelector(s),step=()=>tick(t+=60)
- tap('Versión breve');tap('Levantarme');step()
+ if(station)tap('Continuar');else{tap('Versión breve');tap('Levantarme')}step()
  if(qs('#walk'))throw Error('unexpected automatic movement')
  const idle=qs('#direction').textContent; if(!idle.startsWith('Izquierda'))throw Error(idle)
  onkeydown({code:'KeyG'});for(let i=0;i<30;i++)step()
  if(idle!==qs('#direction').textContent)throw Error('automatic movement')
  const memories=new Set()
- const sequence=['Buscar a Júlia','Coger la llave','C|B|A|Cruzar a Radio','Llevar al terminal del fondo','Volver a la cama','Soltar la mano','Bajar a Bombas','Preguntar por la alianza|Buscar el parte','Memorizar las horas|Entrar en el recuerdo','Dar la vuelta|Guardar fotografía','Guardar recibo','517|Recoger negativo','Aceptar la llave','Girar la llave','Volver a octubre','−4 min|Ir al pozo','Emitir el parte original','Subir a Control','Cinco']
+ const sequence=station?['Picar el billete','A Miquel','Volver a Control']:['Buscar a Júlia','Coger la llave','C|B|A|Cruzar a Radio','Llevar al terminal del fondo','Volver a la cama','Soltar la mano','Bajar a Bombas','Preguntar por la alianza|Buscar el parte','Memorizar las horas|Entrar en el recuerdo','Dar la vuelta|Guardar fotografía','Guardar recibo','517|Recoger negativo','Aceptar la llave','Girar la llave','Volver a octubre','−4 min|Ir al pozo','Emitir el parte original','Subir a Control','Cinco']
  let log=[]
  for(const [idx,labels] of sequence.entries()){
   step()
@@ -38,8 +43,10 @@ const assert=require('node:assert/strict')
   if(!qs('#use').classList.contains('ready')||count>430)throw Error('Walk: '+log.at(-1)+' '+qs('#direction').textContent)
   qs('#use').click();labels.split('|').forEach(tap)
  }
+ if(station){if(JSON.parse(localStorage.getItem("tls404.2"))[8].ticket!=="Miquel")throw Error("ticket");return log}
  if(memories.size!==6)throw Error("Echoes: "+[...memories]);return log
- })
- assert.equal(result.length,19);console.log('19 objetivos con flecha, giros y avance manual + 6 ecos OK')
+ },station)
+ assert.equal(result.length,station?3:19);console.log(station?'Flecha del apeadero y billete de Miquel OK':'19 objetivos con flecha, giros y avance manual + 6 ecos OK')
+ }
  }finally{await b.close()}
 })()

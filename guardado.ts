@@ -2,7 +2,7 @@ import {notice} from './motor'
 export const key='tls404.2'
 const backup=key+'.previous'
 function valid(a:any){
- if(!Array.isArray(a)||a.length<6||!a.slice(0,5).every(Number.isFinite)||!Number.isInteger(a[0])||a[0]<0||a[0]>18)return false
+ if(!Array.isArray(a)||a.length<6||!a.slice(0,5).every(Number.isFinite)||!Number.isInteger(a[0])||a[0]<0||a[0]>21)return false
  const r=a[8]
  if(!r)return a.length<9
  if(typeof r.full!=='boolean'||!Number.isFinite(r.elapsed)||!r.entries||typeof r.entries!=='object')return false
