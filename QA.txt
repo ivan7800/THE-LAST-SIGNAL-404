@@ -1,4 +1,4 @@
-Alpha 0.7 · Chromium automatizado en Linux. Ruta manual y guiada con tiempo simulado sin renderizado. Pruebas independientes con WebGL por software. Sin validación en hardware físico.
+Alpha 0.8 · Chromium Linux automatizado. La prueba de la flecha usa entradas de teclado y tiempo simulado. Comprobaciones visuales con WebGL por software. Sin medición en hardware físico.
 1 / 19   ·   Control     Lee el monitor verde Abrir investigación · E · Usar
 Resuelto La niña de la línea tres La centralita
 2 / 19   ·   Clínica     Habla con Júlia Interactuar · E · Usar
@@ -31,13 +31,14 @@ II / Relevo
 III / Línea muerta
 Offline, rango de audio, opciones, carga antigua y copia recuperada OK
 Diagnóstico sin WebGL OK
-Guía hasta 19 objetivos + cancelación manual OK
+19 objetivos con flecha, giros y avance manual + 6 ecos OK
 Touch: portrait, rotation, movement and interaction OK
 Ayuda táctil y LB, RB simulados OK
 Simulated pad: left stick, A, Start and D-pad OK
 Táctil, recuperación del cableado y salto voluntario OK
 [
-  [ 'turno.mp3', 42, 2.175422, undefined ],
-  [ 'eco.mp3', 9, 1.663345, undefined ]
+  [ 'turno.mp3', 42, 1.943613, undefined ],
+  [ 'eco.mp3', 9, 1.708046, undefined ]
 ]
 Audio local y silencio OK
+Variantes de la llamada, el pozo y pausa OK
