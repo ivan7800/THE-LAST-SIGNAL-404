@@ -1,4 +1,10 @@
-# THE LAST SIGNAL — 404 · Alpha 1.1
+# THE LAST SIGNAL — 404 · Alpha 1.2
+
+## Segunda visita
+
+En Clínica, Archivo y Control, fíjate en lo que cambia al volver. Las anomalías son ambientales y puedes seguir la flecha sin intervenir. Si prefieres reducir el movimiento, el modo de cámara fija también deja los papeles en la mesa.
+
+Los primeros planos de Júlia, Miquel y Ferran incorporan gestos de mirada, cejas y parpadeo. Los diálogos se leen en pantalla.
 
 ## Andén 2
 

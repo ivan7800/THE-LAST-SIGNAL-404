@@ -1,3 +1,4 @@
+import {atmosphereProps} from './atmosfera'
 import {station} from './apeadero'
 import {production,inserts,shotAt,extraShot} from './cine'
 import {createEchoes} from './ecos'
@@ -125,7 +126,7 @@ function actor(X,Z,miner=false,rail=false){
  shape(neck,0,.265,-.026,.317,.14,.319,hair,.81)
  shape(neck,0,.136,-.087,.31,.24,.197,hair)
  shape(neck,0,.106,.143,.042,.075,.05,skin,.3,5)
- box(0,.044,.138,.074,.011,.014,0x613133,neck)
+ const mouth=box(0,.044,.145,.081,.013,.018,0x481e21,neck)
  if(rail){
   shape(neck,0,.32,0,.4,.14,.4,uniform,1.15)
   shape(neck,0,.269,0,.392,.035,.395,0xd1a357)
@@ -188,7 +189,13 @@ function actor(X,Z,miner=false,rail=false){
   for(let f=0;f<4;f++)shape(hand,0,-.139,(f-1.5)*.021,.034,.057,.019,miner?0x463027:skin)
 
   shape(neck,s*.135,.103,0,.045,.085,.057,skin)
-  eyes.push(box(s*.061,.144,.146,.025,.023,.013,0x24171a,neck))
+  const lid=new T.Group();neck.add(lid);lid.position.set(s*.061,.144,.147)
+  box(0,0,0,.056,.025,.009,0xcdbca2,lid)
+  const pupil=box(0,0,.008,.024,.024,.01,0x211c1a,lid)
+  box(-.004,.005,.015,.006,.006,.003,0xe5ccab,pupil,true)
+  eyes.push({lid,pupil})
+  box(.067*s,.118,.145,.049,.006,.006,miner?0x572f2c:0x9a5641,neck).rotation.z=s*.13
+  if(rail)box(.089*s,.159,.143,.04,.004,.005,0x915743,neck).rotation.z=s*.28
   brows.push([box(s*.062,.172,.137,.072,.013,.018,hair,neck),s])
  }
  root.updateMatrixWorld(true)
@@ -209,13 +216,23 @@ function actor(X,Z,miner=false,rail=false){
   body.rotation.z=Math.sin(t*.92)*.031
   neck.rotation.y=angle*.16+.17*Math.sin(t*.81)
   neck.rotation.x=.08*Math.sin(t*1.6)+(close?.042*Math.sin(t*4.4):0)
-  for(const eye of eyes)eye.scale.y=t%4.3<.13?.09:1
+  const talking=paused&&shot===(rail?'inspector':miner?'worker':'nurse')
+  const phase=(t+(rail?.89:miner?1.77:0))%(rail?5.1:miner?3.7:4.3)
+  const blink=Math.min(1,Math.abs(phase-.104)*10)
+  const glance=Math.sin(t*.95+Z)>.67?(rail?-.012:.012):0
+  for(const {lid,pupil} of eyes){
+   lid.scale.y=.06+blink*(talking&&miner?.64:.94)
+   pupil.position.x=glance
+  }
+  for(const [b,s] of brows)b.position.y=.177+(talking&&s===1?.011*Math.sin(t*2.7):0)
+  mouth.scale.y=talking&&Math.sin(t*3)>.1?1.3+.74*Math.sin(t*11):.78
+  if(rail&&talking)neck.rotation.x+=.12*Math.sin(t*1.72)
   arms.forEach(([a,b],i)=>{
    const gesture=close&&i===Number(miner)?(.5+.5*Math.sin(t*1.75)):0
    a.rotation.x=(i===0?1:-1)*stride*.43-.13-.56*gesture+.045*Math.cos(t+i)
    b.rotation.x=-.2-gesture*.98
   })
-  const performing=paused&&((miner&&['worker','mine'].includes(shot))||(!miner&&shot==='nurse'))
+  const performing=paused&&((miner&&['worker','mine'].includes(shot))||(rail&&shot==='inspector')||(!rail&&!miner&&shot==='nurse'))
   const seconds=Math.max(0,(performance.now()-cutStart)/1000)
   const lift=performing?Math.min(1,Math.max(0,(seconds-.37)*1.3)):0
   const side=miner?1:0
@@ -491,6 +508,7 @@ const recallLight=light(40,2.64,1,0xffad6b,8,7)
 const heartbeat=light(40,2.12,-31.1,0xff2511,6,6)
 const lostMark=sign(40,1.73,-10.26,1.84,.58,'MURO  1972','#37352f')
 
+const haunt=atmosphereProps(scene,box,sign,tube,hoop)
 const platform=station(scene,box,sign,tile,steel)
 const inspector=actor(71.3,-8,false,true)
 // Batch stationary architecture by material and room for mobile GPUs.
@@ -611,6 +629,7 @@ function save(restart=false){write([stage,x,z,yaw,pitch,choice,torch,april,run],
 let shot='',cutStart=0,lastCue=-1
 const film=production(scene,box,tube)
 const cuts={...inserts,
+ inspector:[[70.53,1.56,-6.65],[70.88,1.66,-7.16],[71.3,1.51,-8]],
  home:[[-1.48,1.65,3.54],[-.8,1.45,3.1],[-1.55,1.37,.55]],
  nurse:[[-.63,1.61,-3.22],[-.98,1.63,-3.92],[-1.52,1.53,-4.75]],
  worker:[[20.52,1.61,2.58],[21.1,1.52,2.06],[21.54,1.52,1.1]],
@@ -622,7 +641,7 @@ const cuts={...inserts,
 }
 function setShot(title,home){
  shot=home?'home':title.startsWith('Júlia')?'nurse':title.startsWith('Miquel')?'worker':title.startsWith('Bombas')?(choice?'worker':'lost'):title.startsWith('Casete')?'tape':title.startsWith('Pulsera')?'bed':title.startsWith('III   /   La prueba')?'void':title.startsWith('03:17')?'line':''
- shot=extraShot(title)||shot
+ shot=title.startsWith('Ferran   /')?'inspector':extraShot(title)||shot
  film.cue(shot,muted)
  main.dataset.scene=shot
  cutStart=performance.now();main.classList.toggle('cut',!!shot)
@@ -633,7 +652,14 @@ function direct(t){
  const a=cuts[s]
  film.animate(id,clock,!!config.still)
  if(paused&&main.dataset.camera!==s)main.dataset.camera=s
+ const wind=haunt(t,stage,z,!!config.still)
+ faceLight.color.set(s==='inspector'?0xffbe80:s==='nurse'?0xb4e3e1:0xffce9e)
  faceLight.intensity=0
+ if(wind&&!a){
+  faceLight.position.set(18.9,1.87,-5.45)
+  faceLight.color.set(choice?0x66bfff:0xff4721)
+  faceLight.intensity=wind*(3.7+Math.sin(t*2.2))
+ }
  if(a){
  const k=s==='home'?.5-.5*Math.cos(elapsed*.39):1-Math.exp(-elapsed*.59)
  cam.position.set(...a[0]).lerp(new T.Vector3(...a[1]),k)
@@ -795,7 +821,7 @@ function resume(data){
 function menu(){
  active=false;
  let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.1',[
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.2',[
  ...(data?[['Continuar',()=>resume(data)]]:[]),
  ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
  ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
@@ -976,7 +1002,7 @@ function frame(ms){
  $('#use').style.opacity=near()?'1':'.35'
  }
  echo.intensity=6+3*Math.sin(t*4);motes.position.set(x>10?20:0,.16*Math.sin(.53*t),0)
- lights[2].intensity=9+Math.sin(t*7);lights[4].intensity=stage>=3?7:0
+ lights[2].color.set(stage===5?0x71d9ce:0xff3215);lights[2].intensity=stage===5?5+1.6*Math.sin(t*2.3):9+Math.sin(t*7);lights[4].intensity=stage>=3?7:0
  cam.position.set(x,1.54+.022*Math.sin(step),z);cam.rotation.set(pitch,yaw,0,'YXZ')
  direct(t);atmosphere(t);echoes.update(dt,stage,z,yaw,paused,run,choice,beep);lamp.position.copy(cam.position);r.render(scene,cam);requestAnimationFrame(frame)
 }

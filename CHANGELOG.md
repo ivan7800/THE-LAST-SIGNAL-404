@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.2.0-alpha · 27 de diciembre de 2026
+
+- Nuevo plano de Ferran y gestos faciales de los tres personajes.
+- Reloj en Control, vía de transfusión en Clínica y expedientes en Archivo. Cambios de iluminación al regresar y variantes según la decisión del Pozo.
+- Comprobaciones de los planos de Júlia y Ferran en Chromium.
+
 ## 1.1.0-alpha · 27 de diciembre de 2026
 
 - Nuevo apeadero con tren en movimiento, tres objetivos guiados y Ferran, el revisor.
