@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Control de dispositivos · 404</title>
+<style>body{background:#121618;color:#efeee5;font:16px/1.5 monospace;margin:5vw}h1,a{color:coral}pre{white-space:pre-wrap}aside{background:#203938;border:1px dashed #7cbba9;min-height:120px;padding:1em;touch-action:none}b{color:#aff0d3}</style>
+<h1>SEÑAL / 404</h1><a href="./index.html">Abrir el juego</a>
+<p>Pulsa un botón del mando y mueve ambos sticks. Prueba A, Start y la cruceta. Los valores deben regresar cerca de cero al soltar los sticks.</p><pre></pre>
+<aside>Toca aquí con dos dedos y desliza uno de ellos.<br><b></b></aside><p>Gira el dispositivo para comprobar ambas orientaciones. Los datos permanecen en esta página.</p>
+<script>
+const points=new Set(),area=document.querySelector('aside')
+let max=0,dist=0
+area.onpointerdown=e=>{area.setPointerCapture(e.pointerId);points.add(e.pointerId);max=Math.max(max,points.size)}
+area.onlostpointercapture=e=>points.delete(e.pointerId)
+area.onpointermove=e=>{if(points.has(e.pointerId))dist+=Math.hypot(e.movementX,e.movementY)}
+const webgl=!!document.createElement('canvas').getContext('webgl2')
+setInterval(()=>{
+let pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected)
+document.querySelector('pre').textContent=[innerWidth+' × '+innerHeight,'WebGL 2 '+(webgl?'disponible':'no disponible'),pad?pad.id:'Sin mando detectado',pad?'Mapa '+(pad.mapping||'propio')+'\nEjes '+pad.axes.map(a=>a.toFixed(2)).join(' ')+'\nBotones '+pad.buttons.map((b,i)=>b.pressed?i:'').join(' ').trim():''].join('\n')
+document.querySelector('b').textContent='Contactos '+points.size+' · Máximo '+max+' · Recorrido '+Math.round(dist)+' px'
+},100)
+</script></html>

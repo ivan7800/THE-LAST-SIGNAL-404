@@ -1,0 +1,70 @@
+const {chromium}=require('playwright');
+(async()=>{
+let b=await chromium.launch({executablePath:await (await import('@sparticuz/chromium')).default.executablePath(),args:['--no-sandbox','--enable-unsafe-swiftshader']})
+try{
+let p=await b.newPage({viewport:{width:800,height:450}})
+p.on('pageerror',console.error)
+await p.addInitScript(()=>{const draw=WebGL2RenderingContext.prototype.drawElements;WebGL2RenderingContext.prototype.drawElements=function(...args){if(window.t<100)draw.apply(this,args)};window.requestAnimationFrame=f=>window.tick=f;window.t=0})
+// Skip GPU submissions for the deterministic route only.
+await p.route('**/game.js',async route=>{
+ const res=await route.fetch()
+ const js=(await res.text()).replace(/\w+\.render\(\w+,\w+\),requestAnimationFrame/,'requestAnimationFrame')
+ await route.fulfill({response:res,body:js})
+})
+await p.goto('http://127.0.0.1:8091/THE-LAST-SIGNAL-404/')
+let key=async(k,n=0)=>{await p.evaluate(([k,n])=>{onkeydown({code:k});for(let i=0;i<n;i++)tick(t+=60);onkeyup({code:k})},[k,n])}
+let click=s=>p.getByText(s,{exact:true}).first().click({timeout:30000})
+await click('Nueva partida');await click('Levantarme');await key('KeyW',1)
+
+const readModule=file=>{const code=require('esbuild').buildSync({entryPoints:[file],platform:'node',bundle:true,write:false}).outputFiles[0].text;let m={exports:{}};new Function('module',code)(m);return m.exports}
+const {cases}=readModule('casos.ts'),{boards,guide}=readModule('mesas.ts')
+let ci=0
+async function solve(){
+ if(!await p.locator('main.case:visible').count())return
+ let c=cases[ci],b=boards[ci]
+ await p.evaluate(({c,path,index})=>{
+ const tap=label=>{const a=[...document.querySelectorAll('main button')].find(e=>e.textContent===label);if(!a)throw Error(label+' '+document.querySelector('main').innerText);a.click()}
+ for(const [label] of c.records){tap(label);tap('Expediente')}
+ tap('Ordenar fragmentos')
+ for(const [label] of c.records)tap(label)
+ tap('Pista')
+ for(const label of path)tap(label)
+ tap(c.decision[index%2]);tap('Volver al turno')
+ },{c,path:guide(b,b.start),index:ci})
+ console.log('Resuelto',c.title,b.name);ci++
+}
+
+let use=async()=>{console.log(await p.locator('header').innerText(),await p.locator('footer').innerText());await key('KeyE');await solve()}
+await key('KeyW',21);await use();await click('Buscar a Júlia')
+await p.reload();await click('Continuar')
+await key('KeyW',33);await use();await click('Coger la llave')
+await key('KeyW',28);await use();await click('A');await click('Reintentar')
+for(let s of ['C','B','A','Cruzar a Radio'])await click(s)
+await key('KeyW',25);await use();await click('Llevar al terminal del fondo')
+await key('KeyW',17);await use();await click('Volver a la cama')
+await key('ArrowRight',22);await key('KeyW',38);await use();await click('Soltar la mano')
+await key('KeyW',82);await use()
+await click('Bajar a Bombas')
+for(const [n,label] of [[16,'Preguntar por la alianza'],[44,'Memorizar las horas'],[22,'−9 min'],[45,'Emitir el parte original']]){
+ await key('KeyW',n);await use();await click(label)
+ if(n===16)await click('Buscar el parte')
+ if(n===44){
+  await click('Entrar en el recuerdo')
+  await key('KeyW',15);await use();await click('Dar la vuelta');await click('Guardar fotografía')
+  await key('KeyW',46);await use();await click('Guardar recibo')
+  await key('KeyI');await click('Cerrar');await key('KeyF');await key('KeyF')
+  await p.reload();await click('Continuar')
+  await key('KeyW',52);await use();await click('715');await click('Probar otra vez');await click('517');await click('Recoger negativo')
+  await key('KeyW',52);await use();await click('Aceptar la llave')
+  await key('KeyW',63);await use();await click('Girar la llave')
+  await p.evaluate(()=>{onkeydown({code:'ArrowRight'});for(let i=0;i<23;i++)tick(t+=Math.PI*1000/2.35/23);onkeyup({code:'ArrowRight'})})
+  await key('KeyW',119);await use();await click('Volver a octubre')
+ }
+ if(n===22){await click('Rebobinar');await click('−4 min');await click('Ir al pozo')}
+}
+await p.evaluate(()=>{onkeydown({code:'ArrowRight'});for(let i=0;i<23;i++)tick(t+=Math.PI*1000/2.35/23);onkeyup({code:'ArrowRight'})});await key('KeyW',94);await key('KeyP');console.log(await p.evaluate(()=>localStorage.getItem('tls404.2')));await click('Seguir');await key('KeyW',1);await use();await click('Subir a Control')
+await key('KeyW',22);await use()
+for(let s of ['Cuatro','Cinco','Colgar']){await click(s);console.log(await p.locator('h2').innerText());await click('Después del turno');await click('Repetir decisión')}
+require('assert').equal(ci,8)
+}finally{await b.close()}
+})()

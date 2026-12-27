@@ -1,0 +1,21 @@
+const {chromium}=require('playwright')
+;(async()=>{
+let b=await chromium.launch({executablePath:await (await import('@sparticuz/chromium')).default.executablePath(),args:['--no-sandbox','--enable-unsafe-swiftshader']})
+try{
+const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+await p.addInitScript(()=>{window.requestAnimationFrame=f=>window.tick=f})
+const tap=t=>p.getByText(t,{exact:true}).tap()
+await p.goto(require('url').pathToFileURL(__dirname+'/index.html').href)
+await p.evaluate(()=>localStorage.setItem('tls404.2',JSON.stringify([0,0,1.4,0,0,0,false,false,{full:true,entries:{},elapsed:0,finished:false}])))
+await p.reload()
+await tap('Continuar');await p.evaluate(()=>tick(17));await tap('Usar')
+await tap('La central');await p.screenshot({path:'../lecture.jpg'})
+await tap('Leer otro');await tap('Leer otro');await tap('Leer otro');await tap('Expediente')
+await tap('Ordenar fragmentos')
+for(const x of ['La central','La garita','El plato','El cuento','Enfermería'])await tap(x)
+await p.reload();await tap('Continuar');await p.evaluate(()=>tick(17));await tap('Usar')
+require('node:assert').match(await p.locator('main p').innerText(),/Control › Enfermería/)
+await tap('Saltar');await tap('Confirmar salto');await tap('Dejar la línea abierta');await tap('Volver al turno')
+console.log('Táctil, recuperación del cableado y salto voluntario OK')
+}finally{await b.close()}
+})()

@@ -1,0 +1,805 @@
+import {cases} from './casos'
+import {boards,guide} from './mesas'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import * as T from 'three'
+const $=(s:string)=>document.querySelector(s) as HTMLElement
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.04,36),r=new T.WebGLRenderer()
+document.body.prepend(r.domElement)
+onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(Math.round(320*cam.aspect),320,false)}
+window.dispatchEvent(new Event('resize'))
+scene.fog=new T.FogExp2(0x140e14,.083)
+scene.background=new T.Color(0x140e14)
+scene.add(new T.HemisphereLight(0xffead5,0x765762,.85))
+function light(x,y,z,color,i,d){
+ const l=new T.PointLight(color,i,d,1.5);l.position.set(x,y,z);scene.add(l);return l
+}
+const lamp=light(0,1,0,0xffddb4,2,4)
+function texture(label='',bg='#666860',ink='#f9ebce',floor=false){
+ const c=document.createElement('canvas');c.width=128;c.height=128
+ const g=c.getContext('2d')!;g.fillStyle=bg;g.fillRect(0,0,128,128)
+ g.fillStyle='#14141688';g.fillRect(0,0,128,3);g.fillRect(0,0,2,128)
+ if(floor){
+ for(let q=0;q<128;q+=8){g.fillStyle='#100c0c44';g.fillRect(q,0,1,128);g.fillStyle='#f8c89222';g.fillRect(q+1,0,1,128)}
+}
+ if(!label){
+ g.fillStyle=floor?'#181c1d55':'#162c30aa';g.fillRect(0,74,128,54)
+ g.fillStyle='#ce522b';if(!floor)g.fillRect(0,70,128,3)
+ for(let x of [6,121])for(let y of [6,121]){g.fillStyle='#191919';g.fillRect(x,y,3,3)}
+ for(let i=0;i<80;i++){g.fillStyle='#310d041a';g.fillRect(Math.random()*128,Math.random()*128,1,Math.random()*40)}
+ }
+ for(let i=0;i<7000;i++){g.fillStyle=Math.random()>.5?'#0002':'#fff1';g.fillRect(Math.random()*128,Math.random()*128,1,1)}
+ g.fillStyle=ink;g.textAlign='center';g.font='bold 30px monospace';g.fillText(label,64,78,116)
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter;return t
+}
+const wall=texture(),tile=texture('','#424344','',true),steel=0x323234
+function box(x,y,z,w,h,d,c:any=steel,parent:any=scene,lit=false){
+ const opt=c.isTexture?{map:c}:{color:c}
+ const m=new T.Mesh(new T.BoxGeometry(w,h,d),lit?new T.MeshBasicMaterial(opt):new T.MeshLambertMaterial(opt))
+ m.position.set(x,y,z);parent.add(m);return m
+}
+function sign(x,y,z,w,h,label,bg='#182022',ink='#ffdfab'){
+ return box(x,y,z,w,h,.03,texture(label,bg,ink),scene,true)
+}
+for(let z=5;z>=-17;z-=2){
+ for(let x of [-2,0,2]){box(x,-.06,z,2,.12,2,tile);box(x,3.27,z,2,.12,2,tile)}
+ for(let s of [-1,1]){
+ box(3.1*s,1.6,z,.2,3.2,2,wall)
+ box(2.91*s,1.6,z-1,.17,3.2,.15)
+ for(let i=0;i<3;i++)box(s*(2.1+i*.27),2.95,z,.19,.19,2,i===1?0x973b20:steel)
+ box(.83*s,.006,z,.055,.01,1.85,0xc89037)
+ }
+}
+let lights=[]
+for(let z of [3,-1,-5,-9,-13,-17]){
+ const red=z===-5||z===-17
+ box(0,3.13,z,2,.15,.55);box(0,3.04,z,1.8,.04,.32,red?0xff4923:0xc2ffff,scene,true)
+ lights.push(light(0,2.7,z,red?0xff3215:0x9fffff,red?10:6,6))
+}
+for(let z of [6,-18,-2,-10]){
+ for(let s of [-1,1])box(s*1.95,1.6,z,2.1,3.2,.25,wall)
+ box(0,2.84,z,1.8,.75,.3)
+ if(z===6||z===-18)box(0,1.3,z,2,2.6,.2,tile)
+ else sign(0,2.83,z+.17,1.58,.51,z===-2?'02  CLÍNICA':'03  RADIO')
+}
+let solids=[]
+function desk(x,z,w,d,h=.88){
+ box(x,h/2,z,w,h,d,tile);box(x,h,z,w+.06,.07,d+.06,0x99978c)
+ solids.push([x,z,w/2+.24,d/2+.24])
+}
+function crt(x,z,label){
+ desk(x,z,2.4,1)
+ box(x,1.34,z,1.33,.88,.72,0x858477)
+ sign(x,1.36,z+.38,1.15,.66,label,'#062421','#78ffba')
+ light(x,1.4,z+.65,0x42ffb2,1.6,2)
+ for(let i=0;i<8;i++)box(x-.5+i*.14,.95,z+.45,.1,.04,.14)
+}
+crt(-1.6,.4,'▶ 03:17');crt(0,-16.7,'ON AIR')
+sign(-1.6,1.35,0,1,.45,'03:17','#092520','#87ffc4').rotation.y=Math.PI
+for(let z of [1,-7,-13]){
+ desk(2.37,z,1,2,2.38)
+ for(let i=0;i<10;i++){
+ box(1.84,.22+i*.21,z,.05,.16,1.78)
+ for(let j=0;j<4;j++)box(1.8,.22+i*.21,z+.68-j*.17,.03,.05,.09,j===i%4?0xff5726:0x69716b,scene,true)
+ }
+}
+desk(-2,-7.7,1.65,3,.6);box(-2,.77,-7.7,1.54,.29,2.9,0xc6bda8)
+box(-2,1,-7.5,1.23,.38,2.1,0x566961)
+for(let i=0;i<6;i++)box(-2,1.11,-8.6+i*.07,.51,.44,.073,i%2?0xa2987d:0xeee0be)
+sign(-1.85,2,-9.84,1.25,1,'+','#86342a')
+desk(1.86,-9.3,1.8,.74,1.85);sign(1.86,1.46,-8.9,1.5,.57,'A  B  C','#92331a')
+desk(-2,-13,1.4,1.1);sign(-2,1.18,-12.49,1.1,.54,'REC 05')
+// Rigid low-poly segments attached to an articulated bone hierarchy.
+function actor(X,Z,miner=false){
+ const root=new T.Group();scene.add(root);root.position.set(X,0,Z)
+ const bones:T.Bone[]=[]
+ function joint(parent,x,y,z){
+  const bone=new T.Bone();parent.add(bone);bone.position.set(x,y,z);bones.push(bone);return bone
+ }
+ function shape(parent,x,y,z,w,h,d,c,top=1,n=8){
+  const mesh=new T.Mesh(new T.CylinderGeometry(.5*top,.5,1,n),new T.MeshLambertMaterial({color:c,flatShading:true}))
+  mesh.scale.set(w,h,d);mesh.position.set(x,y,z);parent.add(mesh);return mesh
+ }
+ const uniform=miner?0xb65320:0x397b74,skin=miner?0xa66948:0xe1a27f,hair=miner?0x372928:0x281a1c
+ const hip=joint(root,0,.88,0),body=joint(hip,0,.07,0),neck=joint(body,0,.49,0)
+ shape(hip,0,.02,0,.42,.24,.31,uniform,.88)
+ shape(body,0,.19,0,.35,.42,.26,uniform,1.39)
+ shape(body,0,.04,0,.39,.066,.31,0x231e21)
+ box(.12,.29,.175,.128,.09,.014,0xeee3c5,body)
+ box(.11,.29,.185,.07,.015,.01,0x523e36,body)
+ shape(body,0,.46,0,.16,.17,.15,skin)
+ shape(neck,0,.12,0,.232,.31,.255,skin,1.3)
+ shape(neck,0,.265,-.026,.317,.14,.319,hair,.81)
+ shape(neck,0,.136,-.087,.31,.24,.197,hair)
+ shape(neck,0,.106,.143,.042,.075,.05,skin,.3,5)
+ box(0,.044,.138,.074,.011,.014,0x613133,neck)
+ if(miner){
+ shape(neck,0,.31,0,.37,.14,.38,0xe29d25,.58)
+ shape(neck,0,.25,.033,.39,.032,.44,0xfcb539)
+ box(0,.3,.172,.12,.08,.05,0xffedb5,neck,true)
+ shape(neck,0,.001,0,.26,.09,.28,hair,1.08)
+ }else{
+ shape(neck,0,.24,-.2,.19,.16,.18,hair)
+ shape(neck,-.112,.21,.091,.077,.19,.103,hair,1.45).rotation.z=-.29
+ box(0,.054,.14,.226,.103,.057,0x99bebb,neck)
+ }
+ const arms=[],eyes=[],legs=[],brows=[]
+ for(const side of [-1,1]){
+  box(.098*side,.125,.124,.055,.015,.012,0x985446,neck).rotation.z=side*.16
+  box(.11*side,.398,.145,.16,.061,.041,miner?0x733522:0x9eaead,body).rotation.z=side*.49
+  box(side*.122,.19,.16,.134,.128,.031,miner?0x863a21:0x32655f,body)
+  if(miner){
+   box(.174*side,.225,.165,.044,.364,.023,0xd7ac61,body).rotation.z=-side*.15
+   hoop(.059*side,.144,.157,.052,0x302620,neck)
+  }else{
+   tube([[side*.106,.414,.145],[side*.096,.203,.193],[0,.112,.201]],0x191925,.009,body)
+   for(let i=0;i<3;i++)box(0,.028+.026*i,.17,.182,.008,.006,0x709a98,neck)
+  }
+ }
+ if(!miner)shape(body,0,.117,.211,.059,.054,.03,0xbeb9af).rotation.x=1.57
+ else box(0,.144,.159,.04,.01,.01,0x33231e,neck)
+
+ for(const s of [-1,1]){
+  const thigh=joint(hip,.11*s,0,0),knee=joint(thigh,0,-.415,0)
+  shape(thigh,0,-.2,0,.17,.43,.185,miner?uniform:0x2d353d,1.27)
+  shape(knee,0,-.18,0,.143,.39,.157,0x292831,1.19)
+  box(0,-.399,.036,.172,.13,.259,0x171519,knee)
+  legs.push([thigh,knee,s]);thigh.rotation.x=s*.081;knee.rotation.x=.06
+  let upper=joint(body,.239*s,.34,0),elbow=joint(upper,0,-.306,0),hand=joint(elbow,0,-.24,0)
+  shape(upper,0,-.122,0,.135,.354,.152,uniform,1.18)
+  shape(upper,0,-.194,0,.155,.05,.164,miner?0xffdb77:0xd3ddd8)
+  shape(elbow,0,-.122,0,.087,.26,.099,miner?uniform:skin,1.42)
+  shape(hand,0,-.064,0,.083,.15,.105,miner?0x33211b:skin)
+  upper.rotation.z=s*.13;arms.push([upper,elbow])
+  if(miner&&s===1){
+   shape(hand,0,-.013,0,.11,.022,.118,0xf5c777)
+   hoop(0,-.08,.068,.027,0xffcb58,hand)
+  }
+  for(let f=0;f<4;f++)shape(hand,0,-.139,(f-1.5)*.021,.034,.057,.019,miner?0x463027:skin)
+
+  shape(neck,s*.135,.103,0,.045,.085,.057,skin)
+  eyes.push(box(s*.061,.144,.139,.058,.021,.013,0x24171a,neck))
+  brows.push([box(s*.062,.172,.137,.072,.013,.018,hair,neck),s])
+ }
+ root.updateMatrixWorld(true)
+ const rig=new T.Skeleton(bones)
+ return (t,visible,walking=false)=>{
+  root.visible=visible;if(!visible)return
+  const angle=Math.atan2(cam.position.x-X,cam.position.z-Z),close=Math.hypot(cam.position.x-X,cam.position.z-Z)<2.7
+  const stride=walking?Math.sin(t*5.2)*Math.abs(Math.cos(t*1.3)):0
+  root.position.z=walking?Z+.63*Math.sin(t*1.3):Z
+  root.position.y=walking?.036*Math.abs(stride):0
+  for(const [a,b,s] of legs){
+   a.rotation.x=s*.081+s*stride*.44
+   b.rotation.x=.06+Math.max(0,-s*stride)*.49
+  }
+  for(const [b,s] of brows)b.rotation.z=s*(close?.32+.08*Math.sin(t*3):.065)
+  root.rotation.y=walking?Math.cos(t*1.3)*1.44:angle*.84
+  body.rotation.x=.055+Math.sin(t*2)*.025
+  body.rotation.z=Math.sin(t*.92)*.031
+  neck.rotation.y=angle*.16+.17*Math.sin(t*.81)
+  neck.rotation.x=.08*Math.sin(t*1.6)
+  for(const eye of eyes)eye.scale.y=t%4.3<.13?.09:1
+  arms.forEach(([a,b],i)=>{
+   const gesture=close&&i===Number(miner)?(.5+.5*Math.sin(t*1.75)):0
+   a.rotation.x=(i===0?1:-1)*stride*.43-.13-.56*gesture+.045*Math.cos(t+i)
+   b.rotation.x=-.2-gesture*.98
+  })
+  root.updateMatrixWorld();rig.update()
+ }
+}
+const nurse=actor(-1.52,-4.75),worker=actor(21.54,1.1,true)
+solids.push([21.54,1.1,.56,.52])
+function shade(X,Z,w,d){
+ const g=new T.Mesh(new T.CircleGeometry(1,20),new T.MeshBasicMaterial({transparent:true,opacity:.46,color:0x080508}))
+ g.rotation.x=-Math.PI/2;g.position.set(X,.016,Z);g.scale.set(w,d,1);scene.add(g);return g
+}
+const footprint=shade(-1.52,-4.75,.42,.32)
+shade(21.54,1.1,.45,.32)
+for(const [u,v,w,d] of solids)shade(u,v,w*1.18,d*1.13)
+for(let i=0;i<8;i++){
+ const wire=new T.CatmullRomCurve3([new T.Vector3(-2.8,3,5-i*3),new T.Vector3(-1.65,2.52-.26*Math.sin(i),4-i*3),new T.Vector3(.58,3.19,3-i*3)])
+ scene.add(new T.Mesh(new T.TubeGeometry(wire,12,.031,5,false),new T.MeshLambertMaterial({color:0x181416})))
+}
+for(let i=0;i<12;i++){
+ let u=-2.77,v=2.7-i*1.64
+ box(u,1.55,v,.31,3.1,.12,0x494447)
+ box(u+.16,1.55,v,.04,.48,.13,0xcd602a)
+}
+for(let i=0;i<5;i++){
+ let u=-2.54+i*.12
+ box(u,.93,.73,.33,.012,.27,0xd4c59d).rotation.y=i*.4
+}
+for(let i=0;i<7;i++)box(-2.84,.85,-7.3+i*.2,.04,1.66,.19,i%2?0x506969:0x778784)
+sign(-1.88,1.9,-1.85,1.32,.82,'VALL  98','#762719')
+sign(1.94,1.86,-1.85,1.17,1.19,'01','#243339')
+sign(0,1.6,5.86,1.48,.78,'↓  B2','#842912').rotation.y=Math.PI
+light(0,2.1,5.35,0xff531e,3,3)
+// Lower level: pump hall, records office and seismic shaft
+const rock=texture('','#513935','',true)
+for(let j=5;j>=-17;j-=2){
+ for(let u of [17,19,21,23]){
+ box(u,-.09,j,2,.18,2,j<-10?rock:tile)
+ box(u,3.9,j,2,.18,2,tile)
+ }
+ for(let s of [-1,1]){
+ box(20+s*4,1.93,j,.17,3.86,2,j<-10?rock:wall)
+ box(20+s*3.4,1.93,j,.21,3.86,.22,0x612c20)
+ box(20+s*.94,.012,j,.083,.017,1.76,0xe5a34d)
+ if(j>0){
+ const pump=new T.Mesh(new T.CylinderGeometry(.78,.78,3.4,12),new T.MeshLambertMaterial({color:0x3e635d}))
+ pump.position.set(20+s*2.88,1.7,j);scene.add(pump)
+ for(let y of [.24,1.44,2.88])box(20+s*2.88,y,j,1.64,.1,1.65,steel)
+ }else if(j<-10){
+ for(let h=0;h<4;h++){
+ const stone=new T.Mesh(new T.DodecahedronGeometry(1.31),new T.MeshLambertMaterial({color:0x512321,flatShading:true}))
+ stone.position.set(20+s*3.45,h*1.25,j);stone.rotation.x=j*h;scene.add(stone)
+ }
+ }else{
+ for(let y=0;y<6;y++){
+ box(20+s*3.06,.53*y,j,1.7,.075,2,steel)
+ for(let i=0;i<4;i++)box(20+s*3.05,.53*y+.25,j-.73+i*.49,1.55,.42,.46,[0x875941,0x664337,0x897960][(i+y)%3])
+ }
+ }
+ }
+ box(20,3.67,j,8,.21,.25,steel)
+ if((j+3)%4===0){
+ box(20,3.51,j,.32,.11,1.5,j<-10?0xff6633:0xffe6a3,scene,true)
+ light(20,2.86,j,j<-10?0xff2914:j<0?0xffb646:0x65caff,12,6)
+ }
+}
+for(let v of [6,-2,-10,-18]){
+ for(let s of [-1,1])box(20+2.55*s,1.9,v,2.9,3.8,.24,rock)
+ box(20,3.17,v,2.2,1.32,.27)
+ if(v===6||v===-18)box(20,1.26,v,2.2,2.54,.21,tile)
+ else sign(20,2.99,v+.16,1.87,.77,v===-2?'ARCHIVO':'POZO  4','#902c19')
+}
+desk(18.47,-5.7,1.59,1.34)
+sign(18.47,1.1,-5.18,1.28,.49,'ACTAS','#754927')
+crt(21.54,-8.92,'REBOBINAR')
+desk(20,-16.3,2,1.12)
+for(let i=0;i<5;i++)box(19.32+.34*i,1.23,-16.3,.14,.72,.14,0xeec477)
+sign(20,1.91,-16.4,1.93,.67,'GEÓFONO','#500a09')
+const echo=light(20,1.6,-15.4,0xff160b,6,5)
+const dust=new T.BufferGeometry()
+dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1200},(_,i)=>i%3===0?Math.random()*5-2.5:i%3===1?Math.random()*3:Math.random()*24-18),3))
+const motes=new T.Points(dust,new T.PointsMaterial({size:.018,color:0xffdca3,transparent:true,opacity:.47}))
+scene.add(motes)
+// Built-in props: granular film, live traces and a mechanical reel transport.
+function tube(points,color,radius=.014,parent=scene){
+ const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)))
+ const mesh=new T.Mesh(new T.TubeGeometry(curve,16,radius,6,false),new T.MeshLambertMaterial({color}))
+ parent.add(mesh);return mesh
+}
+function hoop(u,y,v,size,c,parent=scene){
+ const mesh=new T.Mesh(new T.TorusGeometry(size,size*.125,6,24),new T.MeshLambertMaterial({color:c}))
+ mesh.position.set(u,y,v);parent.add(mesh);return mesh
+}
+function scope(u,y,v){
+ box(u,y,v,1.04,.69,.22,0x211d1e)
+ const c=document.createElement('canvas');c.width=128;c.height=64
+ const g=c.getContext('2d')!,map=new T.CanvasTexture(c)
+ map.colorSpace=T.SRGBColorSpace;map.magFilter=T.NearestFilter
+ box(u,y,v+.12,.93,.56,.018,map,scene,true)
+ return (t,flat)=>{
+ g.fillStyle='#061d1b';g.fillRect(0,0,128,64)
+ g.fillStyle='#153531';for(let i=0;i<128;i+=8){g.fillRect(i,0,1,64);g.fillRect(0,i,128,1)}
+ g.fillStyle=flat?'#ff8760':'#81f1a3';g.fillText(flat?'P. SERRA   00':'ECG   076',5,11)
+ for(let i=0;i<128;i++){const a=(i+t*46)%38;g.fillRect(i,flat?36:36+Math.sin(i*.32)*1.3+(a>12&&a<17?-18*Math.sin((a-12)*1.3):0),2,2)}
+ map.needsUpdate=true
+ }
+}
+const pulse=scope(-1.69,1.75,-9.6)
+box(-2.66,1.22,-8.32,.05,2.44,.05,0xb7b9ac)
+box(-2.51,2.4,-8.32,.34,.046,.048,0xcac0ad)
+box(-2.39,2.13,-8.32,.19,.41,.13,0xa7bab2)
+box(-2.39,2,-8.24,.15,.13,.02,0x781a15)
+tube([[-2.39,1.96,-8.32],[-2.52,1.35,-8.1],[-2.42,.97,-7.95],[-2.14,1.2,-7.7]],0x550d0f)
+for(let i=0;i<6;i++)box(-2,.99,-8+i*.24,1.245,.36,.078,0x475550).rotation.y=Math.sin(i)*.055
+for(let i=0;i<3;i++)box(1.38+i*.48,1.05,-8.902,.29,.26,.12,0x2a2924)
+const relays=[0,1,2].map(i=>{
+ const node=new T.Group();scene.add(node);node.position.set(1.38+i*.48,1.05,-8.82)
+ box(0,.075,.05,.17,.12,.17,0xf06127,node);return node
+})
+// Four portraits on the missing-shift board, with one vacant space.
+box(1.84,1.53,-1.69,1.94,1.31,.1,0x50342a)
+for(let i=0;i<5;i++){
+ let u=1.12+i*.36
+ box(u,1.54,-1.625,.3,.49,.022,i===4?0x271a14:0xd9c298)
+ if(i<4){
+ box(u,1.59,-1.6,.142,.19,.016,0x513f36)
+ box(u,1.43,-1.6,.24,.13,.016,0x352e30)
+ }
+ box(u,1.78,-1.598,.038,.038,.02,0xd03117)
+}
+sign(1.84,2,-1.61,1.72,.24,'TORN   04','#2d2726')
+const fifth=sign(2.56,1.53,-1.59,.31,.48,'TÚ','#802713')
+box(-2,1.29,-13,1.24,.76,.83,0x302a29)
+const reels=[-2.31,-1.69].map(u=>{
+ const node=new T.Group();node.position.set(u,1.43,-12.535);scene.add(node)
+ hoop(0,0,0,.197,0xbcae9c,node)
+ for(let i=0;i<3;i++)box(0,0,0,.36,.036,.025,0xb7a891,node).rotation.z=i*Math.PI/3
+ return node
+})
+tube([[-2.5,1.44,-12.54],[-2.38,1.08,-12.54],[-1.62,1.08,-12.54],[-1.5,1.44,-12.54]],0x100b09)
+for(let j of [-1,1]){
+ for(let i=0;i<4;i++){
+ let u=j*2.39
+ box(u,1.19+i*.29,-17.67,.88,.19,.29,steel)
+ for(let n=0;n<6;n++)box(u-.34+.134*n,1.19+i*.29,-17.51,.059,.046,.03,n===i?0xff5731:0x758986,scene,n===i)
+ }
+ for(let i=0;i<6;i++){
+ let u=20+j*1.54,v=-10.64-i*1.22
+ box(u,.44,v,.072,.91,.072,0xb27b39)
+ box(u,.89,v,.067,.067,1.27,0xd79c42)
+ box(u,.41,v,.04,.04,1.27,0x7d522a)
+ }
+ tube([[20+j*1.53,.1,-10],[20+j*.98,.09,-12],[20+j*1.26,.07,-14],[20+j*.79,.09,-16]],0x111016,.044)
+}
+for(let i=0;i<9;i++){
+ const u=18.04+i*.089
+ box(u,.93+i*.012,-5.7,.58,.013,.72,0xc7ae82).rotation.y=.3*Math.sin(i)
+}
+const ring=hoop(21.54,.8,1.1,.051,0xffce52)
+const cord=tube([[21.54,.85,1.1],[21.5,1.05,1.1],[21.6,1.22,1.1]],0xdab878,.007)
+const revenant=new T.Group();scene.add(revenant)
+for(let i=0;i<5;i++)box((i-2)*.18,1.06,0,.13,1.91,.16,0x100c10,revenant).rotation.z=(i-2)*.091
+box(0,2.16,0,.31,.4,.32,0x170e11,revenant)
+for(let i of [-1,1])box(i*.066,2.18,-.171,.038,.017,.024,0xffb079,revenant,true)
+const faceLight=light(0,0,0,0xffce9e,0,2.9)
+
+// The April shift occupies its own connected set. The dining room is
+// sealed behind the player after the evidence is developed.
+const memory=actor(41.47,-22,true)
+const oldPaper=texture('','#907e62','',true), rust=texture('','#673525','',true)
+const bulk=new T.Group();scene.add(bulk)
+const photo=new T.Group();scene.add(photo)
+const lampBeam=new T.SpotLight(0xffe6ae,0,13,.4,.57,1.3)
+scene.add(lampBeam,lampBeam.target)
+lampBeam.castShadow=true;lampBeam.shadow.mapSize.set(512,512)
+lampBeam.shadow.bias=-.0006;lampBeam.shadow.normalBias=.02
+r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
+for(let j=5;j>=-33;j-=2){
+ const cave=j<-25,tunnel=j<-17,lab=j<-9
+ const radius=cave?5:tunnel?2:3.6
+ for(let side of [-1,1]){
+  const u=40+side*radius
+  box(u,2,j,.18,4,2,tunnel?rock:wall)
+  box(40+side*radius*.5,-.09,j,radius,.18,2,cave?rock:tunnel?rust:tile)
+  box(40+side*radius*.5,4,j,radius,.18,2,tunnel?rock:tile)
+  if(cave){
+   for(let h=0;h<4;h++){
+    let piece=new T.Mesh(new T.IcosahedronGeometry(1.69,0),new T.MeshLambertMaterial({color:h%2?0x4c2638:0x372338,flatShading:true}))
+    piece.position.set(u-side*.7,h*1.17,j);piece.rotation.set(h,j,j*h);scene.add(piece)
+   }
+  }else if(tunnel){
+   box(40+side*1.8,1.53,j,.17,3.1,.22,0x71412c)
+   box(40+side*1.42,3.31,j,.23,1.28,.24,0x78462a).rotation.z=side*.71
+   box(40+side*.61,.04,j,.085,.075,2,0xa18d79)
+   for(let n=0;n<3;n++)box(40,.018,j-.7+n*.66,1.89,.034,.185,0x472e26)
+  }else{
+   box(u-side*.16,1.9,j,.25,3.8,.14,steel)
+   box(u-side*.31,3.24,j,.15,.21,2,0x885136)
+  }
+ }
+ if(!tunnel&&j%4!==1&&j%4!==-3)box(40,3.72,j,1.67,.08,.19,lab?0x9fe5ef:0xffc28a,scene,true)
+}
+for(const [v,title] of [[6,''],[-2,'COMEDOR'],[-10,'LAB 03'],[-18,'GALERÍA'],[-26,'COTA 0'],[-34,'']] as const){
+ for(let side of [-1,1])box(40+side*3,2,v,4,4,.2,v<-18?rock:wall)
+ box(40,3.35,v,2,1.3,.25)
+ if(title)sign(40,3.12,v+.16,1.78,.53,title)
+ else box(40,1.5,v,2,3,.25,tile)
+}
+box(40,1.43,-10,2.1,2.84,.34,rust,bulk)
+for(let i=0;i<5;i++)box(40, .37+i*.48,-10.21,2,.095,.13,steel,bulk)
+for(let side of [-1,1]){
+ for(let v of [3.7,-.26]){
+  let u=40+side*2.39
+  for(let dy of [-1,1])for(let dx of [-1,1])box(u+dx*.61,1.13,v+dy*1.17,.085,2.26,.085)
+  for(let y of [.44,1.62]){
+   box(u,y,v,1.37,.15,2.48);box(u,y+.137,v,1.29,.19,2.31,0xb3a081)
+   box(u,y+.23,v+.34,1.31,.23,1.52,side===1?0x466056:0x82483d)
+   box(u,y+.28,v-.84,.94,.18,.41,0xe6d4ad)
+  }
+ }
+ let u=40+side*2.19
+ box(u,.89,-6,1.51,.1,4.14,oldPaper)
+ for(let v of [-7.6,-6,-4.4]){
+  box(u,.45,v,.17,.89,.17)
+  box(u,.976,v,.64,.04,.45,0xa5afa9)
+  box(u+.18,1.091,v,.135,.21,.135,0xe0d4b8)
+  box(u-side*.99,.47,v,.36,.91,.58,0x5c4235)
+ }
+ desk(u,-14,1.76,5.87)
+ for(let i=0;i<7;i++){
+  const y=1.09+(i%3)*.07
+  box(u,1.11,-16+i*.65,.22,.38,.22,0x48746c)
+  box(u,y+.22,-16+i*.65,.11,.14,.12,0x987555)
+ }
+}
+sign(38.56,1.49,1,.87,.49,'PAU')
+box(38.56,1.07,1,.61,.41,.035,0xeee1bc,photo)
+for(let j=0;j<5;j++)box(38.35+j*.102,1.06,1.035,.068,.18,.021,0x362b25,photo)
+sign(41.57,1.3,-6,1.04,.43,'TURNO')
+sign(38.46,1.37,-14,.98,.46,'REVELAR','#73191a')
+sign(40,2.8,-22,1.31,.38,'M. SERRA')
+box(40,.61,-32,1.63,1.22,1.31,rust)
+sign(40,1.61,-31.85,1.63,.67,'06:24','#490d16')
+const iris=new T.Group();scene.add(iris);iris.position.set(40,2.07,-33)
+for(let j=0;j<12;j++){
+ const h=hoop(0,0,j*.06,1.76-j*.111,j%2?0x572a44:0x982e26,iris)
+ h.scale.y=.74
+}
+const recallLight=light(40,2.64,1,0xffad6b,8,7)
+const heartbeat=light(40,2.12,-31.1,0xff2511,6,6)
+const lostMark=sign(40,1.73,-10.26,1.84,.58,'MURO  1972','#37352f')
+
+// Batch stationary architecture by material and room for mobile GPUs.
+const batches=new Map()
+for(const m of [...scene.children]){
+ if(m===lostMark||m===fifth||!(m instanceof T.Mesh)||!m.geometry.isBufferGeometry||m.geometry.type!=='BoxGeometry'||m.position.y<0&&m.position.y<-1)continue
+ const mat=m.material,k=[mat.type,mat.color.getHex(),mat.map?.uuid,Math.floor(m.position.z/8),Math.floor((m.position.x+5)/20)].join('/')
+ if(!batches.has(k))batches.set(k,[])
+ batches.get(k).push(m)
+}
+for(const group of batches.values()){
+ if(group.length<2)continue
+ const meshes=group.map(m=>{m.updateMatrix();scene.remove(m);return m.geometry.applyMatrix4(m.matrix)})
+ scene.add(new T.Mesh(mergeGeometries(meshes),group[0].material))
+ meshes.forEach(g=>g.dispose())
+}
+// Mild subpixel vertex snapping on lit surfaces. Preserve close-up labels.
+scene.traverse(node=>{
+ if(!(node instanceof T.Mesh)||!node.material.isMeshLambertMaterial)return
+ node.castShadow=node.receiveShadow=true
+ node.material.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',[
+   '#include <project_vertex>',
+   'if(gl_Position.w>0.18){',
+   ' vec2 scale=vec2(320.,180.);',
+   ' vec2 p=gl_Position.xy/gl_Position.w*scale;',
+   ' gl_Position.xy=mix(p,floor(p+0.5),0.38)/scale*gl_Position.w;',
+   '}'
+  ].join('\n'))
+ }
+})
+let x=0,z=4.8,yaw=0,pitch=0,stage=0,paused=true,keys={},ac,gain,muted=false,choice=0
+const main=$('main'),hud=$('#hud'),key='tls404.2'
+let torch=false,turned=false,april=false
+const score=new Audio('turno.mp3'),breath=new Audio('eco.mp3')
+score.loop=true
+function mix(){
+ score.muted=breath.muted=muted
+ score.volume=stage>=13?.34:paused?.095:.18;breath.volume=.37
+}
+function chill(){
+ breath.currentTime=0;breath.play().catch(()=>{})
+}
+function number(){return stage>=13?stage-3:stage>=9&&april?stage+7:stage+1}
+function jump(n){
+ stage=n;save();play();mix()
+}
+function memoryStart(){
+ x=40;z=4.8;yaw=pitch=0;torch=true;april=true;turned=false
+ jump(13);chill()
+}
+function backToFile(){
+ x=20;z=-4.38;yaw=pitch=0
+ jump(9)
+}
+function journal(){
+ let list=['Linterna de servicio   /   '+(torch?'encendida':'apagada')]
+ if(stage>=2)list.push('Llave del cuadro de Clínica')
+ if(stage>=4)list.push('Casete 05   /   «Para cuando vuelva a preguntar por mí»')
+ if(stage>=9)list.push('Acta del 9 de abril   /   Relevo 06:15 · Bajada 06:20 · Derrumbe 06:24')
+ if(april&&stage!==13)list.push('Foto   /   Detrás, una letra infantil dice «Papá con sus cuatro amigos».')
+ if(april&&(stage>=15||stage<13))list.push('Recibo de cocina   /   5 bandejas · 1 sin sal · mesa 7.')
+ if(april&&(stage>=16||stage<13))list.push('Negativo   /   La cámara del comedor muestra un muro sin puerta.')
+ if(april&&(stage>=17||stage<13))list.push('Llave del doce   /   Encontrada junto a Miquel.')
+ panel('Bolsillos de Pau',list.join('\n\n'),[['Cerrar',play],['Linterna',()=>{torch=!torch;journal()}]])
+}
+function flip(){
+ turned=!turned
+ panel(turned?'Reverso   /   Abril':'Fotografía   /   Dormitorio',turned?'«Papá con sus cuatro amigos». Una niña ha dibujado un círculo alrededor del hombre que lleva gafas.\n\nDonde estaba tu pulgar queda una mancha blanca. La mancha crece.':'Tu litera aún está caliente. Cinco hombres brindan en el comedor de la foto. Miquel lleva unas gafas redondas sujetas con esparadrapo.',[['Dar la vuelta',flip],...(turned?[['Guardar fotografía',()=>{chill();jump(14)}]]:[])])
+}
+function locker(){
+ panel('Laboratorio   /   Caja de negativos','El técnico de noche usaba tres cifras para etiquetar cada carrete.\n\nBandejas · Dietas especiales · Mesa', ['715','517','571'].map(n=>[n,()=>n==='517'?panel('Baño de revelado','El comedor desaparece de la foto antes de que consigas sacar el papel de la cubeta.\n\nDetrás de ti, alguien arrastra un mueble muy pesado.',[['Recoger negativo',()=>{chill();jump(16)}]]):panel('Cerradura','La rueda regresa a cero. En el recibo pone «5 bandejas · 1 sin sal · mesa 7».',[['Probar otra vez',locker],['Volver',play]])]))
+}
+function aprilAction(){
+ switch(stage){
+ case 13:turned=true;flip();break
+ case 14:panel('Cocina   /   06:11','La radio del comedor transmite un partido de fútbol. Cada vez que el público grita, las cucharas vibran.\n\nRECIBO  ·  5 bandejas  ·  1 sin sal  ·  mesa 7\n\nAl pie del papel hay una nota. «Pau, revela las fotos antes de que llegue tu padre».',[['Guardar recibo',()=>jump(15)]]);break
+ case 15:locker();break
+ case 16:panel('Galería   /   06:20','—Dile a mi hija que deje de dibujarme con gafas. Ya me he operado.\n\nMiquel te ofrece la llave. La voz de tu padre llega por el tubo de ventilación.\n\n—Pau. Cuatro firmas. ¿Lo has entendido?', [['Aceptar la llave',()=>{chill();jump(17)}]]);break
+ case 17:panel('Cavidad   /   06:24','La llave encaja en el eje del registrador. Bajo el ruido de la piedra suena el gol que acabas de escuchar en el comedor. Esta vez lo oyes desde dentro de la montaña.',[['Girar la llave',()=>{jump(18);chill()}]]);break
+ case 18:panel('Una pared de 1972','Al otro lado del muro aún retransmiten el partido. Apoyas la oreja. Un comentarista lee uno por uno los nombres de los espectadores.\n\nCuando llega al tuyo, despiertas con la cara pegada al archivador.',[['Volver a octubre',backToFile]]);break
+ }
+}
+function atmosphere(t){
+ const inside=stage>=13&&!paused,mem=cam.position.x>30
+ bulk.visible=lostMark.visible=stage>=16
+ photo.visible=stage===13
+ memory(t,mem&&stage<17,true)
+ recallLight.position.z=cam.position.z-1
+ recallLight.intensity=mem?(cam.position.z<-18?1.1:6):0
+ heartbeat.intensity=mem?6+Math.sin(t*5)*3:0
+ iris.rotation.z=.12*Math.sin(t*.8);iris.scale.y=1+.1*Math.sin(t*4)
+ lampBeam.intensity=torch&&!paused?19:0
+ lampBeam.position.copy(cam.position)
+ lampBeam.target.position.set(.03,-.05,-1).applyQuaternion(cam.quaternion).add(cam.position)
+ lampBeam.shadow.autoUpdate=!!lampBeam.intensity
+ if(mem){motes.position.x=40;motes.position.z=cam.position.z+4}
+ if(inside)lamp.intensity=torch?.72:.36
+ else lamp.intensity=2
+ $('#flash').textContent=torch?'F ●':'F ○'
+}
+
+function sound(){
+ mix();if(score.paused)score.play().catch(()=>{})
+ if(!ac){
+ ac=new AudioContext();gain=ac.createGain();gain.connect(ac.destination);gain.gain.value=.045
+ for(let f of [49,50.2,98]){let o=ac.createOscillator();o.frequency.value=f;o.connect(gain);o.start()}
+ }ac.resume()
+}
+function beep(f=460){
+ if(!ac)return
+ let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.connect(v);v.connect(gain);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.32);o.start();o.stop(ac.currentTime+.33)
+}
+function save(){try{localStorage.setItem(key,JSON.stringify([stage,x,z,yaw,pitch,choice,torch,april,run]))}catch{}}
+function read(){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
+// Each shot stores the camera dolly path and its focal point.
+let shot='',cutStart=0,lastCue=-1
+const cuts={
+ home:[[-1.48,1.65,3.54],[-.8,1.45,3.1],[-1.55,1.37,.55]],
+ nurse:[[-.63,1.61,-3.22],[-.98,1.63,-3.92],[-1.52,1.53,-4.75]],
+ worker:[[20.52,1.61,2.58],[21.1,1.52,2.06],[21.54,1.52,1.1]],
+ tape:[[-1.31,1.61,-11.08],[-2.2,1.37,-11.56],[-2,1.34,-12.55]],
+ bed:[[-.62,1.76,-6.76],[-1.11,1.54,-7.92],[-2,1.1,-8.43]],
+ void:[[20,1.76,-11.15],[20,1.46,-14.5],[20,1.5,-16.43]],
+ lost:[[20.4,1.2,2.44],[21.25,.87,1.68],[21.54,.82,1.1]],
+ line:[[-.2,1.61,2.14],[-1.4,1.45,1.73],[-1.59,1.38,.8]]
+}
+function setShot(title,home){
+ shot=home?'home':title.startsWith('Júlia')?'nurse':title.startsWith('Miquel')?'worker':title.startsWith('Bombas')?(choice?'worker':'lost'):title.startsWith('Casete')?'tape':title.startsWith('Pulsera')?'bed':title.startsWith('III   /   La prueba')?'void':title.startsWith('03:17')?'line':''
+ cutStart=performance.now();main.classList.toggle('cut',!!shot)
+}
+function direct(t){
+ const s=paused?shot:''
+ const a=cuts[s],elapsed=Math.max(0,(performance.now()-cutStart)/1000)
+ faceLight.intensity=0
+ if(a){
+ const k=s==='home'?.5-.5*Math.cos(elapsed*.29):1-Math.exp(-elapsed*.59)
+ cam.position.set(...a[0]).lerp(new T.Vector3(...a[1]),k)
+ cam.lookAt(...a[2]);cam.rotateY(cam.aspect>1.18?Math.atan(.33*cam.aspect):0)
+ if(cam.aspect<=1.18)cam.rotateX(-.32)
+ faceLight.position.copy(cam.position);faceLight.position.y+=.23
+ faceLight.intensity=s==='void'?1:1.55
+ }
+ const lower=cam.position.x>10&&cam.position.x<30
+ nurse(t,stage<5&&!lower);worker(t,lower&&(stage!==11||!!choice))
+ footprint.visible=stage<5
+ ring.visible=cord.visible=stage===11&&!choice
+ fifth.visible=stage===12
+ for(const reel of reels)reel.rotation.z=t*(stage>=3?2.45:.16)
+ relays.forEach((v,i)=>v.rotation.x=stage>2||seq.includes('ABC'[i])?2.38:.32)
+ pulse(t,stage>=5)
+ revenant.visible=!paused&&((stage===5&&z<-10.6&&z>-15.8)||(stage===11&&!choice&&z<-9.4))
+ revenant.position.set(lower?20:0,0,lower?-8:-8.5)
+ revenant.scale.y=.98+Math.sin(t*3)*.035
+ if(revenant.visible&&lastCue!==stage){
+ lastCue=stage
+ for(let i=0;i<3;i++)setTimeout(()=>{if(!paused&&stage===lastCue)beep(105-i*12)},i*355)
+ }
+}
+
+type Entry={read:number[],order:number[],history:string[],solved:boolean,answer?:number,skipped?:boolean}
+function fresh(full=true){return {full,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
+let run=fresh(),active=false,previous=performance.now()
+function keepTime(){
+ const now=performance.now()
+ if(active&&document.hasFocus()&&!document.hidden&&!run.finished)run.elapsed+=Math.min(now-previous,2000)
+ previous=now
+}
+function duration(){
+ const n=Math.floor(run.elapsed/1000)
+ return Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s'
+}
+function start(full){
+ run=fresh(full);active=true;previous=performance.now();seq='';torch=april=false;lastCue=-1
+ choice=stage=x=yaw=pitch=0;z=4.8;save()
+ panel('Día 183','Llevas seis meses anotando temblores. Esta noche la aguja del sismógrafo ha escrito tu nombre.\n\nEl monitor verde de la izquierda se ha encendido solo.'+(full?'\n\nEn cada investigación puedes guardar, pedir una pista o saltar el mecanismo. Las decisiones dejan huella en el epílogo.':''),[['Levantarme',play]])
+}
+function report(){
+ const rows=cases.flatMap((c,i)=>{const a=run.entries[i]?.answer;return a===undefined?[]:[c.echo[a]]})
+ panel('Después del turno',rows.join('\n\n')+'\n\nTiempo de partida   '+duration(),[['Repetir decisión',useAgain],['Menú',menu]])
+}
+const layout=[[2,0,3,1],[1,3,2,0],[3,1,0,2],[2,3,1,0]]
+function investigate(i:number){
+ const c=cases[i],b=boards[i],e=run.entries[i]??={read:[],order:[],history:[b.start],solved:false}
+ const show=(title,body,options)=>{
+  panel(title,body,options)
+  main.classList.add('case')
+  main.querySelector('small')!.textContent='VALLFOSCA   /   '+String(i+1).padStart(2,'0')+' DE 08    ·    '+duration()
+  save()
+ }
+ const title=j=>c.records[j][0]
+ const order=layout[i%4]
+ function hub(){
+  show(c.title,c.intro+'\n\n'+e.read.length+' de 4 fragmentos leídos. '+(e.read.length===4?c.prompt:'Abre los fragmentos en el orden que prefieras.'),[
+  ...order.map(j=>[(e.read.includes(j)?'✓  ':'')+title(j),()=>page(j)]),
+  ...(e.read.length===4?[[e.solved?'Tomar decisión':e.order.length===4?'Abrir mecanismo':'Ordenar fragmentos',()=>e.solved?decide():e.order.length===4?board():sort()]]:[]),
+  ['Guardar y salir',play]])
+ }
+ function page(j){
+  if(!e.read.includes(j))e.read.push(j)
+  const next=order.find(k=>!e.read.includes(k))
+  show(title(j),c.records[j][1],[...(next===undefined?[]:[['Leer otro',()=>page(next)]]),['Expediente',hub]])
+ }
+ function sort(note=''){
+  show('Cronología',c.prompt+'\n\n'+(e.order.map((v,k)=>(k+1)+'   '+title(v)).join('\n')||'Elige el primer fragmento.')+'\n\n'+note,[
+  ...order.filter(j=>!e.order.includes(j)).map(j=>[title(j),()=>{
+   e.order.push(j)
+   if(e.order.length<4)return sort()
+   if(e.order.every((v,k)=>v===k))return board()
+   e.order=e.order.slice(0,e.order.findIndex((v,k)=>v!==k));sort('Hay un salto en la historia. He conservado el inicio que encaja.')
+  }]),['Deshacer',()=>{e.order.pop();sort()}],['Pista',()=>sort(c.hint)],['Expediente',hub]])
+ }
+ function board(note=''){
+  const pos=e.history[e.history.length-1]
+  if(b.win(pos)){e.solved=true;beep(680);return decide()}
+  const choices=b.moves(pos)
+  show(b.name,b.rule+'\n\n'+b.view(pos)+'\n\n'+(note||(!choices.length?'Sin salida. Deshaz el último movimiento.':'Movimientos   '+(e.history.length-1))),[
+   ...choices.map(([label,state])=>[label,()=>{e.history.push(state);board()}]),
+   ['Deshacer',()=>{if(e.history.length>1)e.history.pop();board()}],
+   ['Reiniciar',()=>{e.history=[b.start];board()}],
+   ['Pista',()=>{const p=guide(b,pos);board(p?'Prueba con «'+p[0]+'».':'No hay salida desde aquí. Deshaz movimientos o reinicia.')}],
+   ['Saltar',()=>show('Saltar mecanismo','Conservarás los fragmentos y podrás decidir qué hacer con ellos.',[['Confirmar salto',()=>{e.solved=e.skipped=true;decide()}],['Volver',()=>board()]])],['Expediente',hub]])
+ }
+ function decide(){
+  show(c.title,e.skipped?'La señal llega entrecortada. Aún puedes elegir.':'La señal se estabiliza. El piloto de grabación se enciende.',c.decision.map((label,j)=>[label,()=>{
+   e.answer=j;show('En la cinta',c.reply[j],[['Volver al turno',()=>{play();use()}]])
+  }]))
+ }
+ if(e.solved)decide();else if(e.order.length===4)board();else hub()
+}
+function archive(){
+ const found=cases.flatMap((c,i)=>run.entries[i]?.read.length?[[c.title,()=>panel(c.title,'Elige un fragmento.',[...run.entries[i].read.map(j=>[c.records[j][0],()=>panel(c.records[j][0],c.records[j][1],[['Expedientes',archive]])]),['Volver',archive]])]]:[])
+ panel('Expedientes',found.length?'Tiempo de partida   '+duration():'No has abierto ningún expediente.',[...found,['Cerrar',play]])
+}
+
+function play(){
+ active=true;previous=performance.now();
+ mix();
+ paused=false;main.style.display='none';hud.hidden=false;sound()
+}
+function panel(title,body,options:any[],home=false){
+ mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
+ main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
+ for(let [label,action] of options){
+ let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
+ }
+ main.querySelector('button')!.focus();main.scrollTop=0
+}
+function menu(){
+ active=false;
+ let data=read()
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 0.5',[
+ ...(data?[['Continuar',()=>{[stage,x,z,yaw,pitch,choice,torch=false,april=false,run=fresh(false)]=data;active=true;previous=performance.now();play()}]]:[]),
+ ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)]],true)
+}
+function help(back){
+ panel('Controles','WASD o flechas para caminar y girar. Pulsa en la escena para mirar con el ratón. E para usar. P para pausar. F para linterna e I para inventario.\n\nEn móvil, arrastra para mirar. Mando estándar con dos sticks, A para usar y Start para pausa. X para luz e Y para inventario. En menús usa la cruceta y A.\n\nAutoguardado al avanzar. Hay luces fluctuantes.',[['Volver',back]])
+}
+function pause(){
+ if(paused)return
+ active=false;save();options()
+}
+function options(){panel('Pausa',goals[stage]+' / '+duration(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()],['Menú',menu]])}
+const goals=['Lee el monitor verde de Control','Habla con Júlia en Clínica','Restablece la corriente en el panel A B C','Busca REC 05 en Radio','Escucha la cinta en ON AIR','Vuelve a la cama de Clínica','Ve al ascensor al fondo de Control','Habla con Miquel a la derecha','Lee las actas a la izquierda en Archivo','Rebobina en el monitor de la derecha','Activa el geófono al final del Pozo','Da media vuelta y vuelve a Bombas','Regresa al monitor de Control']
+const targets=[[-1.6,.4],[-1.52,-4.75],[1.86,-9.3],[-2,-13],[0,-16.7],[-2,-7.7],[0,5.86],[21.54,1.1],[18.47,-5.7],[21.54,-8.92],[20,-16.3],[21.54,1.1],[-1.6,.4]]
+goals.push('Abril · Examina la foto de la litera izquierda','Lee el recibo de la derecha en Comedor','Abre la caja de la izquierda en Laboratorio','Encuentra a Miquel en la galería','Usa la llave en la cavidad','Da media vuelta y vuelve al muro del comedor')
+targets.push([38.56,1],[41.57,-6],[38.46,-14],[41.47,-22],[40,-31.85],[40,-10.26])
+function near(){
+ const [a,b]=targets[stage],dx=a-x,dz=b-z,d=Math.hypot(dx,dz)
+ return d<2.55&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)>.22*d&& !(stage>=13?[-2,-18,-26]:[-2,-10]).some(v=>(v-b)*(v-z)<0)
+}
+function next(){stage++;save();play()}
+let seq=''
+function power(){
+ panel('Cuadro auxiliar','A   Pozo      B   Radio      C   Clínica\n\n'+(seq.length?'Relés cerrados   '+seq:'Los tres pilotos están apagados.'),['A','B','C'].map(l=>[l,()=>{
+ seq+=l
+ if(!'CBA'.startsWith(seq)){seq='';beep(78);panel('Sobrecarga','Júlia golpea el cristal.\n—Primero los enfermos, luego la radio. El pozo al final.',[['Reintentar',power]])}
+ else if(seq==='CBA'){seq='';panel('Línea abierta','Por el interfono oyes a Júlia.\n—La cinta está a la izquierda, al entrar en Radio.\n\nLa mujer junto a la cama tiene la boca tapada y las manos a la vista.',[['Cruzar a Radio',next]])}
+ else power()
+ }]).concat([['Salir',play]] as any))
+}
+function use(){
+ if(paused||!near())return
+ const chapter=cases.findIndex(c=>c.at===stage)
+ if(run.full&&chapter>=0&&run.entries[chapter]?.answer===undefined){investigate(chapter);return}
+ beep(195);if(stage>=13){aprilAction();return}
+ switch(stage){
+ case 0:panel('Registro automático   /   03:17','VOZ 1   ¿Cuántos bajasteis?\nTÚ   Cuatro.\nVOZ 1   Vuelve a contar.\n\nLa hora del sistema marca las 02:51. Faltan veintiséis minutos para que digas eso.',[['Buscar a Júlia',next]]);break
+ case 1:panel('Júlia   /   Enfermería','—Me dijiste que lo desenchufara si volvía a hablar.\n—¿Al director?\n—Al altavoz, Pau.\n\nTe pone una llave en la mano.\n—El cuadro está al fondo a la derecha. Primero Clínica, después Radio y al final el Pozo.',[['Coger la llave',next]]);break
+ case 2:power();break
+ case 3:panel('Casete 05','En la etiqueta reconoces tu letra.\n\n«Para cuando vuelva a preguntar por mí.»\n\nHay un pelo atrapado entre las dos mitades de la carcasa. Todavía está húmedo.',[['Llevar al terminal del fondo',next]]);break
+ case 4:panel('Transcripción   /   Cara B','JÚLIA   Pau, si puedes oírme, mueve un dedo.\n\nSe oyen tres golpes en metal.\n\nJÚLIA   Bien. Ahora intenta abrir los ojos. Voy a quitarte las vendas.\n\nSe oye mi voz, muy cerca del micro. «Júlia, si abre los ojos, ¿qué hacemos conmigo?»',[['Volver a la cama',next]]);break
+ case 5:panel('Pulsera de ingreso','PAU SERRA   /   TÉCNICO DE RADIO\n\nEl hombre de la cama te sujeta por la muñeca. Sientes tus propios dedos apretando desde el otro lado.\n\nJúlia ha dejado una nota en la mesilla. «Si vuelves a oírte en la cinta, no contestes. La última vez os despertasteis los dos».',[['Soltar la mano',next]]);break
+ case 6:panel('II   /   El parte de bajas','El ascensor está abierto. Alguien ha pegado una foto al botón de la planta inferior.\n\nEn la foto, Júlia y tú sopláis las velas de una tarta. Llevas el uniforme de un hombre al que enterraste en abril.\n\nAl dorso, una fecha de mañana.',[['Bajar a Bombas',()=>{x=20;z=4.8;yaw=pitch=0;next()}]]);break
+ case 7:panel('Miquel   /   Bombas','—¿Todavía te hace eso de los dedos?\n\nAl levantar la mano, Miquel descubre una alianza atada a la muñeca con un cordel.\n\n—Cada vez que te pregunta cuántos somos, le enseñas cuatro. Entonces me toca bajar. Hoy me gustaría cenar con vosotros.',[['Preguntar por la alianza',()=>panel('Miquel','—Mi mujer me la mandó por el montacargas. Aquí abajo se me hinchan las manos.\n\n»Busca el parte del día del derrumbe en el archivo. Tengo que enseñarle a la mutua que estaba fichado. Si no, a ella no le queda nada.',[['Buscar el parte',next]])]]);break
+ case 8:panel('Archivo   /   9 de abril','Dos hojas unidas por un clip oxidado.\n\n06:15   Entra el relevo. Cuatro firmas.\n06:20   Miquel baja a recoger una llave.\n06:24   Se hunde la galería.\n\nEn el margen, de tu puño y letra, «Borrar los nueve minutos. Que parezca que llegó tarde».', [['Memorizar las horas',()=>panel('9 de abril   /   06:09','Una fotografía cae de la carpeta. En la imagen duermes sobre una litera, con el uniforme de Miquel. El papel está tibio.',[['Entrar en el recuerdo',memoryStart]])]]);break
+ case 9:rewind();break
+ case 10:panel('III   /   La prueba','El geófono repite la voz de tu padre, el director.\n\n—Pau, si reconocemos que lo mandé bajar, nos cierran esto. Firma tú por mí.\n\nLa aguja abre una línea en el papel. Del altavoz sale el ruido de una cuchara golpeando un plato. Miquel sigue esperando la cena.',[['Emitir el parte original',()=>record(true)],['Borrar a Miquel del turno',()=>record(false)]]);break
+ case 11:panel('Bombas   /   03:16',choice?'Miquel sostiene el resguardo de la transmisión. Lo pliega en cuatro y te lo guarda en el bolsillo.\n\n—Guárdalo tú. Yo siempre me dejo los papeles en el mono y luego van a la lavadora.':'En el suelo hay una alianza. El cordel sigue tenso, suspendido en el aire a la altura de una muñeca.\n\nUna voz al otro lado de la puerta pregunta quién se queda a cenar.',[['Subir a Control',()=>{x=0;z=4.8;yaw=pitch=0;next()}]]);break
+ case 12:panel('03:17   /   Llamada entrante','—¿Cuántos bajasteis?\n\nJúlia te mira desde el reflejo del monitor. Levanta cuatro dedos. En la cama, al fondo, un hombre levanta uno más.',[['Cuatro',()=>end(0)],['Cinco',()=>end(1)],['Colgar',()=>end(2)]])
+ }
+}
+function record(emit){choice=+emit;beep(emit?720:80);next()}
+function rewind(){
+ panel('Magnetófono   /   Recuperación','La cinta se detuvo al derrumbarse la galería. Retrocede hasta el instante en que Miquel bajó por la llave.',[2,4,9].map(n=>['−'+n+' min',()=>n===4?panel('06:20   /   Canal restaurado','—Miquel, baja a por la del doce.\n—Ya voy, señor Serra.\n\nTu padre tararea mientras espera. La grabación sigue en el geófono del pozo.',[['Ir al pozo',next]]):panel('06:'+String(24-n),'Solo se oye el motor. La cinta termina a las 06:24. Miquel bajó a las 06:20.',[['Rebobinar',rewind]])]))
+}
+function end(n){
+ keepTime();run.finished=true;save()
+ beep(54)
+ panel(['I   /   Alta médica','II   /   Relevo','III   /   Línea muerta'][n],['Abres los ojos. Júlia te retira la venda.\n—Esta vez has vuelto entero.\n\nEn Control alguien sigue pulsando las teclas con tus dedos.','El ascensor baja por primera vez en seis meses. Dentro hay cinco camillas. En todas las pulseras pone Pau Serra.','El teléfono deja de sonar. Durante un minuto solo oyes la respiración de Júlia.\n\nEntonces empieza a sonar dentro de tu pecho.'][n]+(choice?['\n\nEn la mesilla tienes una citación judicial. Tu padre ha pedido que declares primero.','\n\nEn el bolsillo de la quinta camilla encuentras un resguardo doblado en cuatro. Esta vez figura su nombre.','\n\nEn la superficie, una impresora despierta en una oficina vacía. La viuda de Miquel tendrá su copia.'][n]:'\n\nEn abril del año siguiente, la viuda recibe una carta. Según la empresa, Miquel nunca trabajó aquí.')+'\n\nFIN   /   '+duration(),[...(run.full?[['Después del turno',report]]:[]),['Repetir decisión',useAgain],['Menú',menu]])
+}
+function useAgain(){play();use()}
+$('#flash').onclick=()=>torch=!torch;$('#bag').onclick=journal;$('#pause').onclick=pause;$('#use').onclick=use
+onkeydown=e=>{if(e.repeat)return;if(paused)return;keys[e.code]=1;if(e.code==='KeyE')use();if(e.code==='KeyF')torch=!torch;if(e.code==='KeyI')journal();if(['KeyP','Escape'].includes(e.code))pause()}
+onkeyup=e=>keys[e.code]=0
+onblur=()=>{keys={};pause()}
+document.querySelectorAll('span').forEach((el,i)=>{
+ const k=['KeyW','KeyA','KeyS','KeyD'][i]
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);keys[k]=1}
+ el.onlostpointercapture=()=>keys[k]=0
+})
+let drag
+r.domElement.onpointerdown=e=>{
+ if(e.pointerType==='mouse'){r.domElement.requestPointerLock?.()?.catch(()=>{});return}
+ r.domElement.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]
+}
+r.domElement.onlostpointercapture=()=>drag=null
+onpointermove=e=>{
+ if(paused)return
+ if(document.pointerLockElement){yaw-=e.movementX*.003;pitch-=e.movementY*.003}
+ else if(drag&&r.domElement.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-drag[0])*.007;pitch-=(e.clientY-drag[1])*.005;drag=[e.clientX,e.clientY]}
+}
+function valid(a,b){
+ if(stage>=13){
+  const max=stage===13?-1.5:stage===14?-9.5:stage===15?-17.5:stage===16?-25.5:-30.98
+  const limit=b<-26?2.16:b<-18?1.32:b<-10?.98:b<-2?.76:1.32
+  return b>max&&b<(stage>=16?-10.54:5.54)&&Math.abs(a-40)<limit&&![-2,-10,-18,-26].some(v=>Math.abs(v-b)<.42&&Math.abs(a-40)>.69)
+ }
+
+ const lower=stage>=7&&stage<=11,offset=Math.abs(a-(lower?20:0))
+ return offset<(lower?1.88:2.65)&&b<5.6&&b>-17.6&&![-2,-10].some(v=>Math.abs(v-b)<.42&&offset>(lower?.84:.63))&&!(stage<5&&Math.abs(a+1.52)<.54&&Math.abs(b+4.75)<.5)&&!solids.some(([u,v,w,d])=>!(stage===11&&!choice&&u===21.54&&v===1.1)&&Math.abs(u-a)<w&&Math.abs(v-b)<d)
+}
+let last=0,pressed=[],step=0
+function frame(ms){
+ keepTime()
+ const dt=Math.min(.06,(ms-last)/1000),t=ms*.001;last=ms
+ let pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected),buttons=pad?.buttons.map(b=>b.pressed)||[]
+ const hit=i=>buttons[i]&&!pressed[i],axis=i=>Math.abs(pad?.axes[i]||0)>.16?pad!.axes[i]:0
+ if(paused){
+ const all=Array.from(main.querySelectorAll('button'))
+ let dir=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:0
+ if(dir)all[(all.indexOf(document.activeElement as HTMLButtonElement)+dir+all.length)%all.length]?.focus()
+ if(hit(0))((document.activeElement as HTMLElement)?.matches('main button')?document.activeElement as HTMLElement:all[0])?.click()
+ }else if(hit(9))pause();else if(hit(2))torch=!torch;else if(hit(3))journal();else if(hit(0))use()
+ pressed=buttons
+ if(!paused){
+ const k=s=>keys[s]?1:0
+ yaw+=dt*2.35*(k('ArrowLeft')-k('ArrowRight')-axis(2));pitch=T.MathUtils.clamp(pitch-dt*axis(3)*1.6,-1.23,1.23)
+ const f=k('KeyW')+k('ArrowUp')-k('KeyS')-k('ArrowDown')-axis(1),a=k('KeyD')-k('KeyA')+axis(0),v=dt*2.55/Math.max(1,Math.hypot(f,a))
+ const nx=x+(Math.cos(yaw)*a-Math.sin(yaw)*f)*v,nz=z-(Math.cos(yaw)*f+Math.sin(yaw)*a)*v
+ if(valid(nx,z))x=nx;if(valid(x,nz))z=nz
+ if(f||a){step+=dt*10;if(step>6.28){step=0;beep(73)}}
+ $('header').textContent=String(number()).padStart(2,'0')+' / '+goals[stage]
+ $('footer').textContent=near()?'[ E ]  INTERACTUAR':''
+ $('#use').style.opacity=near()?'1':'.35'
+ }
+ echo.intensity=6+3*Math.sin(t*4);motes.position.set(x>10?20:0,.16*Math.sin(.53*t),0)
+ lights[2].intensity=9+Math.sin(t*7);lights[4].intensity=stage>=3?7:0
+ cam.position.set(x,1.54+.022*Math.sin(step),z);cam.rotation.set(pitch,yaw,0,'YXZ')
+ direct(t);atmosphere(t);lamp.position.copy(cam.position);r.render(scene,cam);requestAnimationFrame(frame)
+}
+menu();requestAnimationFrame(frame)

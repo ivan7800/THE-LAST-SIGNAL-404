@@ -1,0 +1,32 @@
+Alpha 0.5 · Chromium, recorrido lógico sin renderizado con solucionador. Comprobación táctil en emulación con WebGL. Sin medición de duración humana.
+01 / Lee el monitor verde de Control [ E ] INTERACTUAR
+Resuelto La niña de la línea tres La centralita
+02 / Habla con Júlia en Clínica [ E ] INTERACTUAR
+03 / Restablece la corriente en el panel A B C [ E ] INTERACTUAR
+Resuelto Los siete minutos de Júlia El reloj de guardia
+04 / Busca REC 05 en Radio [ E ] INTERACTUAR
+05 / Escucha la cinta en ON AIR [ E ] INTERACTUAR
+Resuelto El hombre que grababa los domingos La cinta cortada
+06 / Vuelve a la cama de Clínica [ E ] INTERACTUAR
+07 / Ve al ascensor al fondo de Control [ E ] INTERACTUAR
+08 / Habla con Miquel a la derecha [ E ] INTERACTUAR
+Resuelto Una nómina de menos El último puente
+09 / Lee las actas a la izquierda en Archivo [ E ] INTERACTUAR
+10 / Abril · Examina la foto de la litera izquierda [ E ] INTERACTUAR
+11 / Lee el recibo de la derecha en Comedor [ E ] INTERACTUAR
+Resuelto La mesa de los que faltan La receta de Mercè
+12 / Abre la caja de la izquierda en Laboratorio [ E ] INTERACTUAR
+13 / Encuentra a Miquel en la galería [ E ] INTERACTUAR
+Resuelto El día que la roca aprendió a hablar Los raíles
+14 / Usa la llave en la cavidad [ E ] INTERACTUAR
+15 / Da media vuelta y vuelve al muro del comedor [ E ] INTERACTUAR
+16 / Rebobina en el monitor de la derecha [ E ] INTERACTUAR
+17 / Activa el geófono al final del Pozo [ E ] INTERACTUAR
+Resuelto La declaración de tu padre Los fusibles del pozo
+18 / Da media vuelta y vuelve a Bombas [ E ] INTERACTUAR
+19 / Regresa al monitor de Control [ E ] INTERACTUAR
+Resuelto El último abonado La última bobina
+I / Alta médica
+II / Relevo
+III / Línea muerta
+Táctil, recuperación del cableado y salto voluntario OK
