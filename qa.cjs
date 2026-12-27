@@ -14,7 +14,7 @@ await p.route('**/game.js',async route=>{
 await p.goto('http://127.0.0.1:8091/')
 let key=async(k,n=0)=>{await p.evaluate(([k,n])=>{onkeydown({code:k});for(let i=0;i<n;i++)tick(t+=60);onkeyup({code:k})},[k,n])}
 let click=s=>p.getByText(s,{exact:true}).first().click({timeout:30000})
-await click('Nueva partida');await click('Levantarme');await key('KeyW',1)
+await click('Nueva partida');await click('Saltar introducción');await click('Levantarme');await key('KeyW',1)
 
 const readModule=file=>{const code=require('esbuild').buildSync({entryPoints:[file],platform:'node',bundle:true,write:false}).outputFiles[0].text;let m={exports:{}};new Function('module',code)(m);return m.exports}
 const {cases}=readModule('casos.ts'),{boards,guide}=readModule('mesas.ts')
@@ -82,6 +82,15 @@ await key('KeyW',22);await use()
 for(let s of ['Cuatro','Cinco','Colgar']){await click(s);console.log(await p.locator('h2').innerText());await click('Después del turno');require('assert').match(await p.locator('main').innerText(),/Ferran encuentra/);for(const phrase of ['Júlia duerme','Laia dobla','Ferran lee','placa de Teresa'])require('assert').ok((await p.locator('main').innerText()).includes(phrase));await click('Repetir decisión')}
 require('assert').equal(ci,11)
 const assert=require('node:assert/strict')
+const checkpoints=await p.evaluate(()=>[0,7,13,9,19,22,25,12].map(id=>JSON.parse(localStorage.getItem('tls404.2.chapter.'+id))))
+assert.deepEqual(checkpoints.map(s=>s[0]),[0,7,13,9,19,22,25,12])
+assert.deepEqual(checkpoints.map(s=>Object.keys(s[8].entries).length),[0,3,5,8,10,10,10,10])
+assert.deepEqual(checkpoints[7][8].stories,{'0':1,'1':0,'2':1})
+assert.equal(checkpoints[7][8].rescue,1)
+assert.equal(checkpoints[5][8].ticket,'Pau')
+assert.equal(checkpoints[6][8].links,0)
+assert.equal(checkpoints[7][8].finished,false)
+console.log('Ocho puntos de entrada con expedientes y decisiones de campaña OK')
 await p.evaluate(()=>localStorage.setItem('tls404.2',JSON.stringify([11,20,1.1,-Math.PI/2,0,1,false,false,{full:true,elapsed:60000,finished:false,entries:{6:{answer:1,history:['0'],read:[],order:[]}}}])))
 await p.reload()
 await p.evaluate(()=>{window.clock=0;performance.now=()=>clock})

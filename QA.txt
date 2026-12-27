@@ -1,4 +1,4 @@
-Alpha 1.7 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico.
+Alpha 1.8 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico.
 1 / 29   ·   Control     Lee el monitor verde Abrir investigación · E · Usar
 Resuelto La niña de la línea tres La centralita
 2 / 29   ·   Clínica     Habla con Júlia Interactuar · E · Usar
@@ -43,9 +43,10 @@ Resuelto El último abonado La última bobina
 I / Alta médica
 II / Relevo
 III / Línea muerta
+Ocho puntos de entrada con expedientes y decisiones de campaña OK
 Guardado anterior, tiempos de recorrido y expediente OK
 Offline, rango de audio, opciones, carga antigua y copia recuperada OK
 Diagnóstico sin WebGL OK
 19 objetivos con flecha, giros y avance manual + 6 ecos OK
 Flecha del apeadero, Drenaje y planta 0 con conexión automática OK
-Planta 0, cámaras, ambas llamadas, táctil y guardado OK
+Prólogo, menú adaptable, 8 capítulos, reanudación, campaña y copia intactas OK

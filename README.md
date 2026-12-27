@@ -1,10 +1,18 @@
-# THE LAST SIGNAL — 404 · Alpha 1.7
+# THE LAST SIGNAL — 404 · Alpha 1.8
+
+## Menú y capítulos
+
+**Nueva partida** abre un prólogo de tres planos. Avanza a tu ritmo o pulsa **Saltar introducción**. Puedes volver al menú antes de empezar. Al iniciar el turno o elegir la versión breve se sustituye el guardado principal y se conserva la copia rotativa.
+
+**Continuar** recupera la partida principal. **Capítulos** permite empezar desde cualquiera de los ocho puntos de la historia y seguir jugando. Al llegar a uno de esos puntos en la campaña completa, se guarda una copia de las decisiones que llevabas. Si no has llegado desde la Alpha 1.8, el selector ofrece un inicio predefinido y lo indica antes de entrar.
+
+La repetición usa una única ranura separada. Puedes retomarla desde **Capítulos → Retomar repetición**. Empezar otra la reemplaza. La flecha circular junto al objetivo identifica una repetición. Todos los datos se guardan en este navegador.
 
 ## La última operadora
 
 En la campaña completa, el montacargas de Drenaje se detiene en la planta 0. Lee la placa de la izquierda y sigue el cable rojo hasta Teresa. La Bolsa conserva sus instrucciones. En la centralita puedes pedir una pista o usar **Conectar automáticamente**. El juego guarda cada enlace correcto y te deja decidir qué hacer con la llamada.
 
-Las partidas que ya están en la última llamada conservan su posición. Para ver la planta nueva hace falta un guardado anterior a la salida de Drenaje o una partida nueva. La versión breve conserva sus 19 objetivos.
+Las partidas que ya están en la última llamada conservan su posición. Para visitar la planta sin cambiar de partida, elige Capítulos → La última operadora.
 
 ## El minuto prestado
 
@@ -71,7 +79,7 @@ En Control, ve a la pantalla verde de la izquierda. Si elegiste Nueva partida, s
 3. Resuelve el mecanismo. Pista te indica un movimiento desde tu posición. También puedes pulsar Saltar y confirmar.
 4. Escoge tu respuesta y pulsa Volver al turno. El diálogo te indicará el objetivo siguiente.
 
-La opción Versión breve conserva los escenarios y omite los once expedientes. Empezar de nuevo reemplaza la partida actual y guarda una copia rotativa.
+La opción Versión breve recorre 19 objetivos y omite los once expedientes. Empezar de nuevo reemplaza la partida actual y guarda una copia rotativa.
 ## Ecos de la estación
 
 Hay seis sucesos ambientales nuevos. Algunos dependen de la dirección en la que miras y de lo que decidiste en la centralita o en el pozo. Los mensajes de ambiente en cursiva no son órdenes. La flecha y el objetivo superior siguen indicando el camino. No hay que perseguir las apariciones. Se conserva el formato de guardado de 0.7.

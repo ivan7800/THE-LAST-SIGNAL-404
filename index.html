@@ -59,3 +59,33 @@ main.cut:not(.home){justify-content:safe center}
 @media(max-aspect-ratio:118/100){main.cut:not(.home){justify-content:flex-start;padding:37vh 5vw 6vh}main.cut:not(.home) h2{max-width:100%}}
 @media(max-height:500px) and (min-aspect-ratio:118/100){main.cut:not(.home) p{font-size:14px;line-height:1.19}main.cut:not(.home){padding:4vh 4vw}main.cut:not(.home) button{padding:7px}}
 </style>
+<style>
+main.home{padding:5vh 6vw;background:linear-gradient(90deg,#090a0cf7,#0b0c10c4 38%,#0b09091a 76%),linear-gradient(0deg,#07070aaa,transparent 36%);justify-content:safe center}
+main.home small{color:#c6d9ce;font-size:12px;letter-spacing:.19em}
+main.home small:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:12px;background:#ff673c;box-shadow:0 0 12px #fb4728}
+main.home h1{font:1000 min(8.7vw,12vh)/.82 Arial,sans-serif;letter-spacing:-.08em;margin:3.2vh 0 1.8vh;color:#f4ead3;transform:scaleX(.93);transform-origin:left;text-shadow:3px 1px #772e1d}
+main.home em{font: bold 12px monospace;letter-spacing:.22em;color:#ff9468;display:flex;align-items:center;gap:15px}
+main.home em:after{content:"";height:22px;width:110px;background:repeating-linear-gradient(90deg,#ff916b 0 2px,transparent 2px 5px);clip-path:polygon(0 45%,18% 37%,25% 7%,31% 42%,37% 30%,48% 47%,58% 0,66% 39%,71% 21%,80% 47%,100% 45%,100% 55%,80% 53%,71% 79%,66% 61%,58% 100%,48% 53%,37% 70%,31% 58%,25% 93%,18% 63%,0 55%)}
+main.home p{font:13px/1.35 monospace;color:#d4cabe;margin:2.1vh 0}
+main.home>div,main.chapters>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:min(460px,48vw)}
+main.home button,main.chapters button{border:1px solid #d5c7ae40;border-left:3px solid #a6927b;margin:0;text-align:left;background:#100f11dc;color:#e3ddcf;padding:12px 14px;min-height:43px;letter-spacing:.02em;font-size:14px}
+main.home button:first-child,main.home button:last-child:nth-child(even){grid-column:1/-1}
+main.home button:first-child:after{content:'▶';float:right}
+main.home button:is(:hover,:focus),main.chapters button:is(:hover,:focus){background:#ff8958;border-color:#ffc39d;color:#18110e;outline:none}
+main.chapters{background:linear-gradient(90deg,#090a0cf7,#100e11de 60%,#0c090abc)}
+main.chapters>div{width:min(650px,90vw);max-width:100%}
+main.chapters h2{color:#ffac7b;font-size:clamp(24px,4vw,48px);margin:2vh 0 0}
+@media(max-aspect-ratio:118/100){
+main.home{padding:5vh 6vw;background:linear-gradient(0deg,#07070bfc 10%,#08070bc9 57%,#08070935);justify-content:safe flex-end}
+main.home h1{font-size:min(16vw,11vh)}
+main.home>div,main.home>*{width:88vw;max-width:88vw}
+main.home p{font-size:12px}main.home button{padding:10px;font-size:13px}
+}
+@media(max-width:590px){main.chapters>div{grid-template-columns:1fr}}
+@media(max-height:500px) and (min-aspect-ratio:118/100){
+ main.home{padding:3vh 5vw}main.home h1{font-size:12vh;margin:2vh 0 1vh}
+ main.home em,main.home small{font-size:10px}main.home p{font-size:11px;margin:1vh 0 2vh}
+ main.home button,main.chapters button{min-height:34px;padding:7px 10px;font-size:12px}
+ main.chapters p{font-size:13px;margin:1vh 0 2vh}main.chapters h2{font-size:21px}
+}
+</style>

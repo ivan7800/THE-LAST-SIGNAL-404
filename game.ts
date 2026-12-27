@@ -1,3 +1,5 @@
+import {chapters,opening} from './capitulos'
+import {readSide,writeSide} from './guardado'
 import {exchange} from './central'
 import {surface} from './superficies'
 import {keepsakes,moments} from './hora'
@@ -596,7 +598,7 @@ function chill(){
 function total(){return run.full?29:19}
 function number(){return stage===12?total():stage>=19?stage:stage>=13?stage-3:stage>=9?stage+7:stage+1}
 function jump(n){
- stage=n;save();play();mix()
+ stage=n;save(false,true);play();mix()
 }
 function memoryStart(){
  x=40;z=4.8;yaw=pitch=0;torch=true;april=true;turned=false
@@ -676,11 +678,20 @@ function beep(f=460){
  if(!ac)return
  let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.connect(v);v.connect(gain);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.32);o.start();o.stop(ac.currentTime+.33)
 }
-function save(restart=false){write([stage,x,z,yaw,pitch,choice,torch,april,run],restart)}
+let replaying=false
+function save(restart=false,arrival=false){
+ const snapshot=[stage,x,z,yaw,pitch,choice,torch,april,run]
+ if(replaying)return writeSide(snapshot)
+ write(snapshot,restart)
+ if((restart||arrival)&&run.full&&chapters.some(c=>c.stage===stage))writeSide(snapshot,stage)
+}
 // Each shot stores the camera dolly path and its focal point.
 let shot='',cutStart=0,lastCue=-1
 const film=production(scene,box,tube)
 const cuts={...inserts,
+ prologueMine:[[40.36,1.02,-20.3],[39.86,1.42,-27.1],[40,1.72,-32.8]],
+ prologueWard:[[-.67,1.41,-5.58],[-1.29,1.76,-7.41],[-1.96,1.15,-8.4]],
+ prologueCall:[[-.98,1.67,1.7],[-.44,1.28,1.12],[-.675,1.06,.58]],
  inspector:[[70.53,1.56,-6.65],[70.88,1.66,-7.16],[71.3,1.51,-8]],
  home:[[-1.48,1.65,3.54],[-.8,1.45,3.1],[-1.55,1.37,.55]],
  nurse:[[-.63,1.61,-3.22],[-.98,1.63,-3.92],[-1.52,1.53,-4.75]],
@@ -693,8 +704,8 @@ const cuts={...inserts,
 }
 function setShot(title,home){
  shot=home?'home':title.startsWith('Júlia')?'nurse':title.startsWith('Miquel')?'worker':title.startsWith('Bombas')?(choice?'worker':'lost'):title.startsWith('Casete')?'tape':title.startsWith('Pulsera')?'bed':title.startsWith('III   /   La prueba')?'void':title.startsWith('03:17')?'line':''
- shot=extraShot(title)||(title.startsWith('Ferran   /')?'inspector':shot)
- film.cue(shot,muted)
+ shot=opening.find(p=>p.title===title)?.shot||extraShot(title)||(title.startsWith('Ferran   /')?'inspector':shot)
+ film.cue(shot==='prologueMine'?'collapse':shot==='prologueCall'?'tape':shot,muted)
  main.dataset.scene=shot
  cutStart=performance.now();main.classList.toggle('cut',!!shot)
 }
@@ -775,6 +786,7 @@ function duration(ms=run.elapsed){
  return Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s'
 }
 function start(full){
+ replaying=false
  echoes.reset();run=fresh(full);active=true;previous=performance.now();seq='';torch=april=false;lastCue=-1
  choice=stage=x=yaw=pitch=0;z=4.8;save(true)
  panel('Día 183','Llevas seis meses anotando temblores. Esta noche la aguja del sismógrafo ha escrito tu nombre.\n\nEl monitor verde de la izquierda se ha encendido solo.\n\nGira hasta que la flecha apunte hacia arriba. Avanza con W, el stick izquierdo o ▲. Al llegar, usa E, A o el botón Usar. Para ver el siguiente paso, pulsa Ayuda (H / RB).'+(full?'\n\nCuando abras un expediente, sigue el paso resaltado. Puedes pedir pistas y saltar el puzle.':''),[['Levantarme',play]])
@@ -879,8 +891,9 @@ function play(){
  paused=false;main.style.display='none';hud.hidden=false;sound()
 }
 function panel(title,body,options:any[],home=false){
+ main.classList.remove('chapters')
  main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
- main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
+ main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　ALPHA 1.8</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
  for(let [label,action] of options){
  let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
  }
@@ -896,20 +909,50 @@ function settings(back){
  ['Eje Y · '+(config.inverted?'invertido':'normal'),()=>rotate('inverted',2)],
  ['Cámara en escenas · '+(config.still?'Fija':'Cine'),()=>rotate('still',2)],['Pantalla completa',fullScreen],['Controles',()=>help(()=>settings(back))],['Volver',back]])
 }
-function resume(data){
+function resume(data,replay=false){
+ replaying=replay
  if(!data)return menu()
  echoes.reset()
  ;[stage,x,z,yaw,pitch,choice,torch=false,april=false,run=fresh(false)]=data
  active=true;previous=performance.now();seq='';play()
 }
 
+function intro(i=0){
+ const page=opening[i]
+ if(!page)return start(true)
+ panel(page.title,page.body,[
+  [i===2?'Empezar turno':'Siguiente',()=>intro(i+1)],
+  ...(i<2?[['Saltar introducción',()=>start(true)]]:[]),['Menú',menu]])
+ main.querySelector('small')!.textContent='PRÓLOGO    /    0'+(i+1)+'   DE   03'
+}
+function selectChapter(){
+ const prior=readSide()
+ panel('Capítulos','Las repeticiones tienen un guardado independiente. Puedes avanzar desde cualquier capítulo. Los títulos anticipan lugares de la historia.',[
+  ...(prior?[['Retomar repetición',()=>resume(prior,true)]]:[]),
+  ...chapters.map(({stage,title,location,x,z},i)=>[String(i+1).padStart(2,'0')+'   '+title,()=>{
+   const checkpoint=readSide(stage)
+   const initial=fresh()
+   if(i>=5)initial.ticket='Pau'
+   if(i===7)initial.rescue=1
+   const data=checkpoint||[stage,x,z,0,0,i>=4?1:0,i===2,i>=2,initial]
+   const origin=checkpoint?'Recuperarás tus decisiones al entrar en este capítulo.':i===0?'Comenzarás desde el primer objetivo.':'Este capítulo aún no tiene un punto de entrada guardado. Usarás decisiones predefinidas.'
+   panel(title,location+'   /   '+String(i+1).padStart(2,'0')+' de 08\n\n'+origin+'\n\n'+(prior?'Sustituirá la repetición anterior. ':'')+'Tu campaña principal se conserva.',[
+    ['Jugar capítulo',()=>{resume(data,true);save()}],['Volver',selectChapter]])
+  }]),
+  ['Menú',menu]])
+ main.classList.add('chapters')
+ main.querySelector('small')!.textContent='ARCHIVO   /   404'
+}
 function menu(){
- active=false;
- let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.7',[
+ active=false;replaying=false;stage=0;torch=false
+ const data=read()
+ const status=data?(data[8]?.full?'Campaña':'Versión breve')+'   /   '+steps[data[0]][0]+'   /   '+duration(data[8]?.elapsed||0):'Pirineo catalán   /   Octubre de 1998'
+ panel('',status,[
  ...(data?[['Continuar',()=>resume(data)]]:[]),
- ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
- ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
+ ['Nueva partida',()=>intro()],['Capítulos',selectChapter],['Versión breve',()=>start(false)],
+ ['Opciones',()=>settings(menu)],['Controles',()=>help(menu)],
+ ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[])],true)
+ main.querySelector('small')!.textContent='VALLFOSCA    /    −1400 M'
 }
 function help(back){
  panel('Controles','WASD o flechas para caminar y girar. Pulsa en la escena para mirar con el ratón. E para usar. G o LB resalta la flecha. H o RB abre Ayuda. P para pausar. F para linterna e I para inventario.\n\nEn móvil, arrastra para mirar. Mando estándar con dos sticks, A para usar y Start para pausa. X para luz e Y para inventario. En menús usa la cruceta y A.\n\nAutoguardado al avanzar. Hay luces fluctuantes.',[['Volver',back]])
@@ -918,7 +961,7 @@ function pause(){
  if(paused)return
  active=false;save();options()
 }
-function options(){panel('Pausa',goals[stage]+' / '+timing(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Ayuda de ruta',explain],['Menú',menu]])}
+function options(){panel('Pausa',(replaying?'REPETICIÓN   /   ':'')+goals[stage]+' / '+timing(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Ayuda de ruta',explain],['Menú',menu]])}
 const goals=['Lee el monitor verde de Control','Habla con Júlia en Clínica','Restablece la corriente en el panel A B C','Busca REC 05 en Radio','Escucha la cinta en ON AIR','Vuelve a la cama de Clínica','Ve al ascensor al fondo de Control','Habla con Miquel a la derecha','Lee las actas a la izquierda en Archivo','Rebobina en el monitor de la derecha','Activa el geófono al final del Pozo','Da media vuelta y vuelve a Bombas','Regresa al monitor de Control']
 const targets=[[-1.6,.4],[-1.52,-4.75],[1.86,-9.3],[-2,-13],[0,-16.7],[-2,-7.7],[0,5.86],[21.54,1.1],[18.47,-5.7],[21.54,-8.92],[20,-16.3],[21.54,1.1],[-1.6,.4]]
 goals.push('Abril · Examina la foto de la litera izquierda','Lee el recibo de la derecha en Comedor','Abre la caja de la izquierda en Laboratorio','Encuentra a Miquel en la galería','Usa la llave en la cavidad','Da media vuelta y vuelve al muro del comedor')
@@ -961,7 +1004,7 @@ function assist(dt,pad){
  let distance=0,u=x,v=z
  for(const [a,b] of [...waypoints,[tx,tz]]){distance+=Math.hypot(a-u,b-v);u=a;v=b}
  const zone=steps[stage][0],action=steps[stage][1]
- const text=number()+' / '+total()+'   ·   '+zone+'     '+(stage===11&&!choice?'Encuentra la alianza':action)
+ const text=(replaying?'↺ ':'')+number()+' / '+total()+'   ·   '+zone+'     '+(stage===11&&!choice?'Encuentra la alianza':action)
  if(text!==lastText){lastText=text;heading.textContent=text;highlight()}
  const turn=Math.abs(angle)>2.46?'Media vuelta':angle>.14?'Izquierda':angle<-.14?'Derecha':'Avanza'
  const input=pad?'A':matchMedia('(pointer:coarse)').matches?'Toca Usar':'E · Usar'
@@ -977,7 +1020,7 @@ function near(){
  const [a,b]=targets[stage],dx=a-x,dz=b-z,d=Math.hypot(dx,dz)
  return d<2.55&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)>.22*d&& !(stage>=25?[-3,-9,-15]:stage>=22?[]:stage>=19?[-11]:stage>=13?[-2,-18,-26]:[-2,-10]).some(v=>(v-b)*(v-z)<0)
 }
-function next(){stage++;save();play()}
+function next(){stage++;save(false,true);play()}
 let seq=''
 function power(){
  panel('Cuadro auxiliar','A   Pozo      B   Radio      C   Clínica\n\n'+(seq.length?'Relés cerrados   '+seq:'Júlia dijo: primero Clínica, después Radio y al final el Pozo.'),['A','B','C'].map(l=>[l,()=>{
