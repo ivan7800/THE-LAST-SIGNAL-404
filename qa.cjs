@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{
 let b=await chromium.launch({executablePath:await (await import('@sparticuz/chromium')).default.executablePath(),args:['--no-sandbox','--enable-unsafe-swiftshader']})
 try{
-let p=await b.newPage({viewport:{width:800,height:450}})
+let p=await b.newPage({serviceWorkers:"block",viewport:{width:800,height:450}})
 p.on('pageerror',console.error)
 await p.addInitScript(()=>{const draw=WebGL2RenderingContext.prototype.drawElements;WebGL2RenderingContext.prototype.drawElements=function(...args){if(window.t<100)draw.apply(this,args)};window.requestAnimationFrame=f=>window.tick=f;window.t=0})
 // Skip GPU submissions for the deterministic route only.
@@ -11,7 +11,7 @@ await p.route('**/game.js',async route=>{
  const js=(await res.text()).replace(/\w+\.render\(\w+,\w+\),requestAnimationFrame/,'requestAnimationFrame')
  await route.fulfill({response:res,body:js})
 })
-await p.goto('http://127.0.0.1:8091/THE-LAST-SIGNAL-404/')
+await p.goto('http://127.0.0.1:8091/')
 let key=async(k,n=0)=>{await p.evaluate(([k,n])=>{onkeydown({code:k});for(let i=0;i<n;i++)tick(t+=60);onkeyup({code:k})},[k,n])}
 let click=s=>p.getByText(s,{exact:true}).first().click({timeout:30000})
 await click('Nueva partida');await click('Levantarme');await key('KeyW',1)
