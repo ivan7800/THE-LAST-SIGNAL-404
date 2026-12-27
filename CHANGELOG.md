@@ -1,5 +1,12 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 0.7.0-alpha · 27 de diciembre de 2026
+
+- Recorrido guiado opcional, flecha, distancia, objetivo visible y ayuda contextual por teclado, mando y pantalla táctil.
+- Expedientes con pasos numerados, títulos pendientes y ordenación asistida opcional.
+- Menú y materiales revisados, sombras de contacto aproximadas, gestos y cambios en la aparición.
+- Prueba guiada de los 19 destinos incluida en npm test. Compatible con las partidas de la 0.6.
+
 ## 0.6.0-alpha · 27 de diciembre de 2026
 
 - Tres resoluciones internas, controles de cámara y mando, pantalla completa desde el menú y la pausa.

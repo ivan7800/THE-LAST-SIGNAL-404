@@ -1,9 +1,23 @@
-# THE LAST SIGNAL — 404 · Alpha 0.6
+# THE LAST SIGNAL — 404 · Alpha 0.7
 
 [Jugar en GitHub Pages](https://ivan7800.github.io/THE-LAST-SIGNAL-404/) · [Comprobar el dispositivo](https://ivan7800.github.io/THE-LAST-SIGNAL-404/comprobar.html) · [Cambios](CHANGELOG.md)
 
 Terror en primera persona en español. Requiere WebGL 2. Contiene luces fluctuantes y sonidos súbitos. La campaña completa apunta a 90 minutos pendientes de medir con jugadores.
 
+## Si no sabes qué hacer
+
+Pulsa **Llévame** (G en teclado, LB/L1 en mando) y espera a que Pau se detenga. Usa **E**, el botón inferior del mando o **Usar** para interactuar. Para interrumpir el recorrido, muévete, gira la cámara o pulsa Detener. Puedes seguir la flecha manualmente. El rombo ámbar señala el siguiente tramo del recorrido. La distancia es aproximada y en línea recta.
+
+**Ayuda** (H o RB/R1) explica dónde estás y qué hacer en ese objetivo. Si has cargado una partida, abre Ayuda para recuperar el hilo y volver al objeto del expediente. No necesitas empezar de nuevo.
+
+En Control, ve a la pantalla verde de la izquierda. Si elegiste Nueva partida, se abrirá el expediente de Laia.
+
+1. Lee los cuatro fragmentos. Los ya leídos llevan una marca. Pulsa Leer otro para pasar al siguiente.
+2. Pulsa Ir a la cronología. Elige los títulos en orden temporal o pulsa Ordenar por mí.
+3. Resuelve el mecanismo. Pista te indica un movimiento desde tu posición. También puedes pulsar Saltar y confirmar.
+4. Escoge tu respuesta y pulsa Volver al turno. El diálogo te indicará el objetivo siguiente.
+
+La opción Versión breve conserva los escenarios y omite los ocho expedientes. Empezar de nuevo reemplaza la partida actual y guarda una copia rotativa.
 ## Empezar
 
 Entra en **Nueva partida** para investigar los ocho expedientes. **Versión breve** recorre la estación sin los expedientes adicionales. **Continuar** lee el progreso del navegador, incluido el formato de la Alpha 0.5. Si vienes del ZIP local, el navegador separa ese guardado del de GitHub Pages.
@@ -21,6 +35,7 @@ El juego guarda el estado en el navegador al avanzar y al entrar en pausa. **Par
 | Archivo | Función |
 |---|---|
 | game.ts | Escenas, personajes, interacción y campaña |
+| guia.ts | Trayectos, puertas y pistas de los 19 objetivos |
 | motor.ts | Inicialización gráfica, perfiles, controles y diagnóstico |
 | guardado.ts | Lectura, validación, copia y recuperación |
 | casos.ts y mesas.ts | Guion de las investigaciones y mecanismos |
