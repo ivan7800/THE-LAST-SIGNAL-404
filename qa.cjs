@@ -21,7 +21,10 @@ const {cases}=readModule('casos.ts'),{boards,guide}=readModule('mesas.ts')
 let ci=0
 async function solve(){
  if(!await p.locator('main.case:visible').count())return
- let c=cases[ci],b=boards[ci]
+ const documentTitle=await p.locator('main h2').innerText()
+ const id=cases.findIndex(c=>c.title.toLowerCase()===documentTitle.toLowerCase())
+ require('assert').equal(id,[0,1,2,3,8,4,9,5,6,10,7][ci])
+ let c=cases[id],b=boards[id]
  await p.evaluate(({c,path,index})=>{
  const tap=label=>{const a=[...document.querySelectorAll('main button')].find(e=>e.textContent===label);if(!a)throw Error(label+' '+document.querySelector('main').innerText);a.click()}
  for(const [label] of c.records){tap(label);tap('Expediente')}
@@ -62,9 +65,26 @@ for(const [n,label] of [[16,'Preguntar por la alianza'],[44,'Memorizar las horas
  }
  if(n===22){await click('Rebobinar');await click('−4 min');await click('Ir al pozo')}
 }
-await p.evaluate(()=>{onkeydown({code:'ArrowRight'});for(let i=0;i<23;i++)tick(t+=Math.PI*1000/2.35/23);onkeyup({code:'ArrowRight'})});await key('KeyW',94);await key('KeyP');console.log(await p.evaluate(()=>localStorage.getItem('tls404.2')));await click('Seguir');await key('KeyW',1);await use();await click('Subir a Control')
+await p.evaluate(()=>{onkeydown({code:'ArrowRight'});for(let i=0;i<23;i++)tick(t+=Math.PI*1000/2.35/23);onkeyup({code:'ArrowRight'})});await key('KeyW',94);await key('KeyP');require('assert').equal(await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('tls404.2'))[8].entries).length),9);await click('Seguir');await key('KeyW',1);await use();await click('Subir a Control')
 await key('KeyW',22);await use()
 for(let s of ['Cuatro','Cinco','Colgar']){await click(s);console.log(await p.locator('h2').innerText());await click('Después del turno');await click('Repetir decisión')}
-require('assert').equal(ci,8)
+require('assert').equal(ci,11)
+const assert=require('node:assert/strict')
+await p.evaluate(()=>localStorage.setItem('tls404.2',JSON.stringify([11,20,1.1,-Math.PI/2,0,1,false,false,{full:true,elapsed:60000,finished:false,entries:{6:{answer:1,history:['0'],read:[],order:[]}}}])))
+await p.reload()
+await p.evaluate(()=>{window.clock=0;performance.now=()=>clock})
+await click('Continuar')
+await p.evaluate(()=>{clock=1000;tick(50);onkeydown({code:'KeyE'});clock=2500;tick(100)})
+await click('La salida')
+const run=await p.evaluate(()=>JSON.parse(localStorage.getItem('tls404.2'))[8])
+assert.equal(run.entries[6].answer,1)
+assert.equal(run.caseMs,1500)
+assert.equal(run.otherMs,1000)
+assert.equal(run.elapsed,62500)
+await click('Expediente');await click('Guardar y salir')
+await key('KeyP')
+await p.evaluate(()=>{clock=5000;tick(150)})
+assert.match(await p.locator('main').innerText(),/Sin desglose 1 min 00 s/i)
+console.log('Guardado anterior, tiempos de recorrido y expediente OK')
 }finally{await b.close()}
 })()
