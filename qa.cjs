@@ -40,7 +40,7 @@ async function solve(){
 let use=async()=>{console.log(await p.locator('header').innerText(),await p.locator('footer').innerText());await key('KeyE');await solve()}
 await key('KeyW',21);await use();await click('Buscar a Júlia')
 await p.reload();await click('Continuar')
-await key('KeyW',33);await use();await click('Coger la llave')
+await key('KeyW',33);await use();await click('Coger la llave');await click('Pedirle que descanse')
 await key('KeyW',28);await use();await click('A');await click('Reintentar')
 for(let s of ['C','B','A','Cruzar a Radio'])await click(s)
 await key('KeyW',25);await use();await click('Llevar al terminal del fondo')
@@ -50,7 +50,7 @@ await key('KeyW',82);await use()
 await click('Bajar a Bombas')
 for(const [n,label] of [[16,'Preguntar por la alianza'],[44,'Memorizar las horas'],[22,'−9 min'],[45,'Emitir el parte original']]){
  await key('KeyW',n);await use();await click(label)
- if(n===16)await click('Buscar el parte')
+ if(n===16){await click('Buscar el parte');await click('Guardarla para Laia')}
  if(n===44){
   await click('Entrar en el recuerdo')
   await key('KeyW',15);await use();await click('Dar la vuelta');await click('Guardar fotografía')
@@ -68,13 +68,13 @@ for(const [n,label] of [[16,'Preguntar por la alianza'],[44,'Memorizar las horas
 await p.evaluate(()=>{onkeydown({code:'ArrowRight'});for(let i=0;i<23;i++)tick(t+=Math.PI*1000/2.35/23);onkeyup({code:'ArrowRight'})});await key('KeyW',94);await key('KeyP');require('assert').equal(await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('tls404.2'))[8].entries).length),9);await click('Seguir');await key('KeyW',1);await use();await click('Abrir el ascensor')
 await key('KeyW',32);await use();await click('Picar el billete')
 await p.reload();await click('Continuar')
-await key('KeyW',52);await use();await click('Al niño')
+await key('KeyW',52);await use();await click('Al niño');await click('Dejar dormir al pasajero')
 await key('KeyW',54);await use();await click('Bajar a Drenaje')
 await key('KeyW',27);await use();await click('Abrir y correr')
 await key('KeyW',112);await use();await click('Soltar la palanca')
 await key('KeyW',32);await use();await click('Volver a Control')
 await key('KeyW',22);await use()
-for(let s of ['Cuatro','Cinco','Colgar']){await click(s);console.log(await p.locator('h2').innerText());await click('Después del turno');require('assert').match(await p.locator('main').innerText(),/Ferran encuentra/);await click('Repetir decisión')}
+for(let s of ['Cuatro','Cinco','Colgar']){await click(s);console.log(await p.locator('h2').innerText());await click('Después del turno');require('assert').match(await p.locator('main').innerText(),/Ferran encuentra/);for(const phrase of ['Júlia duerme','Laia dobla','Ferran lee'])require('assert').ok((await p.locator('main').innerText()).includes(phrase));await click('Repetir decisión')}
 require('assert').equal(ci,11)
 const assert=require('node:assert/strict')
 await p.evaluate(()=>localStorage.setItem('tls404.2',JSON.stringify([11,20,1.1,-Math.PI/2,0,1,false,false,{full:true,elapsed:60000,finished:false,entries:{6:{answer:1,history:['0'],read:[],order:[]}}}])))

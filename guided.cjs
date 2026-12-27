@@ -26,7 +26,7 @@ const assert=require('node:assert/strict')
  onkeydown({code:'KeyG'});for(let i=0;i<30;i++)step()
  if(idle!==qs('#direction').textContent)throw Error('automatic movement')
  const memories=new Set()
- const sequence=station?['Picar el billete','A Miquel','Bajar a Drenaje','Abrir y correr','Soltar la palanca','Volver a Control']:['Buscar a Júlia','Coger la llave','C|B|A|Cruzar a Radio','Llevar al terminal del fondo','Volver a la cama','Soltar la mano','Bajar a Bombas','Preguntar por la alianza|Buscar el parte','Memorizar las horas|Entrar en el recuerdo','Dar la vuelta|Guardar fotografía','Guardar recibo','517|Recoger negativo','Aceptar la llave','Girar la llave','Volver a octubre','−4 min|Ir al pozo','Emitir el parte original','Subir a Control','Cinco']
+ const sequence=station?['Picar el billete','A Miquel|Seguir sin responder','Bajar a Drenaje','Abrir y correr','Soltar la palanca','Volver a Control']:['Buscar a Júlia','Coger la llave','C|B|A|Cruzar a Radio','Llevar al terminal del fondo','Volver a la cama','Soltar la mano','Bajar a Bombas','Preguntar por la alianza|Buscar el parte','Memorizar las horas|Entrar en el recuerdo','Dar la vuelta|Guardar fotografía','Guardar recibo','517|Recoger negativo','Aceptar la llave','Girar la llave','Volver a octubre','−4 min|Ir al pozo','Emitir el parte original','Subir a Control','Cinco']
  let log=[]
  for(const [idx,labels] of sequence.entries()){
   step()

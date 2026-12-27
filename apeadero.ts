@@ -1,12 +1,12 @@
 import * as T from 'three'
 
 // Local platform coordinates. The train and its passengers move as one.
-export function station(scene:T.Scene,box,sign,tile,steel){
+export function station(scene:T.Scene,box,sign,tile,steel,masonry){
  const deck=(u,y,z,w,h,d,c)=>box(70+u,y,z,w,h,d,c)
  const brass=0xb28249,red=0x8e3024,wood=0x64372a
- deck(0,-.12,-6,5,.24,26,tile)
+ for(let i=6;i>=-18;i-=2)deck(0,-.12,i,5,.24,2,tile)
  deck(0,2,7,5,4,.2,steel)
- deck(-2.54,2,-6,.2,4,26,tile)
+ for(let i=6;i>=-18;i-=2)deck(-2.54,2,i,.2,4,2,masonry)
  deck(0,2,-19,5,4,.2,steel)
  deck(2.15,.011,-6,.16,.022,26,0xe5ae42)
  deck(4,-.92,-6,3,.18,60,steel)
