@@ -6,3 +6,4 @@ server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 node qa.cjs
 node foundation.cjs
+node guided.cjs

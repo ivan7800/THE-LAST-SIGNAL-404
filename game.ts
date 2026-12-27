@@ -1,3 +1,4 @@
+import {route,steps} from './guia'
 import {graphics,config,profiles,change,sensitivity,vertical,deadzones,axis as stick,fullScreen,notice} from './motor'
 import {read,write,restore,key} from './guardado'
 import {cases} from './casos'
@@ -21,6 +22,17 @@ function texture(label='',bg='#666860',ink='#f9ebce',floor=false){
  for(let q=0;q<128;q+=8){g.fillStyle='#100c0c44';g.fillRect(q,0,1,128);g.fillStyle='#f8c89222';g.fillRect(q+1,0,1,128)}
 }
  if(!label){
+ const border=g.createLinearGradient(0,0,0,128)
+ border.addColorStop(0,'#09070599');border.addColorStop(.15,'#09070500');border.addColorStop(.78,'#13080500');border.addColorStop(1,'#130805bb')
+ g.fillStyle=border;g.fillRect(0,0,128,128)
+ for(const x of [6,121])for(const y of [6,121]){
+  for(let n=0;n<65;n++){
+   g.fillStyle=n%4?'#6c2b1280':'#da864055'
+   g.fillRect(x+Math.random()*9-4,y+Math.random()*10-4,1,Math.random()*5)
+  }
+ }
+ if(!floor){g.fillStyle='#160c0866';g.fillRect(0,108,128,12);g.fillStyle='#bfaa8277';g.fillRect(0,108,128,1)}
+
  g.fillStyle=floor?'#181c1d55':'#162c30aa';g.fillRect(0,74,128,54)
  g.fillStyle='#ce522b';if(!floor)g.fillRect(0,70,128,3)
  for(let x of [6,121])for(let y of [6,121]){g.fillStyle='#191919';g.fillRect(x,y,3,3)}
@@ -123,6 +135,15 @@ function actor(X,Z,miner=false){
  }
  const arms=[],eyes=[],legs=[],brows=[]
  for(const side of [-1,1]){
+  shape(body,side*.213,.325,0,.159,.178,.226,uniform,.85)
+  shape(neck,side*.086,.096,.09,.078,.079,.065,skin,.93)
+  box(side*.062,.143,.138,.059,.022,.012,0xc3ac91,neck)
+  box(side*.087,.104,.129,.038,.007,.011,0x88564c,neck).rotation.z=side*.19
+ }
+ if(!miner){
+  for(const yy of [.27,.38])tube([[-.064,yy,.172],[-.018,yy+.012,.19],[.04,yy-.02,.178]],0x235851,.006,body)
+ }
+ for(const side of [-1,1]){
   box(.098*side,.125,.124,.055,.015,.012,0x985446,neck).rotation.z=side*.16
   box(.11*side,.398,.145,.16,.061,.041,miner?0x733522:0x9eaead,body).rotation.z=side*.49
   box(side*.122,.19,.16,.134,.128,.031,miner?0x863a21:0x32655f,body)
@@ -156,7 +177,7 @@ function actor(X,Z,miner=false){
   for(let f=0;f<4;f++)shape(hand,0,-.139,(f-1.5)*.021,.034,.057,.019,miner?0x463027:skin)
 
   shape(neck,s*.135,.103,0,.045,.085,.057,skin)
-  eyes.push(box(s*.061,.144,.139,.058,.021,.013,0x24171a,neck))
+  eyes.push(box(s*.061,.144,.146,.025,.023,.013,0x24171a,neck))
   brows.push([box(s*.062,.172,.137,.072,.013,.018,hair,neck),s])
  }
  root.updateMatrixWorld(true)
@@ -173,10 +194,10 @@ function actor(X,Z,miner=false){
   }
   for(const [b,s] of brows)b.rotation.z=s*(close?.32+.08*Math.sin(t*3):.065)
   root.rotation.y=walking?Math.cos(t*1.3)*1.44:angle*.84
-  body.rotation.x=.055+Math.sin(t*2)*.025
+  body.rotation.x=(close?.044*Math.sin(t*.92):0)+.055+Math.sin(t*2)*.025
   body.rotation.z=Math.sin(t*.92)*.031
   neck.rotation.y=angle*.16+.17*Math.sin(t*.81)
-  neck.rotation.x=.08*Math.sin(t*1.6)
+  neck.rotation.x=.08*Math.sin(t*1.6)+(close?.042*Math.sin(t*4.4):0)
   for(const eye of eyes)eye.scale.y=t%4.3<.13?.09:1
   arms.forEach(([a,b],i)=>{
    const gesture=close&&i===Number(miner)?(.5+.5*Math.sin(t*1.75)):0
@@ -191,6 +212,12 @@ solids.push([21.54,1.1,.56,.52])
 function shade(X,Z,w,d){
  const g=new T.Mesh(new T.CircleGeometry(1,20),new T.MeshBasicMaterial({transparent:true,opacity:.46,color:0x080508}))
  g.rotation.x=-Math.PI/2;g.position.set(X,.016,Z);g.scale.set(w,d,1);scene.add(g);return g
+}
+for(const [u,v,w] of [[-1.6,.4,1.56],[0,-16.7,1.58],[-2,-7.7,1.22],[20,-16.3,1.5],[21.54,-8.92,1.58]]){
+ for(let layer=1;layer<4;layer++){
+  const ao=shade(u,v,w+.14*layer,.64+.15*layer)
+  ao.material.opacity=.13
+ }
 }
 const footprint=shade(-1.52,-4.75,.42,.32)
 shade(21.54,1.1,.45,.32)
@@ -344,6 +371,14 @@ const revenant=new T.Group();scene.add(revenant)
 for(let i=0;i<5;i++)box((i-2)*.18,1.06,0,.13,1.91,.16,0x100c10,revenant).rotation.z=(i-2)*.091
 box(0,2.16,0,.31,.4,.32,0x170e11,revenant)
 for(let i of [-1,1])box(i*.066,2.18,-.171,.038,.017,.024,0xffb079,revenant,true)
+const ribs=[]
+for(const side of [-1,1]){
+ for(let i=0;i<6;i++){
+  const bone=tube([[0,1.33+i*.094,-.12],[side*.21,1.28+i*.1,-.17],[side*(.29+i*.028),1.37+i*.091,0]],0x68423a,.016,revenant)
+  ribs.push(bone)
+ }
+ tube([[side*.19,1.89,0],[side*.61,1.41,.03],[side*.51,.8,-.25],[side*.69,.28,-.35]],0x321920,.056,revenant)
+}
 const faceLight=light(0,0,0,0xffce9e,0,2.9)
 
 // The April shift occupies its own connected set. The dining room is
@@ -473,7 +508,7 @@ function mix(){
 function chill(){
  breath.currentTime=0;breath.play().catch(()=>{})
 }
-function number(){return stage>=13?stage-3:stage>=9&&april?stage+7:stage+1}
+function number(){return stage>=13?stage-3:stage>=9?stage+7:stage+1}
 function jump(n){
  stage=n;save();play();mix()
 }
@@ -501,7 +536,7 @@ function flip(){
  panel(turned?'Reverso   /   Abril':'Fotografía   /   Dormitorio',turned?'«Papá con sus cuatro amigos». Una niña ha dibujado un círculo alrededor del hombre que lleva gafas.\n\nDonde estaba tu pulgar queda una mancha blanca. La mancha crece.':'Tu litera aún está caliente. Cinco hombres brindan en el comedor de la foto. Miquel lleva unas gafas redondas sujetas con esparadrapo.',[['Dar la vuelta',flip],...(turned?[['Guardar fotografía',()=>{chill();jump(14)}]]:[])])
 }
 function locker(){
- panel('Laboratorio   /   Caja de negativos','El técnico de noche usaba tres cifras para etiquetar cada carrete.\n\nBandejas · Dietas especiales · Mesa', ['715','517','571'].map(n=>[n,()=>n==='517'?panel('Baño de revelado','El comedor desaparece de la foto antes de que consigas sacar el papel de la cubeta.\n\nDetrás de ti, alguien arrastra un mueble muy pesado.',[['Recoger negativo',()=>{chill();jump(16)}]]):panel('Cerradura','La rueda regresa a cero. En el recibo pone «5 bandejas · 1 sin sal · mesa 7».',[['Probar otra vez',locker],['Volver',play]])]))
+ panel('Laboratorio   /   Caja de negativos','Usa el recibo del comedor. Hay 5 bandejas, 1 dieta sin sal y una mesa marcada con el 7.\n\nBandejas · Dietas especiales · Mesa', ['715','517','571'].map(n=>[n,()=>n==='517'?panel('Baño de revelado','El comedor desaparece de la foto antes de que consigas sacar el papel de la cubeta.\n\nDetrás de ti, alguien arrastra un mueble muy pesado.',[['Recoger negativo',()=>{chill();jump(16)}]]):panel('Cerradura','La rueda regresa a cero. En el recibo pone «5 bandejas · 1 sin sal · mesa 7».',[['Probar otra vez',locker],['Volver',play]])]))
 }
 function aprilAction(){
  switch(stage){
@@ -565,12 +600,12 @@ function direct(t){
  const a=cuts[s],elapsed=Math.max(0,(performance.now()-cutStart)/1000)
  faceLight.intensity=0
  if(a){
- const k=s==='home'?.5-.5*Math.cos(elapsed*.29):1-Math.exp(-elapsed*.59)
+ const k=s==='home'?.5-.5*Math.cos(elapsed*.39):1-Math.exp(-elapsed*.59)
  cam.position.set(...a[0]).lerp(new T.Vector3(...a[1]),k)
  cam.lookAt(...a[2]);cam.rotateY(cam.aspect>1.18?Math.atan(.33*cam.aspect):0)
  if(cam.aspect<=1.18)cam.rotateX(-.32)
  faceLight.position.copy(cam.position);faceLight.position.y+=.23
- faceLight.intensity=s==='void'?1:1.55
+ faceLight.intensity=s==='void'?1:s==='home'?1.1+.36*Math.sin(t*1.32):1.55
  }
  const lower=cam.position.x>10&&cam.position.x<30
  nurse(t,stage<5&&!lower);worker(t,lower&&(stage!==11||!!choice))
@@ -582,7 +617,7 @@ function direct(t){
  pulse(t,stage>=5)
  revenant.visible=!paused&&((stage===5&&z<-10.6&&z>-15.8)||(stage===11&&!choice&&z<-9.4))
  revenant.position.set(lower?20:0,0,lower?-8:-8.5)
- revenant.scale.y=.98+Math.sin(t*3)*.035
+ ribs.forEach((v,i)=>v.scale.x=1+.22*Math.sin(t*2.7+i*.36));revenant.scale.x=1+.22*Math.sin(t*3);revenant.rotation.z=.08*Math.sin(t*1.7);revenant.scale.y=.98+Math.sin(t*3)*.035
  if(revenant.visible&&lastCue!==stage){
  lastCue=stage
  for(let i=0;i<3;i++)setTimeout(()=>{if(!paused&&stage===lastCue)beep(105-i*12)},i*355)
@@ -604,7 +639,7 @@ function duration(){
 function start(full){
  run=fresh(full);active=true;previous=performance.now();seq='';torch=april=false;lastCue=-1
  choice=stage=x=yaw=pitch=0;z=4.8;save(true)
- panel('Día 183','Llevas seis meses anotando temblores. Esta noche la aguja del sismógrafo ha escrito tu nombre.\n\nEl monitor verde de la izquierda se ha encendido solo.'+(full?'\n\nEn cada investigación puedes guardar, pedir una pista o saltar el mecanismo. Las decisiones dejan huella en el epílogo.':''),[['Levantarme',play]])
+ panel('Día 183','Llevas seis meses anotando temblores. Esta noche la aguja del sismógrafo ha escrito tu nombre.\n\nEl monitor verde de la izquierda se ha encendido solo.\n\nSigue la flecha o pulsa Llévame (G / LB). Al llegar, usa E, A o el botón Usar. Para ver el siguiente paso, pulsa Ayuda (H / RB).'+(full?'\n\nCuando abras un expediente, sigue el paso resaltado. Puedes pedir pistas y saltar el puzle.':''),[['Levantarme',play]])
 }
 function report(){
  const rows=cases.flatMap((c,i)=>{const a=run.entries[i]?.answer;return a===undefined?[]:[c.echo[a]]})
@@ -613,10 +648,19 @@ function report(){
 const layout=[[2,0,3,1],[1,3,2,0],[3,1,0,2],[2,3,1,0]]
 function investigate(i:number){
  const c=cases[i],b=boards[i],e=run.entries[i]??={read:[],order:[],history:[b.start],solved:false}
- const show=(title,body,options)=>{
+ const show=(title,body,options,task='',primary='')=>{
   panel(title,body,options)
   main.classList.add('case')
   main.querySelector('small')!.textContent='VALLFOSCA   /   '+String(i+1).padStart(2,'0')+' DE 08    ·    '+duration()
+  if(task){
+   const guideText=document.createElement('div')
+   guideText.className='guidance';guideText.textContent=task
+   main.querySelector('h2')!.after(guideText)
+  }
+  if(primary){
+   const item=Array.from(main.querySelectorAll('button')).find(b=>b.textContent===primary)
+   item?.classList.add('suggest');item?.focus({preventScroll:true})
+  }
   save()
  }
  const title=j=>c.records[j][0]
@@ -625,12 +669,12 @@ function investigate(i:number){
   show(c.title,c.intro+'\n\n'+e.read.length+' de 4 fragmentos leídos. '+(e.read.length===4?c.prompt:'Abre los fragmentos en el orden que prefieras.'),[
   ...order.map(j=>[(e.read.includes(j)?'✓  ':'')+title(j),()=>page(j)]),
   ...(e.read.length===4?[[e.solved?'Tomar decisión':e.order.length===4?'Abrir mecanismo':'Ordenar fragmentos',()=>e.solved?decide():e.order.length===4?board():sort()]]:[]),
-  ['Guardar y salir',play]])
+  ['Guardar y salir',play]],e.read.length<4?'1 / 4 · Lee los fragmentos sin marcar.':'2 / 4 · Pulsa Ordenar fragmentos para continuar.',e.read.length<4?title(order.find(j=>!e.read.includes(j))):'Ordenar fragmentos')
  }
  function page(j){
   if(!e.read.includes(j))e.read.push(j)
   const next=order.find(k=>!e.read.includes(k))
-  show(title(j),c.records[j][1],[...(next===undefined?[]:[['Leer otro',()=>page(next)]]),['Expediente',hub]])
+  show(title(j),c.records[j][1],[...(next===undefined?[]:[['Leer otro',()=>page(next)]]),['Expediente',hub],...(e.read.length===4?[['Ir a la cronología',()=>sort()]]:[])],e.read.length===4?'1 / 4 · Ya has leído todo. Ve a la cronología.':'1 / 4 · '+e.read.length+' de 4 leídos. Pulsa Leer otro.',e.read.length===4?'Ir a la cronología':'Leer otro')
  }
  function sort(note=''){
   show('Cronología',c.prompt+'\n\n'+(e.order.map((v,k)=>(k+1)+'   '+title(v)).join('\n')||'Elige el primer fragmento.')+'\n\n'+note,[
@@ -639,7 +683,7 @@ function investigate(i:number){
    if(e.order.length<4)return sort()
    if(e.order.every((v,k)=>v===k))return board()
    e.order=e.order.slice(0,e.order.findIndex((v,k)=>v!==k));sort('Hay un salto en la historia. He conservado el inicio que encaja.')
-  }]),['Deshacer',()=>{e.order.pop();sort()}],['Pista',()=>sort(c.hint)],['Expediente',hub]])
+  }]),['Deshacer',()=>{e.order.pop();sort()}],['Pista',()=>sort(c.hint)],['Ordenar por mí',()=>{e.order=[0,1,2,3];board()}],['Expediente',hub]],'2 / 4 · Elige los títulos del primero al último. Puedes usar Ordenar por mí.')
  }
  function board(note=''){
   const pos=e.history[e.history.length-1]
@@ -650,12 +694,12 @@ function investigate(i:number){
    ['Deshacer',()=>{if(e.history.length>1)e.history.pop();board()}],
    ['Reiniciar',()=>{e.history=[b.start];board()}],
    ['Pista',()=>{const p=guide(b,pos);board(p?'Prueba con «'+p[0]+'».':'No hay salida desde aquí. Deshaz movimientos o reinicia.')}],
-   ['Saltar',()=>show('Saltar mecanismo','Conservarás los fragmentos y podrás decidir qué hacer con ellos.',[['Confirmar salto',()=>{e.solved=e.skipped=true;decide()}],['Volver',()=>board()]])],['Expediente',hub]])
+   ['Saltar',()=>show('Saltar mecanismo','Conservarás los fragmentos y podrás decidir qué hacer con ellos.',[['Confirmar salto',()=>{e.solved=e.skipped=true;decide()}],['Volver',()=>board()]])],['Expediente',hub]],'3 / 4 · Resuelve el mecanismo. Pista te indica el siguiente movimiento. Saltar conserva la decisión.')
  }
  function decide(){
   show(c.title,e.skipped?'La señal llega entrecortada. Aún puedes elegir.':'La señal se estabiliza. El piloto de grabación se enciende.',c.decision.map((label,j)=>[label,()=>{
    e.answer=j;show('En la cinta',c.reply[j],[['Volver al turno',()=>{play();use()}]])
-  }]))
+  }]),'4 / 4 · Elige una respuesta. Después pulsa Volver al turno.')
  }
  if(e.solved)decide();else if(e.order.length===4)board();else hub()
 }
@@ -665,12 +709,13 @@ function archive(){
 }
 
 function play(){
+ following=false;routeStage=-1;
  active=true;previous=performance.now();
  mix();
  paused=false;main.style.display='none';hud.hidden=false;sound()
 }
 function panel(title,body,options:any[],home=false){
- mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
+ beacon.visible=false;following=false;main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
  main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
  for(let [label,action] of options){
  let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
@@ -696,23 +741,86 @@ function resume(data){
 function menu(){
  active=false;
  let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 0.6',[
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 0.7',[
  ...(data?[['Continuar',()=>resume(data)]]:[]),
  ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
  ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
 }
 function help(back){
- panel('Controles','WASD o flechas para caminar y girar. Pulsa en la escena para mirar con el ratón. E para usar. P para pausar. F para linterna e I para inventario.\n\nEn móvil, arrastra para mirar. Mando estándar con dos sticks, A para usar y Start para pausa. X para luz e Y para inventario. En menús usa la cruceta y A.\n\nAutoguardado al avanzar. Hay luces fluctuantes.',[['Volver',back]])
+ panel('Controles','WASD o flechas para caminar y girar. Pulsa en la escena para mirar con el ratón. E para usar. G o LB activa Llévame. H o RB abre Ayuda. P para pausar. F para linterna e I para inventario.\n\nEn móvil, arrastra para mirar. Mando estándar con dos sticks, A para usar y Start para pausa. X para luz e Y para inventario. En menús usa la cruceta y A.\n\nAutoguardado al avanzar. Hay luces fluctuantes.',[['Volver',back]])
 }
 function pause(){
  if(paused)return
  active=false;save();options()
 }
-function options(){panel('Pausa',goals[stage]+' / '+duration(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Menú',menu]])}
+function options(){panel('Pausa',goals[stage]+' / '+duration(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Ayuda de ruta',explain],['Menú',menu]])}
 const goals=['Lee el monitor verde de Control','Habla con Júlia en Clínica','Restablece la corriente en el panel A B C','Busca REC 05 en Radio','Escucha la cinta en ON AIR','Vuelve a la cama de Clínica','Ve al ascensor al fondo de Control','Habla con Miquel a la derecha','Lee las actas a la izquierda en Archivo','Rebobina en el monitor de la derecha','Activa el geófono al final del Pozo','Da media vuelta y vuelve a Bombas','Regresa al monitor de Control']
 const targets=[[-1.6,.4],[-1.52,-4.75],[1.86,-9.3],[-2,-13],[0,-16.7],[-2,-7.7],[0,5.86],[21.54,1.1],[18.47,-5.7],[21.54,-8.92],[20,-16.3],[21.54,1.1],[-1.6,.4]]
 goals.push('Abril · Examina la foto de la litera izquierda','Lee el recibo de la derecha en Comedor','Abre la caja de la izquierda en Laboratorio','Encuentra a Miquel en la galería','Usa la llave en la cavidad','Da media vuelta y vuelve al muro del comedor')
 targets.push([38.56,1],[41.57,-6],[38.46,-14],[41.47,-22],[40,-31.85],[40,-10.26])
+const beacon=new T.Mesh(new T.OctahedronGeometry(.105),new T.MeshBasicMaterial({color:0xffbd63,wireframe:true,depthTest:false,transparent:true}))
+beacon.renderOrder=10;scene.add(beacon)
+let following=false,waypoints:[number,number][]=[],routeStage=-1,fromX=0,fromZ=0,lastText=''
+const heading=$('header'),bearing=$('#bearing'),direction=$('#direction'),walk=$('#walk'),prompt=$('footer')
+function refreshPath(){
+ waypoints=route(x,z,targets[stage],valid,stage);routeStage=stage;fromX=x;fromZ=z
+}
+function lead(){
+ if(paused)return
+ following=!following
+ if(following){refreshPath();keys={}}else routeStage=-1
+}
+function clue(){
+ const i=cases.findIndex(c=>c.at===stage),entry=run.entries[i]
+ if(!run.full||i<0||entry?.answer!==undefined)return ''
+ if(!entry)return 'Al usarlo abrirás una investigación. Lee las cuatro pistas, ordénalas y resuelve el mecanismo.'
+ if(entry.solved)return 'El mecanismo está resuelto. Vuelve a interactuar y toma tu decisión.'
+ if(entry.order.length===4)return 'Vuelve a interactuar para retomar el mecanismo. Puedes pedir una pista o saltarlo.'
+ return entry.read.length===4?'Vuelve al expediente y pulsa Ordenar fragmentos.':'Vuelve al expediente. Te quedan '+(4-entry.read.length)+' fragmentos por leer.'
+}
+function explain(){
+ panel('Objetivo '+number()+' de '+19+' · '+steps[stage][0],
+ (stage===11&&!choice?'Vuelve por Archivo y busca la alianza que ha dejado Miquel en Bombas.':steps[stage][2])+'\n\n'+(clue()||'Cuando se ilumine Usar, pulsa E, el botón A del mando o toca Usar.')+'\n\nLlévame camina hasta la pista. Mueve el personaje para cancelar.',
+ [[near()?'Interactuar':'Llévame',()=>{play();if(near())use();else lead()}],['Seguir por mi cuenta',play],['Bolsa',journal]])
+}
+function assist(dt,pad){
+ if(routeStage!==stage||(!following&&Math.hypot(x-fromX,z-fromZ)>.45))refreshPath()
+ const [tx,tz]=targets[stage]
+ while(waypoints.length&&Math.hypot(waypoints[0][0]-x,waypoints[0][1]-z)<.035)waypoints.shift()
+ const [wx,wz]=waypoints[0]||[tx,tz],distance=Math.hypot(wx-x,wz-z)
+ const targetAngle=(a,b)=>Math.atan2(x-a,z-b)
+ const delta=a=>Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw))
+ let angle=delta(targetAngle(wx,wz))
+ if(following){
+  yaw+=Math.max(-dt*3.1,Math.min(dt*3.1,angle))
+  pitch+=Math.max(-dt*2,Math.min(dt*2,-pitch))
+  if(waypoints.length&&Math.abs(angle)<.5){
+   const n=Math.min(1,dt*2.35/distance),a=x+(wx-x)*n,b=z+(wz-z)*n
+   if(valid(a,b)){x=a;z=b}else refreshPath()
+  }else if(!waypoints.length&&Math.abs(angle)<.08&&Math.abs(pitch)<.08){
+   following=false
+   if(!near())notice('Acércate un paso y vuelve a pulsar Llévame.')
+  }
+ }
+ beacon.position.set(wx,waypoints.length?1.18:1.55,wz)
+ beacon.rotation.y+=dt*1.8
+ beacon.visible=!near()&&distance>.58
+ const ready=near(),meters=Math.ceil(Math.hypot(tx-x,tz-z))
+ const zone=steps[stage][0],action=steps[stage][1]
+ const text=number()+' / 19   ·   '+zone+'     '+(stage===11&&!choice?'Encuentra la alianza':action)
+ if(text!==lastText){lastText=text;heading.textContent=text}
+ if(ready)angle=delta(targetAngle(tx,tz))
+ const turn=!waypoints.length&&Math.abs(angle)>.55?(angle>0?'Gira a la izquierda':'Gira a la derecha'):Math.abs(angle)>2.35?'Media vuelta':angle>.44?'Gira a la izquierda':angle<-.44?'Gira a la derecha':'Avanza'
+ const input=pad?'A':matchMedia('(pointer:coarse)').matches?'Toca Usar':'E · Usar'
+ direction.textContent=following?'En camino':ready?input:turn+' · '+meters+' m'
+ bearing.style.transform='rotate('+(-angle)+'rad)'
+ walk.textContent=following?'Detener':ready?'Orientar':'Llévame'
+ prompt.textContent=ready&&!following?(clue()?'Abrir investigación':'Interactuar')+'  ·  '+input:''
+ $('#use').classList.toggle('ready',ready)
+}
+walk.onclick=lead
+$('#help').onclick=explain
+
 function near(){
  const [a,b]=targets[stage],dx=a-x,dz=b-z,d=Math.hypot(dx,dz)
  return d<2.55&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)>.22*d&& !(stage>=13?[-2,-18,-26]:[-2,-10]).some(v=>(v-b)*(v-z)<0)
@@ -720,7 +828,7 @@ function near(){
 function next(){stage++;save();play()}
 let seq=''
 function power(){
- panel('Cuadro auxiliar','A   Pozo      B   Radio      C   Clínica\n\n'+(seq.length?'Relés cerrados   '+seq:'Los tres pilotos están apagados.'),['A','B','C'].map(l=>[l,()=>{
+ panel('Cuadro auxiliar','A   Pozo      B   Radio      C   Clínica\n\n'+(seq.length?'Relés cerrados   '+seq:'Júlia dijo: primero Clínica, después Radio y al final el Pozo.'),['A','B','C'].map(l=>[l,()=>{
  seq+=l
  if(!'CBA'.startsWith(seq)){seq='';beep(78);panel('Sobrecarga','Júlia golpea el cristal.\n—Primero los enfermos, luego la radio. El pozo al final.',[['Reintentar',power]])}
  else if(seq==='CBA'){seq='';panel('Línea abierta','Por el interfono oyes a Júlia.\n—La cinta está a la izquierda, al entrar en Radio.\n\nLa mujer junto a la cama tiene la boca tapada y las manos a la vista.',[['Cruzar a Radio',next]])}
@@ -728,7 +836,8 @@ function power(){
  }]).concat([['Salir',play]] as any))
 }
 function use(){
- if(paused||!near())return
+ if(paused)return
+ if(!near()){explain();return}
  const chapter=cases.findIndex(c=>c.at===stage)
  if(run.full&&chapter>=0&&run.entries[chapter]?.answer===undefined){investigate(chapter);return}
  beep(195);if(stage>=13){aprilAction();return}
@@ -759,7 +868,7 @@ function end(n){
 }
 function useAgain(){play();use()}
 $('#flash').onclick=()=>torch=!torch;$('#bag').onclick=journal;$('#pause').onclick=pause;$('#use').onclick=use
-onkeydown=e=>{if(e.repeat)return;if(paused)return;keys[e.code]=1;if(e.code==='KeyE')use();if(e.code==='KeyF')torch=!torch;if(e.code==='KeyI')journal();if(['KeyP','Escape'].includes(e.code))pause()}
+onkeydown=e=>{if(e.repeat)return;if(paused)return;keys[e.code]=1;if(e.code==='KeyG')lead();if(e.code==='KeyH')explain();if(e.code==='KeyE')use();if(e.code==='KeyF')torch=!torch;if(e.code==='KeyI')journal();if(['KeyP','Escape'].includes(e.code))pause()}
 onkeyup=e=>keys[e.code]=0
 onblur=()=>{keys={};pause()}
 document.querySelectorAll('span').forEach((el,i)=>{
@@ -775,6 +884,7 @@ r.domElement.onpointerdown=e=>{
 r.domElement.onlostpointercapture=()=>drag=null
 onpointermove=e=>{
  if(paused)return
+ if(following&&(document.pointerLockElement||drag)&&(Math.abs(e.movementX)+Math.abs(e.movementY)>2))following=false
  if(document.pointerLockElement){yaw-=e.movementX*.003*sensitivity();pitch-=e.movementY*.003*sensitivity()*vertical()}
  else if(drag&&r.domElement.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-drag[0])*.007*sensitivity();pitch-=(e.clientY-drag[1])*.005*sensitivity()*vertical();drag=[e.clientX,e.clientY]}
 }
@@ -799,17 +909,18 @@ function frame(ms){
  let dir=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:0
  if(dir)all[(all.indexOf(document.activeElement as HTMLButtonElement)+dir+all.length)%all.length]?.focus()
  if(hit(0))((document.activeElement as HTMLElement)?.matches('main button')?document.activeElement as HTMLElement:all[0])?.click()
- }else if(hit(9))pause();else if(hit(2))torch=!torch;else if(hit(3))journal();else if(hit(0))use()
+ }else if(hit(4))lead();else if(hit(5))explain();else if(hit(9))pause();else if(hit(2))torch=!torch;else if(hit(3))journal();else if(hit(0))use()
  pressed=buttons
  if(!paused){
  const k=s=>keys[s]?1:0
+ if(k('ArrowLeft')||k('ArrowRight')||stick(pad,2)||stick(pad,3))following=false
  yaw+=dt*2.35*(k('ArrowLeft')-k('ArrowRight')-axis(2)*sensitivity());pitch=T.MathUtils.clamp(pitch-dt*axis(3)*1.6*vertical()*sensitivity(),-1.23,1.23)
  const f=k('KeyW')+k('ArrowUp')-k('KeyS')-k('ArrowDown')-axis(1),a=k('KeyD')-k('KeyA')+axis(0),v=dt*2.55/Math.max(1,Math.hypot(f,a))
  const nx=x+(Math.cos(yaw)*a-Math.sin(yaw)*f)*v,nz=z-(Math.cos(yaw)*f+Math.sin(yaw)*a)*v
  if(valid(nx,z))x=nx;if(valid(x,nz))z=nz
- if(f||a){step+=dt*10;if(step>6.28){step=0;beep(73)}}
- $('header').textContent=String(number()).padStart(2,'0')+' / '+goals[stage]
- $('footer').textContent=near()?'[ E ]  INTERACTUAR':''
+ if(f||a)following=false
+ if(f||a||following){step+=dt*10;if(step>6.28){step=0;beep(73)}}
+ assist(dt,pad)
  $('#use').style.opacity=near()?'1':'.35'
  }
  echo.intensity=6+3*Math.sin(t*4);motes.position.set(x>10?20:0,.16*Math.sin(.53*t),0)
