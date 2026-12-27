@@ -1,4 +1,12 @@
-# THE LAST SIGNAL — 404 · Alpha 1.3
+# THE LAST SIGNAL — 404 · Alpha 1.4
+
+## Galería B3
+
+Después del apeadero, abre la válvula roja de Drenaje. Si eliges **Abrir y correr**, mantén pulsado avanzar y sigue las marcas verdes hasta que se ilumine Usar. Pulsa E, A o Usar para activar el cierre. La marcha normal es suficiente. La pausa detiene la persecución.
+
+Puedes elegir **Cruzar sin persecución** desde la válvula o después de una captura. Llegarás al montacargas con tus decisiones intactas. La versión breve omite esta zona.
+
+Los ruidos de la galería usan audio espacial HRTF. Con auriculares puedes distinguir por dónde se acerca la criatura. Las pistas visuales permiten jugar en silencio.
 
 ## El impermeable
 
@@ -68,7 +76,7 @@ El juego guarda el estado en el navegador al avanzar y al entrar en pausa. **Par
 |---|---|
 | game.ts | Escenas, personajes, interacción y campaña |
 | ecos.ts | Sucesos ambientales y reacciones a la historia |
-| guia.ts | Trayectos, puertas y pistas de los 22 objetivos de la campaña completa |
+| guia.ts | Trayectos, puertas y pistas de los 25 objetivos de la campaña completa |
 | motor.ts | Inicialización gráfica, perfiles, controles y diagnóstico |
 | guardado.ts | Lectura, validación, copia y recuperación |
 | casos.ts y mesas.ts | Guion de las investigaciones y mecanismos |
@@ -118,7 +126,7 @@ Con Node 24 ejecuta npm ci y después npm run build.
 Para reproducir el recorrido en Linux, ejecuta npm test desde la raíz con Python 3 disponible y el puerto 8091 libre. La prueba usa Chromium con tiempo simulado y omite el renderizado para comprobar la lógica. Requiere un entorno aislado para el navegador sin sandbox. No mide rendimiento.
 
 ## Alcance
-Dos plantas, un recuerdo jugable y el apeadero, veintidós objetivos de exploración, tres puzles de la ruta original más once investigaciones, decisiones y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Tres personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento. Pendientes las pruebas en dispositivos físicos y la campaña extendida.
+Dos plantas, un recuerdo jugable, el apeadero y Drenaje, veinticinco objetivos de exploración, tres puzles de la ruta original más once investigaciones, decisiones y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Tres personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento. Pendientes las pruebas en dispositivos físicos y la campaña extendida.
 
 ## Alpha 0.2
 El guardado de 0.1 se conserva por separado porque ha cambiado la secuencia de objetivos. Para acceder a la segunda planta, vuelve desde Clínica a Control y sigue hasta el ascensor al fondo. En la planta inferior mantén el centro del pasillo al regresar desde el pozo. Los muebles tienen colisión. Hay que acercarse y mirar hacia el objetivo para interactuar.

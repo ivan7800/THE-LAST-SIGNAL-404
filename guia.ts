@@ -25,7 +25,7 @@ type Check=(x:number,z:number)=>boolean
 // the opposite side of doorways, even when a target is close to a partition.
 export function route(x:number,z:number,target:number[],valid:Check,stage:number):Point[]{
  const [tx,tz]=target,step=.20
- const walls=stage>=19?[-11]:stage>=13?[-2,-10,-18,-26]:[-2,-10]
+ const walls=stage>=22?[]:stage>=19?[-11]:stage>=13?[-2,-10,-18,-26]:[-2,-10]
  const reached=(a,b)=>Math.hypot(a-tx,b-tz)<1.86&&!walls.some(v=>(v-b)*(v-tz)<0)
  const q:Point[]=[[x,z]],parents=[-1],seen=new Set<number>([0])
  const clear=([a,b]:Point,[c,d]:Point)=>{
@@ -68,3 +68,7 @@ steps.push(
  ['Apeadero','Valida el billete','Busca la máquina roja a la izquierda, bajo el letrero del andén 2.'],
  ['Andén 2','Habla con el revisor','Sigue la línea amarilla hasta el hombre de la gorra azul. Quédate en el andén.'],
  ['Salida','Abre el paso','Cruza el arco SORTIDA y usa el torno bajo el cartel de Control.'])
+steps.push(
+ ['Drenaje','Abre la válvula roja','Avanza por la pasarela y usa la rueda roja de la izquierda.'],
+ ['Galería B3','Alcanza el cierre verde','Avanza sin parar. Al llegar al cartel verde, pulsa Usar para cerrar la reja. Puedes cruzar sin persecución si te atrapan.'],
+ ['Montacargas','Sube a Control','Avanza hasta el pulsador SUBIR del fondo.'])

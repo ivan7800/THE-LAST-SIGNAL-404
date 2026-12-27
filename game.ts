@@ -1,3 +1,4 @@
+import {drainage,pressure} from './drenaje'
 import {haunting,notes,type Notebook} from './recuerdos'
 import {atmosphereProps} from './atmosfera'
 import {station} from './apeadero'
@@ -511,6 +512,7 @@ const lostMark=sign(40,1.73,-10.26,1.84,.58,'MURO  1972','#37352f')
 
 const glimpse=haunting(scene,cam,box,save,beep)
 const haunt=atmosphereProps(scene,box,sign,tube,hoop)
+const drain=drainage(scene,box,sign,hoop,tile,steel)
 const platform=station(scene,box,sign,tile,steel)
 const inspector=actor(71.3,-8,false,true)
 // Batch stationary architecture by material and room for mobile GPUs.
@@ -555,7 +557,7 @@ function mix(){
 function chill(){
  breath.currentTime=0;breath.play().catch(()=>{})
 }
-function total(){return run.full?22:19}
+function total(){return run.full?25:19}
 function number(){return stage===12?total():stage>=19?stage:stage>=13?stage-3:stage>=9?stage+7:stage+1}
 function jump(n){
  stage=n;save();play();mix()
@@ -668,6 +670,11 @@ function direct(t){
  const wind=haunt(t,stage,z,!!config.still)
  faceLight.color.set(s==='inspector'?0xffbe80:s==='nurse'?0xb4e3e1:0xffce9e)
  faceLight.intensity=0
+ if(stage>=22&&!a){
+  faceLight.color.set(stage===22?0xff8448:0x61ffdc)
+  faceLight.position.set(110,2.26,stage===22?-3:stage===23?-16.6:-24.2)
+  faceLight.intensity=7+Math.sin(t*2)
+ }
  if(wind&&!a){
   faceLight.position.set(18.9,1.87,-5.45)
   faceLight.color.set(choice?0x66bfff:0xff4721)
@@ -836,7 +843,7 @@ function resume(data){
 function menu(){
  active=false;
  let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.3',[
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 1.4',[
  ...(data?[['Continuar',()=>resume(data)]]:[]),
  ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
  ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
@@ -854,6 +861,7 @@ const targets=[[-1.6,.4],[-1.52,-4.75],[1.86,-9.3],[-2,-13],[0,-16.7],[-2,-7.7],
 goals.push('Abril · Examina la foto de la litera izquierda','Lee el recibo de la derecha en Comedor','Abre la caja de la izquierda en Laboratorio','Encuentra a Miquel en la galería','Usa la llave en la cavidad','Da media vuelta y vuelve al muro del comedor')
 targets.push([38.56,1],[41.57,-6],[38.46,-14],[41.47,-22],[40,-31.85],[40,-10.26])
 targets.push([68.52,0],[71.3,-8],[70,-17.35])
+targets.push([108.78,0],[110.89,-17.35],[110,-25.5])
 goals.push(...steps.slice(19).map(row=>row[1]))
 const heading=$('header'),bearing=$('#bearing'),direction=$('#direction'),prompt=$('footer')
 const compass=$('#compass'),echoes=createEchoes(scene,$('#whisper'))
@@ -903,7 +911,7 @@ $('#help').onclick=explain
 
 function near(){
  const [a,b]=targets[stage],dx=a-x,dz=b-z,d=Math.hypot(dx,dz)
- return d<2.55&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)>.22*d&& !(stage>=19?[-11]:stage>=13?[-2,-18,-26]:[-2,-10]).some(v=>(v-b)*(v-z)<0)
+ return d<2.55&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)>.22*d&& !(stage>=22?[]:stage>=19?[-11]:stage>=13?[-2,-18,-26]:[-2,-10]).some(v=>(v-b)*(v-z)<0)
 }
 function next(){stage++;save();play()}
 let seq=''
@@ -915,6 +923,18 @@ function power(){
  else power()
  }]).concat([['Salir',play]] as any))
 }
+function crossDrain(){
+ x=110;z=-19.2;yaw=pitch=0;jump(24)
+}
+function escape(){
+ x=110;z=1.35;yaw=pitch=0
+ jump(23)
+}
+function underground(){
+ if(stage===22)return panel('Purga   /   El ciempiés','La válvula cede. Algo se despliega entre los raíles. Cada una de sus patas lleva un anillo de boda.\n\nLa criatura trepa por la pared y cae detrás de ti.\n\nAvanza recto hasta el cartel verde y pulsa Usar. Si prefieres explorar sin prisa, puedes cruzar sin persecución.',[['Abrir y correr',escape],['Cruzar sin persecución',crossDrain]])
+ if(stage===23)return panel('Cierre   /   04','Te deslizas bajo la reja y tiras de la palanca. Una pata queda atrapada entre los barrotes. La alianza gira alrededor del hueso.'+(run.ticket==='Pau'?'\n\nDesde el túnel llega la voz del niño. «Esa es la que perdió mamá».':'\n\nEn la cara interior del anillo encuentras la fecha de la boda de Miquel. Miras las otras alianzas. Todas llevan la misma fecha.'),[['Soltar la palanca',crossDrain]])
+ panel('Montacargas   /   03:16','Los gusanos del desagüe se enroscan alrededor del cable de subida. Durante un instante, el indicador del piso marca tu edad.\n\nEn el altavoz, Júlia cuenta hacia atrás. La oyes tragar saliva antes de decir uno.',[['Volver a Control',control]])
+}
 function control(){x=0;z=4.8;yaw=pitch=0;jump(12)}
 function railway(){
  if(stage===19)return panel('Andén 2   /   Sin parada','El ascensor se abre al aire libre. Te llega el olor de la lana mojada. La máquina te devuelve un billete todavía caliente.'+trace(10,'En el canto se lee «Freno de emergencia». Te han cobrado el retraso en años.','Los dos billetes están grapados. Al separarlos queda un agujero justo donde debería ir el apellido.')+'\n\nEn la vía alguien silba la canción que tu padre tarareaba antes del derrumbe.',[['Picar el billete',()=>{chill();next()}]])
@@ -923,14 +943,14 @@ function railway(){
   return panel('Ferran   /   Interventor','—Conozco esa mano. Tu padre me la pasó por la ventanilla para que te subiera al tren. Tú te agarraste tan fuerte que tuve que hacer el trayecto entero de pie.\n\nSe quita el guante. Lleva cuatro pequeñas medias lunas blancas en la palma.\n\n—Cada noche bajo aquí a buscar al niño. Y cada noche me bajas tú, un poco más viejo. ¿A quién le doy el asiento?',[
    ['A Miquel',()=>stamp('Miquel')],['Al niño',()=>stamp('Pau')]])
  }
- panel('Salida   /   Un viajero',run.ticket==='Pau'?'El revisor ha desaparecido. A través de los barrotes, un niño te enseña la palma abierta. Acaba de perder un diente.\n\nCuando el torno gira, notas que te cabe la lengua en el hueco.':'En el asiento junto a la ventanilla hay un casco amarillo. Una mano limpia el vaho desde dentro y escribe LAIA al revés para que puedas leerlo.\n\nPor la megafonía se oye a Ferran pedirte que sueltes ya la mano.',[['Volver a Control',control]])
+ panel('Salida   /   Un viajero',run.ticket==='Pau'?'El revisor ha desaparecido. A través de los barrotes, un niño te enseña la palma abierta. Acaba de perder un diente.\n\nCuando el torno gira, notas que te cabe la lengua en el hueco.':'En el asiento junto a la ventanilla hay un casco amarillo. Una mano limpia el vaho desde dentro y escribe LAIA al revés para que puedas leerlo.\n\nPor la megafonía se oye a Ferran pedirte que sueltes ya la mano.',[['Bajar a Drenaje',()=>{x=110;z=5;yaw=pitch=0;jump(22)}]])
 }
 function use(){
  if(paused)return
  if(!near()){explain();return}
  const chapter=cases.findIndex(c=>c.at===stage)
  if(run.full&&chapter>=0&&run.entries[chapter]?.answer===undefined){investigate(chapter);return}
- beep(195);if(stage>=19){railway();return}if(stage>=13){aprilAction();return}
+ beep(195);if(stage>=22){underground();return}if(stage>=19){railway();return}if(stage>=13){aprilAction();return}
  switch(stage){
  case 0:panel('Registro automático   /   03:17','VOZ 1   ¿Cuántos bajasteis?\nTÚ   Cuatro.\nVOZ 1   Vuelve a contar.\n\nLa hora del sistema marca las 02:51. Faltan veintiséis minutos para que digas eso.',[['Buscar a Júlia',next]]);break
  case 1:panel('Júlia   /   Enfermería','—Me dijiste que lo desenchufara si volvía a hablar.\n—¿Al director?\n—Al altavoz, Pau.\n\nTe pone una llave en la mano. Sigue sujetándote los dedos.\n—Ayer me llamaste mamá, Pau. ¿Te acuerdas de eso?\n—El cuadro está al fondo a la derecha. Primero Clínica, después Radio y al final el Pozo.',[['Coger la llave',next]]);break
@@ -978,6 +998,10 @@ onpointermove=e=>{
  else if(drag&&r.domElement.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-drag[0])*.007*sensitivity();pitch-=(e.clientY-drag[1])*.005*sensitivity()*vertical();drag=[e.clientX,e.clientY]}
 }
 function valid(a,b){
+ if(stage>=22){
+  const u=a-110
+  return Math.abs(u)<1.22&&(stage===24?b<-18.65&&b>-24.86:b<5.6&&b>-16.8&&!(u<-.8&&Math.abs(b)<.65))
+ }
  if(stage>=19){
   const u=a-70
   return Math.abs(u)<2&&b<6.45&&b>-18.35&&!(Math.abs(b+11)<.52&&Math.abs(u)>.83)
@@ -1019,6 +1043,13 @@ function frame(ms){
  echo.intensity=6+3*Math.sin(t*4);motes.position.set(x>10?20:0,.16*Math.sin(.53*t),0)
  lights[2].color.set(stage===5?0x71d9ce:0xff3215);lights[2].intensity=stage===5?5+1.6*Math.sin(t*2.3):9+Math.sin(t*7);lights[4].intensity=stage>=3?7:0
  cam.position.set(x,1.54+.022*Math.sin(step),z);cam.rotation.set(pitch,yaw,0,'YXZ')
+ const caught=drain(run,stage,dt,paused,x,z,yaw,(dx,dz,angle,metal)=>{
+  if(ac&&!muted)pressure(ac,gain,dx,dz,angle,metal)
+ })
+ if(caught){
+  chill()
+  panel('Bajo la pasarela','Una pata te rodea el tobillo. Al abrir los ojos vuelves a tener la mano sobre la válvula. Conservas tus decisiones y tus objetos.',[['Reintentar',()=>{run={...run};escape()}],['Cruzar sin persecución',crossDrain]])
+ }
  direct(t);atmosphere(t);echoes.update(dt,stage,z,yaw,paused,run,choice,beep);const event=glimpse(run,stage,paused,dt)
  if(hud.dataset.memory!==event)hud.dataset.memory=event
  $('#bag').classList.toggle('unread',!!run.seen&&Object.keys(run.seen).some(k=>run.trust?.[k]===undefined))

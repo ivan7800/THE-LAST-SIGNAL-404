@@ -26,7 +26,7 @@ const assert=require('node:assert/strict')
  onkeydown({code:'KeyG'});for(let i=0;i<30;i++)step()
  if(idle!==qs('#direction').textContent)throw Error('automatic movement')
  const memories=new Set()
- const sequence=station?['Picar el billete','A Miquel','Volver a Control']:['Buscar a Júlia','Coger la llave','C|B|A|Cruzar a Radio','Llevar al terminal del fondo','Volver a la cama','Soltar la mano','Bajar a Bombas','Preguntar por la alianza|Buscar el parte','Memorizar las horas|Entrar en el recuerdo','Dar la vuelta|Guardar fotografía','Guardar recibo','517|Recoger negativo','Aceptar la llave','Girar la llave','Volver a octubre','−4 min|Ir al pozo','Emitir el parte original','Subir a Control','Cinco']
+ const sequence=station?['Picar el billete','A Miquel','Bajar a Drenaje','Abrir y correr','Soltar la palanca','Volver a Control']:['Buscar a Júlia','Coger la llave','C|B|A|Cruzar a Radio','Llevar al terminal del fondo','Volver a la cama','Soltar la mano','Bajar a Bombas','Preguntar por la alianza|Buscar el parte','Memorizar las horas|Entrar en el recuerdo','Dar la vuelta|Guardar fotografía','Guardar recibo','517|Recoger negativo','Aceptar la llave','Girar la llave','Volver a octubre','−4 min|Ir al pozo','Emitir el parte original','Subir a Control','Cinco']
  let log=[]
  for(const [idx,labels] of sequence.entries()){
   step()
@@ -46,7 +46,7 @@ const assert=require('node:assert/strict')
  if(station){if(JSON.parse(localStorage.getItem("tls404.2"))[8].ticket!=="Miquel")throw Error("ticket");return log}
  if(memories.size!==6)throw Error("Echoes: "+[...memories]);return log
  },station)
- assert.equal(result.length,station?3:19);console.log(station?'Flecha del apeadero y billete de Miquel OK':'19 objetivos con flecha, giros y avance manual + 6 ecos OK')
+ assert.equal(result.length,station?6:19);console.log(station?'Flecha de Drenaje y del apeadero y billete de Miquel OK':'19 objetivos con flecha, giros y avance manual + 6 ecos OK')
  }
  }finally{await b.close()}
 })()
