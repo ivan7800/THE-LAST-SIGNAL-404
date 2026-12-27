@@ -1,4 +1,4 @@
-# THE LAST SIGNAL — 404 · Alpha 0.7
+# THE LAST SIGNAL — 404 · Alpha 0.8
 
 [Jugar en GitHub Pages](https://ivan7800.github.io/THE-LAST-SIGNAL-404/) · [Comprobar el dispositivo](https://ivan7800.github.io/THE-LAST-SIGNAL-404/comprobar.html) · [Cambios](CHANGELOG.md)
 
@@ -6,7 +6,9 @@ Terror en primera persona en español. Requiere WebGL 2. Contiene luces fluctuan
 
 ## Si no sabes qué hacer
 
-Pulsa **Llévame** (G en teclado, LB/L1 en mando) y espera a que Pau se detenga. Usa **E**, el botón inferior del mando o **Usar** para interactuar. Para interrumpir el recorrido, muévete, gira la cámara o pulsa Detener. Puedes seguir la flecha manualmente. El rombo ámbar señala el siguiente tramo del recorrido. La distancia es aproximada y en línea recta.
+Gira hasta que la **flecha ámbar** apunte hacia arriba y diga **Avanza**. Camina con W, la flecha arriba, el stick izquierdo o ▲. En móvil arrastra sobre el escenario para girar. Si la flecha apunta hacia abajo, da media vuelta. Sigue las puertas que señala. La distancia indicada es aproximada.
+
+Al llegar, pulsa **E**, el botón inferior del mando o **Usar**. G o LB/L1 destaca la flecha sin mover al personaje. En esta versión el movimiento es siempre manual.
 
 **Ayuda** (H o RB/R1) explica dónde estás y qué hacer en ese objetivo. Si has cargado una partida, abre Ayuda para recuperar el hilo y volver al objeto del expediente. No necesitas empezar de nuevo.
 
@@ -18,6 +20,10 @@ En Control, ve a la pantalla verde de la izquierda. Si elegiste Nueva partida, s
 4. Escoge tu respuesta y pulsa Volver al turno. El diálogo te indicará el objetivo siguiente.
 
 La opción Versión breve conserva los escenarios y omite los ocho expedientes. Empezar de nuevo reemplaza la partida actual y guarda una copia rotativa.
+## Ecos de la estación
+
+Hay seis sucesos ambientales nuevos. Algunos dependen de la dirección en la que miras y de lo que decidiste en la centralita o en el pozo. Los mensajes de ambiente en cursiva no son órdenes. La flecha y el objetivo superior siguen indicando el camino. No hay que perseguir las apariciones. Se conserva el formato de guardado de 0.7.
+
 ## Empezar
 
 Entra en **Nueva partida** para investigar los ocho expedientes. **Versión breve** recorre la estación sin los expedientes adicionales. **Continuar** lee el progreso del navegador, incluido el formato de la Alpha 0.5. Si vienes del ZIP local, el navegador separa ese guardado del de GitHub Pages.
@@ -35,6 +41,7 @@ El juego guarda el estado en el navegador al avanzar y al entrar en pausa. **Par
 | Archivo | Función |
 |---|---|
 | game.ts | Escenas, personajes, interacción y campaña |
+| ecos.ts | Sucesos ambientales y reacciones a la historia |
 | guia.ts | Trayectos, puertas y pistas de los 19 objetivos |
 | motor.ts | Inicialización gráfica, perfiles, controles y diagnóstico |
 | guardado.ts | Lectura, validación, copia y recuperación |

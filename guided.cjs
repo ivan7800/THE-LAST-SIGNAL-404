@@ -16,24 +16,30 @@ const assert=require('node:assert/strict')
  const tap=s=>{const el=[...document.querySelectorAll('main button')].find(v=>v.textContent===s);if(!el)throw Error('Missing '+s+' '+document.querySelector('main').innerText);el.click()}
  const qs=s=>document.querySelector(s),step=()=>tick(t+=60)
  tap('Versión breve');tap('Levantarme');step()
- qs('#walk').click();step();onkeydown({code:'KeyS'});step();onkeyup({code:'KeyS'})
- if(qs('#walk').textContent==='Detener')throw Error('manual cancel')
+ if(qs('#walk'))throw Error('unexpected automatic movement')
+ const idle=qs('#direction').textContent; if(!idle.startsWith('Izquierda'))throw Error(idle)
+ onkeydown({code:'KeyG'});for(let i=0;i<30;i++)step()
+ if(idle!==qs('#direction').textContent)throw Error('automatic movement')
+ const memories=new Set()
  const sequence=['Buscar a Júlia','Coger la llave','C|B|A|Cruzar a Radio','Llevar al terminal del fondo','Volver a la cama','Soltar la mano','Bajar a Bombas','Preguntar por la alianza|Buscar el parte','Memorizar las horas|Entrar en el recuerdo','Dar la vuelta|Guardar fotografía','Guardar recibo','517|Recoger negativo','Aceptar la llave','Girar la llave','Volver a octubre','−4 min|Ir al pozo','Emitir el parte original','Subir a Control','Cinco']
  let log=[]
  for(const [idx,labels] of sequence.entries()){
   step()
-  if(idx===0){qs('#help').click();tap('Llévame')}
-  else if(idx%2)onkeydown({code:'KeyG'})
-  else qs('#walk').click()
-  step()
+  if(idx===0){qs('#help').click();tap('Ver flecha')}
   let count=0
-  while(qs('#walk').textContent==='Detener'&&count++<310)step()
+  while(!qs('#use').classList.contains('ready')&&count++<430){
+   const radians=parseFloat(qs('#bearing').style.transform.split('(')[1])
+   if(!Number.isFinite(radians))throw Error('invalid heading')
+   const code=qs('#direction').textContent.startsWith('Avanza')?'KeyW':radians>0?'ArrowRight':'ArrowLeft'
+   onkeydown({code});step();onkeyup({code})
+   if(qs('#whisper').textContent)memories.add(idx)
+  }
   log.push(qs('header').textContent)
-  if(!qs('#use').classList.contains('ready')||count>310)throw Error('Walk: '+log.at(-1)+' '+qs('#direction').textContent)
+  if(!qs('#use').classList.contains('ready')||count>430)throw Error('Walk: '+log.at(-1)+' '+qs('#direction').textContent)
   qs('#use').click();labels.split('|').forEach(tap)
  }
- return log
+ if(memories.size!==6)throw Error("Echoes: "+[...memories]);return log
  })
- assert.equal(result.length,19);console.log('Guía hasta 19 objetivos + cancelación manual OK')
+ assert.equal(result.length,19);console.log('19 objetivos con flecha, giros y avance manual + 6 ecos OK')
  }finally{await b.close()}
 })()

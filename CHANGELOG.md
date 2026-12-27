@@ -1,5 +1,12 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 0.8.0-alpha · 27 de diciembre de 2026
+
+- Una flecha ámbar sustituye al recorrido automático. Indica giros, rodea obstáculos y da paso a la interacción al llegar.
+- G o LB/L1 resalta la flecha. H o RB/R1 y Ayuda conservan las indicaciones del objetivo.
+- Seis episodios de terror ambiental, con variaciones según las decisiones y la mirada. Separados de las colisiones y del progreso de la partida.
+- Regresión mediante entradas de teclado que siguen la dirección visible hasta los 19 objetivos.
+
 ## 0.7.0-alpha · 27 de diciembre de 2026
 
 - Recorrido guiado opcional, flecha, distancia, objetivo visible y ayuda contextual por teclado, mando y pantalla táctil.

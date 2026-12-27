@@ -1,3 +1,4 @@
+import {createEchoes} from './ecos'
 import {route,steps} from './guia'
 import {graphics,config,profiles,change,sensitivity,vertical,deadzones,axis as stick,fullScreen,notice} from './motor'
 import {read,write,restore,key} from './guardado'
@@ -637,9 +638,9 @@ function duration(){
  return Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s'
 }
 function start(full){
- run=fresh(full);active=true;previous=performance.now();seq='';torch=april=false;lastCue=-1
+ echoes.reset();run=fresh(full);active=true;previous=performance.now();seq='';torch=april=false;lastCue=-1
  choice=stage=x=yaw=pitch=0;z=4.8;save(true)
- panel('Día 183','Llevas seis meses anotando temblores. Esta noche la aguja del sismógrafo ha escrito tu nombre.\n\nEl monitor verde de la izquierda se ha encendido solo.\n\nSigue la flecha o pulsa Llévame (G / LB). Al llegar, usa E, A o el botón Usar. Para ver el siguiente paso, pulsa Ayuda (H / RB).'+(full?'\n\nCuando abras un expediente, sigue el paso resaltado. Puedes pedir pistas y saltar el puzle.':''),[['Levantarme',play]])
+ panel('Día 183','Llevas seis meses anotando temblores. Esta noche la aguja del sismógrafo ha escrito tu nombre.\n\nEl monitor verde de la izquierda se ha encendido solo.\n\nGira hasta que la flecha apunte hacia arriba. Avanza con W, el stick izquierdo o ▲. Al llegar, usa E, A o el botón Usar. Para ver el siguiente paso, pulsa Ayuda (H / RB).'+(full?'\n\nCuando abras un expediente, sigue el paso resaltado. Puedes pedir pistas y saltar el puzle.':''),[['Levantarme',play]])
 }
 function report(){
  const rows=cases.flatMap((c,i)=>{const a=run.entries[i]?.answer;return a===undefined?[]:[c.echo[a]]})
@@ -709,13 +710,13 @@ function archive(){
 }
 
 function play(){
- following=false;routeStage=-1;
+ routeStage=-1;
  active=true;previous=performance.now();
  mix();
  paused=false;main.style.display='none';hud.hidden=false;sound()
 }
 function panel(title,body,options:any[],home=false){
- beacon.visible=false;following=false;main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
+ main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
  main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
  for(let [label,action] of options){
  let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
@@ -734,6 +735,7 @@ function settings(back){
 }
 function resume(data){
  if(!data)return menu()
+ echoes.reset()
  ;[stage,x,z,yaw,pitch,choice,torch=false,april=false,run=fresh(false)]=data
  active=true;previous=performance.now();seq='';play()
 }
@@ -741,13 +743,13 @@ function resume(data){
 function menu(){
  active=false;
  let data=read()
- panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 0.7',[
+ panel('','PIRINEO CATALÁN   /   OCTUBRE 1998\nLa voz de las tres y diecisiete   /   α 0.8',[
  ...(data?[['Continuar',()=>resume(data)]]:[]),
  ...(read(true)?[['Partida anterior',()=>panel('Recuperar copia','Se intercambiarán la partida actual y el último punto de control guardado.',[['Recuperar',()=>resume(restore())],['Cancelar',menu]])]]:[]),
  ['Nueva partida',()=>start(true)],['Versión breve',()=>start(false)],['Controles',()=>help(menu)],['Opciones',()=>settings(menu)]],true)
 }
 function help(back){
- panel('Controles','WASD o flechas para caminar y girar. Pulsa en la escena para mirar con el ratón. E para usar. G o LB activa Llévame. H o RB abre Ayuda. P para pausar. F para linterna e I para inventario.\n\nEn móvil, arrastra para mirar. Mando estándar con dos sticks, A para usar y Start para pausa. X para luz e Y para inventario. En menús usa la cruceta y A.\n\nAutoguardado al avanzar. Hay luces fluctuantes.',[['Volver',back]])
+ panel('Controles','WASD o flechas para caminar y girar. Pulsa en la escena para mirar con el ratón. E para usar. G o LB resalta la flecha. H o RB abre Ayuda. P para pausar. F para linterna e I para inventario.\n\nEn móvil, arrastra para mirar. Mando estándar con dos sticks, A para usar y Start para pausa. X para luz e Y para inventario. En menús usa la cruceta y A.\n\nAutoguardado al avanzar. Hay luces fluctuantes.',[['Volver',back]])
 }
 function pause(){
  if(paused)return
@@ -758,17 +760,16 @@ const goals=['Lee el monitor verde de Control','Habla con Júlia en Clínica','R
 const targets=[[-1.6,.4],[-1.52,-4.75],[1.86,-9.3],[-2,-13],[0,-16.7],[-2,-7.7],[0,5.86],[21.54,1.1],[18.47,-5.7],[21.54,-8.92],[20,-16.3],[21.54,1.1],[-1.6,.4]]
 goals.push('Abril · Examina la foto de la litera izquierda','Lee el recibo de la derecha en Comedor','Abre la caja de la izquierda en Laboratorio','Encuentra a Miquel en la galería','Usa la llave en la cavidad','Da media vuelta y vuelve al muro del comedor')
 targets.push([38.56,1],[41.57,-6],[38.46,-14],[41.47,-22],[40,-31.85],[40,-10.26])
-const beacon=new T.Mesh(new T.OctahedronGeometry(.105),new T.MeshBasicMaterial({color:0xffbd63,wireframe:true,depthTest:false,transparent:true}))
-beacon.renderOrder=10;scene.add(beacon)
-let following=false,waypoints:[number,number][]=[],routeStage=-1,fromX=0,fromZ=0,lastText=''
-const heading=$('header'),bearing=$('#bearing'),direction=$('#direction'),walk=$('#walk'),prompt=$('footer')
+const heading=$('header'),bearing=$('#bearing'),direction=$('#direction'),prompt=$('footer')
+const compass=$('#compass'),echoes=createEchoes(scene,$('#whisper'))
+let waypoints:[number,number][]=[],routeStage=-1,fromX=0,fromZ=0,lastText=''
 function refreshPath(){
  waypoints=route(x,z,targets[stage],valid,stage);routeStage=stage;fromX=x;fromZ=z
 }
-function lead(){
- if(paused)return
- following=!following
- if(following){refreshPath();keys={}}else routeStage=-1
+function highlight(){
+ compass.classList.remove('ping')
+ void compass.offsetWidth
+ compass.classList.add('ping')
 }
 function clue(){
  const i=cases.findIndex(c=>c.at===stage),entry=run.entries[i]
@@ -780,45 +781,29 @@ function clue(){
 }
 function explain(){
  panel('Objetivo '+number()+' de '+19+' · '+steps[stage][0],
- (stage===11&&!choice?'Vuelve por Archivo y busca la alianza que ha dejado Miquel en Bombas.':steps[stage][2])+'\n\n'+(clue()||'Cuando se ilumine Usar, pulsa E, el botón A del mando o toca Usar.')+'\n\nLlévame camina hasta la pista. Mueve el personaje para cancelar.',
- [[near()?'Interactuar':'Llévame',()=>{play();if(near())use();else lead()}],['Seguir por mi cuenta',play],['Bolsa',journal]])
+ (stage===11&&!choice?'Vuelve por Archivo y busca la alianza que ha dejado Miquel en Bombas.':steps[stage][2])+'\n\n'+(clue()||'Cuando se ilumine Usar, pulsa E, el botón A del mando o toca Usar.')+'\n\nGira hasta que la flecha apunte hacia arriba y avanza. En móvil arrastra para girar. Pulsa G o LB para destacar la flecha.',
+ [[near()?'Interactuar':'Ver flecha',()=>{play();if(near())use();else highlight()}],['Bolsa',journal]])
 }
 function assist(dt,pad){
- if(routeStage!==stage||(!following&&Math.hypot(x-fromX,z-fromZ)>.45))refreshPath()
- const [tx,tz]=targets[stage]
- while(waypoints.length&&Math.hypot(waypoints[0][0]-x,waypoints[0][1]-z)<.035)waypoints.shift()
- const [wx,wz]=waypoints[0]||[tx,tz],distance=Math.hypot(wx-x,wz-z)
- const targetAngle=(a,b)=>Math.atan2(x-a,z-b)
- const delta=a=>Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw))
- let angle=delta(targetAngle(wx,wz))
- if(following){
-  yaw+=Math.max(-dt*3.1,Math.min(dt*3.1,angle))
-  pitch+=Math.max(-dt*2,Math.min(dt*2,-pitch))
-  if(waypoints.length&&Math.abs(angle)<.5){
-   const n=Math.min(1,dt*2.35/distance),a=x+(wx-x)*n,b=z+(wz-z)*n
-   if(valid(a,b)){x=a;z=b}else refreshPath()
-  }else if(!waypoints.length&&Math.abs(angle)<.08&&Math.abs(pitch)<.08){
-   following=false
-   if(!near())notice('Acércate un paso y vuelve a pulsar Llévame.')
-  }
- }
- beacon.position.set(wx,waypoints.length?1.18:1.55,wz)
- beacon.rotation.y+=dt*1.8
- beacon.visible=!near()&&distance>.58
- const ready=near(),meters=Math.ceil(Math.hypot(tx-x,tz-z))
+ const ready=near(),[tx,tz]=targets[stage]
+ if(!ready&&(routeStage!==stage||Math.hypot(x-fromX,z-fromZ)>.32))refreshPath()
+ while(waypoints.length&&Math.hypot(waypoints[0][0]-x,waypoints[0][1]-z)<.21)waypoints.shift()
+ const [wx,wz]=!ready&&waypoints[0]||[tx,tz]
+ const delta=Math.atan2(x-wx,z-wz)-yaw
+ const angle=Math.atan2(Math.sin(delta),Math.cos(delta))
+ let distance=0,u=x,v=z
+ for(const [a,b] of [...waypoints,[tx,tz]]){distance+=Math.hypot(a-u,b-v);u=a;v=b}
  const zone=steps[stage][0],action=steps[stage][1]
  const text=number()+' / 19   ·   '+zone+'     '+(stage===11&&!choice?'Encuentra la alianza':action)
- if(text!==lastText){lastText=text;heading.textContent=text}
- if(ready)angle=delta(targetAngle(tx,tz))
- const turn=!waypoints.length&&Math.abs(angle)>.55?(angle>0?'Gira a la izquierda':'Gira a la derecha'):Math.abs(angle)>2.35?'Media vuelta':angle>.44?'Gira a la izquierda':angle<-.44?'Gira a la derecha':'Avanza'
+ if(text!==lastText){lastText=text;heading.textContent=text;highlight()}
+ const turn=Math.abs(angle)>2.46?'Media vuelta':angle>.14?'Izquierda':angle<-.14?'Derecha':'Avanza'
  const input=pad?'A':matchMedia('(pointer:coarse)').matches?'Toca Usar':'E · Usar'
- direction.textContent=following?'En camino':ready?input:turn+' · '+meters+' m'
+ direction.textContent=ready?input:turn+' · '+Math.max(1,Math.round(distance))+' m'
  bearing.style.transform='rotate('+(-angle)+'rad)'
- walk.textContent=following?'Detener':ready?'Orientar':'Llévame'
- prompt.textContent=ready&&!following?(clue()?'Abrir investigación':'Interactuar')+'  ·  '+input:''
+ compass.classList.toggle('arrived',ready)
+ prompt.textContent=ready?(clue()?'Abrir investigación':'Interactuar')+'  ·  '+input:''
  $('#use').classList.toggle('ready',ready)
 }
-walk.onclick=lead
 $('#help').onclick=explain
 
 function near(){
@@ -868,7 +853,7 @@ function end(n){
 }
 function useAgain(){play();use()}
 $('#flash').onclick=()=>torch=!torch;$('#bag').onclick=journal;$('#pause').onclick=pause;$('#use').onclick=use
-onkeydown=e=>{if(e.repeat)return;if(paused)return;keys[e.code]=1;if(e.code==='KeyG')lead();if(e.code==='KeyH')explain();if(e.code==='KeyE')use();if(e.code==='KeyF')torch=!torch;if(e.code==='KeyI')journal();if(['KeyP','Escape'].includes(e.code))pause()}
+onkeydown=e=>{if(e.repeat)return;if(paused)return;keys[e.code]=1;if(e.code==='KeyG')highlight();if(e.code==='KeyH')explain();if(e.code==='KeyE')use();if(e.code==='KeyF')torch=!torch;if(e.code==='KeyI')journal();if(['KeyP','Escape'].includes(e.code))pause()}
 onkeyup=e=>keys[e.code]=0
 onblur=()=>{keys={};pause()}
 document.querySelectorAll('span').forEach((el,i)=>{
@@ -884,7 +869,6 @@ r.domElement.onpointerdown=e=>{
 r.domElement.onlostpointercapture=()=>drag=null
 onpointermove=e=>{
  if(paused)return
- if(following&&(document.pointerLockElement||drag)&&(Math.abs(e.movementX)+Math.abs(e.movementY)>2))following=false
  if(document.pointerLockElement){yaw-=e.movementX*.003*sensitivity();pitch-=e.movementY*.003*sensitivity()*vertical()}
  else if(drag&&r.domElement.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-drag[0])*.007*sensitivity();pitch-=(e.clientY-drag[1])*.005*sensitivity()*vertical();drag=[e.clientX,e.clientY]}
 }
@@ -909,24 +893,22 @@ function frame(ms){
  let dir=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:0
  if(dir)all[(all.indexOf(document.activeElement as HTMLButtonElement)+dir+all.length)%all.length]?.focus()
  if(hit(0))((document.activeElement as HTMLElement)?.matches('main button')?document.activeElement as HTMLElement:all[0])?.click()
- }else if(hit(4))lead();else if(hit(5))explain();else if(hit(9))pause();else if(hit(2))torch=!torch;else if(hit(3))journal();else if(hit(0))use()
+ }else if(hit(4))highlight();else if(hit(5))explain();else if(hit(9))pause();else if(hit(2))torch=!torch;else if(hit(3))journal();else if(hit(0))use()
  pressed=buttons
  if(!paused){
  const k=s=>keys[s]?1:0
- if(k('ArrowLeft')||k('ArrowRight')||stick(pad,2)||stick(pad,3))following=false
  yaw+=dt*2.35*(k('ArrowLeft')-k('ArrowRight')-axis(2)*sensitivity());pitch=T.MathUtils.clamp(pitch-dt*axis(3)*1.6*vertical()*sensitivity(),-1.23,1.23)
  const f=k('KeyW')+k('ArrowUp')-k('KeyS')-k('ArrowDown')-axis(1),a=k('KeyD')-k('KeyA')+axis(0),v=dt*2.55/Math.max(1,Math.hypot(f,a))
  const nx=x+(Math.cos(yaw)*a-Math.sin(yaw)*f)*v,nz=z-(Math.cos(yaw)*f+Math.sin(yaw)*a)*v
  if(valid(nx,z))x=nx;if(valid(x,nz))z=nz
- if(f||a)following=false
- if(f||a||following){step+=dt*10;if(step>6.28){step=0;beep(73)}}
+ if(f||a){step+=dt*10;if(step>6.28){step=0;beep(73)}}
  assist(dt,pad)
  $('#use').style.opacity=near()?'1':'.35'
  }
  echo.intensity=6+3*Math.sin(t*4);motes.position.set(x>10?20:0,.16*Math.sin(.53*t),0)
  lights[2].intensity=9+Math.sin(t*7);lights[4].intensity=stage>=3?7:0
  cam.position.set(x,1.54+.022*Math.sin(step),z);cam.rotation.set(pitch,yaw,0,'YXZ')
- direct(t);atmosphere(t);lamp.position.copy(cam.position);r.render(scene,cam);requestAnimationFrame(frame)
+ direct(t);atmosphere(t);echoes.update(dt,stage,z,yaw,paused,run,choice,beep);lamp.position.copy(cam.position);r.render(scene,cam);requestAnimationFrame(frame)
 }
 menu();requestAnimationFrame(frame)
 if('serviceWorker' in navigator&&location.protocol!=='file:'){

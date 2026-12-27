@@ -3,7 +3,7 @@
 *{box-sizing:border-box;touch-action:none}body{margin:0;background:#090909;color:#f8edd9;font:16px monospace;user-select:none}canvas,main,aside{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}aside{pointer-events:none;background:repeating-linear-gradient(#0000 0 3px,#0002 3px 4px),radial-gradient(ellipse,#0000 35%,#040007bb)}
 main{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:5vw;background:linear-gradient(90deg,#09090af5,#09090997 47%,transparent);overflow:auto}
 h1{font:1000 clamp(36px,8vw,105px)/.84 Arial;letter-spacing:-.07em;margin:3vh 0}b,small{color:#ff7143;letter-spacing:.13em}p{white-space:pre-line;line-height:1.55;max-width:510px;text-shadow:1px 2px 3px black}button,span{font: bold 15px monospace;padding:12px 17px;margin:4px;border:1px solid #fff5;background:#131617d9;color:inherit;cursor:pointer}button:hover,button:focus{background:#ff683b;color:black}header,footer,section,nav{position:fixed;text-shadow:1px 1px 3px black}header{top:4%;left:3%;max-width:75%;background:#0009;padding:9px}footer{bottom:16%;width:100%;text-align:center}section{left:50%;top:50%}nav{bottom:6%;left:4%;display:none}#pause{position:fixed;right:2%;top:2%}#use{position:fixed;right:5%;bottom:6%}@media(pointer:coarse){nav{display:block}footer{bottom:30%}}@media(max-height:500px){main{justify-content:flex-start;padding:12px}p{margin:6px}button{padding:9px}h1{margin:8px 0}}
-</style><body><aside></aside><div id=hud hidden><header></header><div id=compass><i id=bearing>↑</i><div id=direction></div></div><section>·</section><footer></footer><div id=tools><button id=walk>Llévame</button><button id=help>Ayuda</button><button id=flash aria-label="Linterna">F ○</button><button id=bag>Bolsa</button></div><button id=pause>II</button><nav><center><span>▲</span></center><br><br><span>◀</span><span>▼</span><span>▶</span></nav><button id=use>Usar</button></div><main>Iniciando estación… Se necesita WebGL 2.</main><output role="status" id="notice"></output><script src="game.js"></script>
+</style><body><aside></aside><div id=hud hidden><header></header><div id=compass><svg id=bearing viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 58 54 32 43 6 54Z" fill="#ffb059" stroke="#351c0a" stroke-width="2"/><path d="M32 8V40L11 49Z" fill="#ffeac1"/></svg><div id=direction></div></div><div id=whisper></div><section>·</section><footer></footer><div id=tools><button id=help>Ayuda</button><button id=flash aria-label="Linterna">F ○</button><button id=bag>Bolsa</button></div><button id=pause>II</button><nav><center><span>▲</span></center><br><br><span>◀</span><span>▼</span><span>▶</span></nav><button id=use>Usar</button></div><main>Iniciando estación… Se necesita WebGL 2.</main><output role="status" id="notice"></output><script src="game.js"></script>
 <style>
 main{background:linear-gradient(90deg,#09090af7,#08090bc9 58%,#07070955);padding:max(4vw,16px);overscroll-behavior:contain}
 main,main *{touch-action:pan-y}header{font-size:clamp(12px,2vw,16px)}nav span{display:inline-block;margin:1px;width:54px;height:50px;text-align:center;border-radius:12px;background:#141720a6}nav br{display:none}nav{bottom:max(4%,env(safe-area-inset-bottom))}#use{border-radius:1em;padding:20px}button:focus{outline:2px solid #ffebc5}footer{pointer-events:none}
@@ -29,7 +29,7 @@ header{background:#071616e6;border-left:3px solid #f39360;font:bold clamp(12px,1
 #compass{position:fixed;left:2%;top:calc(3% + 50px);display:flex;align-items:center;background:#081619df;color:#abe8d9;padding:5px 9px;gap:8px;font-size:14px;pointer-events:none}
 #bearing{font:700 23px/1 Arial;color:#ffa36b;display:inline-block}
 #tools{top:16%;justify-items:stretch}
-#tools button{background:#071619d9}#tools #walk{background:#8ee4cc;color:#061a19}#use.ready{background:#ff9968;color:#161517;border-color:white}
+#tools button{background:#071619d9}#use.ready{background:#ff9968;color:#161517;border-color:white}
 footer{left:50%;transform:translateX(-50%);width:max-content;max-width:70%;color:#0d1e1a;background:#b9f1dd;padding:8px;font-weight:bold}
 footer:empty{display:none}main.case .suggest,main.case .suggest:focus{border:2px solid #fca46e;box-shadow:0 0 0 1px #fca46e}main.case button:focus{outline-color:white}
 main.home h1{font-weight:900;text-shadow:3px 1px #782e21;letter-spacing:-.064em}main.home small{color:#ffd799}main.home>div{display:flex;flex-wrap:wrap}
@@ -37,3 +37,16 @@ main.home h1{font-weight:900;text-shadow:3px 1px #782e21;letter-spacing:-.064em}
 @media(max-height:500px){#tools{top:19%;grid-template-columns:repeat(2,auto)}#tools button{padding:7px;margin:2px}footer{max-width:38%;bottom:3%;font-size:12px}#compass{font-size:12px;top:calc(3% + 43px)}main.home h1{font-size:12vh}main.home button{padding:6px;font-size:12px}}
 </style>
 <style>.guidance{padding:9px 12px;border-left:3px solid #ff995b;background:#ff985618;color:#ffca91;max-width:65ch;margin-top:8px;font-size:14px;line-height:1.4}.case button.suggest{color:#152722;background:#ffbb83}.case p{margin:1vh 0}main.home h1{line-height:.91}#tools button{font-weight:bold}#tools #help{color:#ffd39e}@media(max-height:500px){.guidance{font-size:12px;padding:4px 8px}}</style>
+<style>
+#compass{position:fixed;left:50%;top:12%;transform:translateX(-50%);flex-direction:column;gap:3px;background:none;padding:0;pointer-events:none}
+#bearing{display:block;width:52px;height:52px;background:#100e0abc;border:1px solid #ffc88480;border-radius:100%;filter:drop-shadow(0 2px 3px #000)}
+#direction{font:bold 13px monospace;background:#0a1416eb;padding:5px 10px;color:#ffe4b9;border-radius:4px;white-space:nowrap}
+#compass.arrived #bearing{display:none}#compass.arrived #direction{color:#afffe4;border:1px solid currentColor}
+#compass.ping #bearing{animation:mark 1.4s ease-out}
+@keyframes mark{0%,55%{filter:drop-shadow(0 0 9px #ffa34b) brightness(1.48)}}
+#whisper{position:fixed;left:50%;transform:translateX(-50%);bottom:24%;width:max-content;max-width:60%;text-align:center;pointer-events:none;text-shadow:1px 2px 4px #000;font:italic 17px/1.35 Georgia,serif;color:#ffddc3;background:#110d0ce0;padding:5px 12px}
+#whisper:empty{display:none}
+@media(min-height:501px) and (max-width:600px){#compass{top:12%}#whisper{bottom:36%;max-width:84%;font-size:15px}}
+@media(max-height:500px){#compass{top:17%;gap:0}#bearing{width:37px;height:37px}#direction{font-size:11px;padding:3px 6px}#whisper{bottom:20%;font-size:14px;max-width:43%}#tools{display:grid;grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#compass.ping #bearing{animation:none}}
+</style>
