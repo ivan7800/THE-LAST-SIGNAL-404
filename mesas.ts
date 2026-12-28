@@ -58,3 +58,16 @@ boards.push(
  if(i)m.push(['Retroceder',swap(s,i,i-1)])
  if(i<4)m.push(['Avanzar',swap(s,i,i+1)])
  return m}})
+
+// A hint may look back, but only the player can discard moves.
+export function recovery(b:Board,history:string[]){
+ const checked=new Set<string>()
+ for(let i=history.length-1;i>=0;i--){
+  const state=history[i]
+  if(checked.has(state))continue
+  checked.add(state)
+  const path=guide(b,state)
+  if(path)return {keep:i+1,path}
+ }
+ return null
+}

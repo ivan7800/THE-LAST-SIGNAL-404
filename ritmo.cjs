@@ -1,0 +1,38 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({executablePath:await (await import('@sparticuz/chromium')).default.executablePath(),args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ try{
+  const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(String(e)))
+  await p.addInitScript(()=>{window.requestAnimationFrame=f=>window.tick=f;window.timer=0;performance.now=()=>window.timer})
+  await p.goto(require('url').pathToFileURL(__dirname+'/index.html').href)
+  const tap=s=>p.getByText(s,{exact:true}).tap({timeout:8000})
+  await p.evaluate(()=>{
+   const entry={read:[0,1,2,3],order:[0,1,2,3],history:['0','03','035','0356'],solved:false}
+   localStorage.setItem('tls404.2',JSON.stringify([0,0,1.4,0,0,0,false,false,{full:true,elapsed:60000,entries:{0:entry}}]))
+  })
+  await p.reload();await tap('Continuar')
+  const tick=()=>p.evaluate(()=>{timer+=1500;tick(timer)})
+  await tick();await tap('Usar');await tick()
+  await tap('Pista')
+  assert.match(await p.locator('main p').innerText(),/retroceder 2 movimientos/)
+  await tap('Recuperar ruta')
+  const data=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('tls404.2'))[8])
+  assert.deepEqual((await data()).entries[0].history,['0','03'])
+  await tap('Expediente')
+  assert.equal(await p.locator('button.suggest').innerText(),'Abrir mecanismo')
+  await tap('Guardar y salir');await tap('II');await tap('Tiempos');await tap('Ver desglose')
+  const report=await p.locator('main p').innerText()
+  assert.match(report,/Retrocesos guiados\s+1/)
+  assert.match(report,/Mecanismos\s+0 min 01 s/)
+  assert.match(report,/clasificar\s+1 min 00 s/)
+  const [file]=await Promise.all([p.waitForEvent('download',{timeout:8000}),tap('Descargar TXT')])
+  const content=require('node:fs').readFileSync(await file.path(),'utf8')
+  assert.match(content,/Beta 1.0/)
+  assert.match(content,/Retrocesos guiados\s+1/)
+  assert.deepEqual(errors,[])
+  console.log('Táctil simulado, recuperación, pausa, tiempos antiguos y descarga local OK')
+ }finally{await b.close()}
+})()

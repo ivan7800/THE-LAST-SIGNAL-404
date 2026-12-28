@@ -1,4 +1,12 @@
-# THE LAST SIGNAL — 404 · Alpha 2.2
+# THE LAST SIGNAL — 404 · Beta 1.0
+
+## Beta 1.0 · Prueba de campaña
+
+En un mecanismo sin solución, pulsa **Pista → Recuperar ruta**. Solo se deshacen los movimientos necesarios para volver a la última posición con salida. Al volver al expediente, el botón resaltado corresponde al paso pendiente.
+
+Para medir una primera partida, elige Nueva partida y juega la campaña completa. Pausa si te ausentas. Al terminar elige **Después del turno → Tiempos → Ver desglose → Descargar TXT**. También puedes consultarlo desde Pausa. El archivo se guarda localmente y no se envía al servidor. Separa exploración, escenas y consultas, lectura de expedientes, cronologías y mecanismos. Los datos anteriores sin clasificar se muestran aparte. Las repeticiones reinician estas métricas.
+
+La beta fija el contenido de campaña para pruebas. Antes de RC hay que contrastar primeras partidas completas con el objetivo de 90 minutos y revisar los capítulos con más pistas o abandonos. No se han certificado mandos ni móviles físicos.
 
 ## Toma diecisiete
 
@@ -145,18 +153,21 @@ Lee los cuatro fragmentos de cada expediente en el orden que prefieras. Usa los 
 
 El botón Guardar y salir vuelve al escenario. Interactúa de nuevo con el mismo lugar para retomar la investigación. Tras recargar, selecciona Continuar y vuelve a interactuar. En pausa, Expedientes permite consultar los testimonios. Al acabar, abre Después del turno para leer las consecuencias. La elección del pozo y las tres respuestas finales siguen disponibles.
 
-### Distribución prevista para ajustar el ritmo
+### Auditoría de campaña
 
-| Tramo | Minutos de diseño |
-|---|---:|
-| Control y el teléfono de Laia | 10 |
-| Clínica y el reloj | 11 |
-| Radio y la comida familiar | 10 |
-| Bombas, archivo y las cartas | 12 |
-| Abril y el comedor | 12 |
-| Galería, cavidad y regreso | 13 |
-| La declaración en el pozo | 11 |
-| La llamada y el epílogo | 11 |
+| Capítulo | Objetivos | Expedientes | Movimientos mínimos de mecanismos |
+|---|---:|---:|---:|
+| El turno de noche | 7 | 3 | 25 |
+| El parte de bajas | 2 | 2 | 18 |
+| Nueve minutos | 6 | 3 | 31 |
+| La prueba | 3 | 2 | 10 |
+| El tren de las seis | 3 | 0 | 0 |
+| Bajo la pasarela | 3 | 0 | 0 |
+| La última operadora | 4 | 0 | 0 |
+| El patio de la lluvia | 7 | 0 | 0 |
+| La llamada | 1 | 1 | 15 |
+
+Los 99 movimientos corresponden a los once mecanismos sin saltos y por el camino más corto. Excluyen los puzles de ruta y las cronologías. El último objetivo incluye tres pasos guiados. Ejecuta `node balance.cjs` para repetir el recuento.
 
 Pausa y el final muestran tiempo de partida. Incluye la lectura con la ventana activa, excluye la pausa y las pestañas ocultas. Es un contador local aproximado, sin telemetría remota. Para calibrar la duración, registra el tiempo de llegada a cada bloque y los saltos utilizados en primeras partidas sin guía.
 
