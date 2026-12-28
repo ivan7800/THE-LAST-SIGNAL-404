@@ -31,6 +31,7 @@ const assert=require('node:assert/strict')
    await frame(width)
    assert(await p.locator('main').evaluate(el=>el.scrollHeight<=el.clientHeight+1))
   }
+  await p.evaluate(()=>localStorage.setItem('tls404.2.chapter.12',JSON.stringify([12,0,4.8,0,0,1,false,true,{full:true,rescue:2,entries:{},elapsed:420000,otherMs:420000,byAct:{0:420000}}])))
   await tap('Capítulos');await frame('chapters')
   for(const [i,stage] of [0,7,13,9,19,22,25,12].entries()){
    await p.locator('main button').filter({hasText:new RegExp('^0'+(i+1))}).tap()
@@ -38,10 +39,19 @@ const assert=require('node:assert/strict')
    const saved=await p.evaluate(()=>['tls404.2','tls404.2.previous','tls404.2.replay'].map(k=>localStorage.getItem(k)))
    assert.equal(saved[0],original);assert.equal(saved[1],original)
    assert.equal(JSON.parse(saved[2])[0],stage)
+   if(stage===12){
+    const replay=JSON.parse(saved[2])[8]
+    assert.equal(replay.rescue,2);assert.equal(replay.elapsed,0)
+    assert.deepEqual(replay.byAct,{})
+   }
    await p.locator('#pause').tap();await tap('Menú');await tap('Capítulos')
   }
   await p.reload();await tap('Capítulos');await tap('Retomar repetición');await frame('resume')
   assert.match(await p.locator('header').innerText(),/29 \/ 29/)
+  await p.locator('#pause').tap();await tap('Tiempos')
+  assert.match(await p.locator('main p').innerText(),/La llamada/)
+  assert.doesNotMatch(await p.locator('main p').innerText(),/7 min 00/)
+  await tap('Volver')
   await p.reload();await tap('Continuar');await frame('primary')
   assert.match(await p.locator('header').innerText(),/^1 \/ 29/)
   assert.deepEqual(errors,[])

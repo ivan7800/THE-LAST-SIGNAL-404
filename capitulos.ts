@@ -13,3 +13,8 @@ export const opening=[
  {shot:'prologueWard',title:'Seis meses después',body:'Júlia te cose el nombre en el interior del pijama. Le preguntas por qué hace falta, si eres el único paciente.\n\n—Porque ayer te lo quitaste y seguías dentro.'},
  {shot:'prologueCall',title:'Vallfosca   /   03:16',body:'El teléfono rojo lleva seis meses sin cable. En un minuto va a sonar.\n\nEsta vez has dejado una nota junto al auricular. «Pau, cuando te pregunten cuántos bajasteis, mira primero quién está a tu lado».'}
 ]
+
+// Stage IDs follow save-file history, not story order.
+const acts=[[0,1,2,3,4,5,6],[7,8],[13,14,15,16,17,18],[9,10,11],[19,20,21],[22,23,24],[25,26,27,28],[12]]
+const byStage=new Map(acts.flatMap((ids,i)=>ids.map(id=>[id,i] as const)))
+export function act(stage:number){return byStage.get(stage)!}

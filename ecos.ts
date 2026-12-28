@@ -50,7 +50,7 @@ export function createEchoes(scene:T.Scene,caption:HTMLElement){
    15:'[Cocina]  «¿Quién ha vuelto a poner cinco platos?»',
    18:'[Bajo las vías]  Los pasos se detienen cuando tú avanzas.',
    11:choice?'[Radio]  «Se ha recibido el parte. Hay alguien más en la línea».':'[Radio]  «Aquí nunca ha trabajado ningún Miquel».',
-   12:phone===0?'[Auricular]  «Gracias por no colgar».':'[Auricular]  El teléfono suena antes de que entre la llamada.'
+   12:run.rescue===1?'[Auricular]  Oyes al niño tomar aire. Tu pecho se hincha al mismo tiempo.':run.rescue===2?'[Auricular]  La cinta arranca. Tu padre susurra «Eso no lo pongas».':phone===0?'[Auricular]  «Gracias por no colgar».':'[Auricular]  El teléfono suena antes de que entre la llamada.'
   }
   if(!fired&&((stage===3&&z<-8)||(stage===6&&goingBack&&z>-8)||(stage===15&&z<-9)||(stage===18&&goingBack)||(stage===11&&z>-10)||(stage===12&&z<4.2))){
    fired=true;knock(93)

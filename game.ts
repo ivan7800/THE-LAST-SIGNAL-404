@@ -1,4 +1,4 @@
-import {chapters,opening} from './capitulos'
+import {act,chapters,opening} from './capitulos'
 import {readSide,writeSide} from './guardado'
 import {exchange} from './central'
 import {surface} from './superficies'
@@ -92,11 +92,14 @@ function desk(x,z,w,d,h=.88){
 function crt(x,z,label){
  desk(x,z,2.4,1)
  box(x,1.34,z,1.33,.88,.72,0x858477)
- sign(x,1.36,z+.38,1.15,.66,label,'#062421','#78ffba')
- light(x,1.4,z+.65,0x42ffb2,1.6,2)
+ const screen=sign(x,1.36,z+.38,1.15,.66,label,'#062421','#78ffba')
+ const glow=light(x,1.4,z+.65,0x42ffb2,1.6,2)
  for(let i=0;i<8;i++)box(x-.5+i*.14,.95,z+.45,.1,.04,.14)
+ return {screen,glow,base:screen.material.map}
 }
-crt(-1.6,.4,'▶ 03:17');crt(0,-16.7,'ON AIR')
+const terminal=crt(-1.6,.4,'▶ 03:17');crt(0,-16.7,'ON AIR')
+const signalColor=new T.Color()
+const warnings=[texture('NO CUELGUES','#301110','#ffc4a0'),texture('RESPIRA','#082526','#bde8cc'),texture('TE GRABA','#301110','#ffc4a0')]
 sign(-1.6,1.35,0,1,.45,'03:17','#092520','#87ffc4').rotation.y=Math.PI
 for(let z of [1,-7,-13]){
  desk(2.37,z,1,2,2.38)
@@ -556,15 +559,28 @@ const inspector=actor(71.3,-8,false,true)
 // Batch stationary architecture by material and room for mobile GPUs.
 const batches=new Map()
 for(const m of [...scene.children]){
- if(m===lostMark||m===fifth||!(m instanceof T.Mesh)||!m.geometry.isBufferGeometry||m.geometry.type!=='BoxGeometry'||m.position.y<0&&m.position.y<-1)continue
- const mat=m.material,k=[mat.type,mat.color.getHex(),mat.map?.uuid,Math.floor(m.position.z/8),Math.floor((m.position.x+5)/20)].join('/')
+ if(m===terminal.screen||m===lostMark||m===fifth||!(m instanceof T.Mesh)||!m.geometry.isBufferGeometry||m.geometry.type!=='BoxGeometry'||m.position.y<0&&m.position.y<-1)continue
+ const mat=m.material,k=[mat.type,mat.map?.uuid,Math.floor(m.position.z/8),Math.floor((m.position.x+5)/20)].join('/')
  if(!batches.has(k))batches.set(k,[])
  batches.get(k).push(m)
 }
 for(const group of batches.values()){
  if(group.length<2)continue
- const meshes=group.map(m=>{m.updateMatrix();scene.remove(m);return m.geometry.applyMatrix4(m.matrix)})
- scene.add(new T.Mesh(mergeGeometries(meshes),group[0].material))
+ // Preserve linear colour per vertex so different paint colours share a draw.
+ const material=group[0].material.clone()
+ const meshes=group.map(m=>{
+  m.updateMatrix();scene.remove(m)
+  const geometry=m.geometry.applyMatrix4(m.matrix)
+  if(!material.map){
+   const count=geometry.getAttribute('position').count
+   const colors=new Float32Array(count*3)
+   for(let i=0;i<count;i++)m.material.color.toArray(colors,3*i)
+   geometry.setAttribute('color',new T.BufferAttribute(colors,3))
+  }
+  return geometry
+ })
+ if(!material.map){material.vertexColors=true;material.color.setHex(0xffffff)}
+ scene.add(new T.Mesh(mergeGeometries(meshes),material))
  meshes.forEach(g=>g.dispose())
 }
 // Mild subpixel vertex snapping on lit surfaces. Preserve close-up labels.
@@ -755,6 +771,12 @@ function direct(t){
  nurse(t,stage<5&&!lower);worker(t,lower&&(stage!==11||!!choice))
  footprint.visible=stage<5
  ring.visible=cord.visible=stage===11&&!choice
+ // A slow change of phosphor colour follows the final approach.
+ const signal=stage===12&&(!paused||shot==='line')?Math.max(0,Math.min(1,(4.2-z)/1.4)):0
+ const channel=run.rescue===1?1:run.rescue===2?2:0
+ terminal.screen.material.map=signal>.6?warnings[channel]:terminal.base
+ terminal.glow.color.setHex(0x42ffb2).lerp(signalColor.setHex(channel===1?0x75baff:0xff5333),signal)
+ terminal.glow.intensity=1.6+signal*(1.4+.54*Math.sin(t*2))
  fifth.visible=stage===12
  for(const reel of reels)reel.rotation.z=t*(stage>=3?2.45:.16)
  relays.forEach((v,i)=>v.rotation.x=stage>2||seq.includes('ABC'[i])?2.38:.32)
@@ -769,13 +791,16 @@ function direct(t){
 }
 
 type Entry={read:number[],order:number[],history:string[],solved:boolean,answer?:number,skipped?:boolean}
-function fresh(full=true){return {...({} as Notebook),full,links:0,rescue:0,stories:{} as Record<number,number>,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
+function fresh(full=true){return {...({} as Notebook),full,byAct:{} as Record<number,number>,links:0,rescue:0,stories:{} as Record<number,number>,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
 let run=fresh(),active=false,previous=performance.now()
 function keepTime(){
  const now=performance.now()
  if(active&&document.hasFocus()&&!document.hidden&&!run.finished){
   const dt=Math.max(0,Math.min(now-previous,2000))
   run.elapsed+=dt
+  const i=act(stage)
+  run.byAct??={}
+  run.byAct[i]=(run.byAct[i]||0)+dt
   const bucket=paused&&main.classList.contains('case')?'caseMs':'otherMs'
   run[bucket]=(run[bucket]||0)+dt
  }
@@ -789,9 +814,23 @@ function start(full){
  replaying=false
  echoes.reset();run=fresh(full);active=true;previous=performance.now();seq='';torch=april=false;lastCue=-1
  choice=stage=x=yaw=pitch=0;z=4.8;save(true)
- panel('Día 183','Llevas seis meses anotando temblores. Esta noche la aguja del sismógrafo ha escrito tu nombre.\n\nEl monitor verde de la izquierda se ha encendido solo.\n\nGira hasta que la flecha apunte hacia arriba. Avanza con W, el stick izquierdo o ▲. Al llegar, usa E, A o el botón Usar. Para ver el siguiente paso, pulsa Ayuda (H / RB).'+(full?'\n\nCuando abras un expediente, sigue el paso resaltado. Puedes pedir pistas y saltar el puzle.':''),[['Levantarme',play]])
+ panel('Día 183   /   02:51','El reloj acaba de retroceder veinticinco minutos. En la pared, las agujas siguen en las tres y diecisiete.\n\nLlevas seis meses anotando temblores. Esta noche la aguja del sismógrafo ha escrito tu nombre.\n\nEl monitor verde de la izquierda se ha encendido solo.\n\nGira hasta que la flecha apunte hacia arriba. Avanza con W, el stick izquierdo o ▲. Al llegar, usa E, A o el botón Usar. Para ver el siguiente paso, pulsa Ayuda (H / RB).'+(full?'\n\nCuando abras un expediente, sigue el paso resaltado. Puedes pedir pistas y saltar el puzle.':''),[['Levantarme',play]])
 }
 const chronology=[0,1,2,3,8,4,9,5,6,10,7]
+function times(back:()=>void){
+ let sum=0
+ const rows=chapters.flatMap((c,i)=>{
+  const ms=run.byAct?.[i]
+  if(ms===undefined)return []
+  sum+=ms
+  return [String(i+1).padStart(2,'0')+'   '+c.title+'   ·   '+duration(ms)]
+ })
+ if(run.elapsed-sum>=1000)rows.push('Anterior sin desglose   ·   '+duration(run.elapsed-sum))
+ const solved=Object.values(run.entries).filter(e=>e.solved)
+ const skipped=solved.filter(e=>e.skipped).length
+ const mode=replaying?'Repetición':run.full?'Campaña':'Versión breve'
+ panel('Tiempo por capítulo',mode+'   /   '+duration()+'\n\n'+rows.join('\n')+(run.full?'\n\nExpedientes en la partida   '+solved.length+' de 11   ·   Mecanismos saltados   '+skipped:'')+'\n\nIncluye lectura y espera con la ventana activa. No cuenta el prólogo ni la pausa.',[['Volver',back]])
+}
 function timing(){
  const a=run.caseMs||0,b=run.otherMs||0,old=run.elapsed-a-b
  return duration()+'   ·   Expedientes '+duration(a)+'   ·   Recorrido y escenas '+duration(b)+(old>=1000?'   ·   Sin desglose '+duration(old):'')
@@ -818,7 +857,7 @@ function report(){
  if(run.rescue)rows.push(run.rescue===1?'En la placa de Teresa solo queda la fecha de nacimiento. Hoy, por primera vez, le han dado cuerda a su reloj.':'El sindicato recibe una cinta con la voz del director. En el reverso, Teresa ha escrito los nombres de todas las telefonistas.')
  const marked=notes(run).filter(n=>n.trust!==undefined)
  if(marked.length)rows.push(marked.every(n=>n.trust)?'Júlia lee el cuaderno y se detiene en tu firma. «Yo te enseñé a escribir así. Tenías seis años».':marked.some(n=>n.trust)?'Dos tintas en el cuaderno. Bajo cada frase de Pau, alguien ha escrito a lápiz la fecha en que va a suceder.':'Las páginas que tachaste han quedado en blanco. Al trasluz se lee la presión de una mano diminuta. «Yo sí me acuerdo de ti».')
- panel('Después del turno',rows.join('\n\n')+'\n\nTiempo de partida   '+timing(),[['Repetir decisión',useAgain],['Menú',menu]])
+ panel('Después del turno',rows.join('\n\n')+'\n\nTiempo de partida   '+timing(),[['Repetir decisión',useAgain],['Tiempos',()=>times(report)],['Menú',menu]])
 }
 const layout=[[2,0,3,1],[1,3,2,0],[3,1,0,2],[2,3,1,0]]
 function investigate(i:number){
@@ -893,7 +932,7 @@ function play(){
 function panel(title,body,options:any[],home=false){
  main.classList.remove('chapters')
  main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
- main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　ALPHA 1.8</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
+ main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　ALPHA 1.9</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
  for(let [label,action] of options){
  let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
  }
@@ -935,7 +974,8 @@ function selectChapter(){
    if(i>=5)initial.ticket='Pau'
    if(i===7)initial.rescue=1
    const data=checkpoint||[stage,x,z,0,0,i>=4?1:0,i===2,i>=2,initial]
-   const origin=checkpoint?'Recuperarás tus decisiones al entrar en este capítulo.':i===0?'Comenzarás desde el primer objetivo.':'Este capítulo aún no tiene un punto de entrada guardado. Usarás decisiones predefinidas.'
+   if(checkpoint?.[8])Object.assign(data[8],{elapsed:0,caseMs:0,otherMs:0,byAct:{},finished:false})
+   const origin=checkpoint?'Conservas tus decisiones. El tiempo de la repetición empieza en cero.':i===0?'Comenzarás desde el primer objetivo.':'Este capítulo aún no tiene un punto de entrada guardado. Usarás decisiones predefinidas.'
    panel(title,location+'   /   '+String(i+1).padStart(2,'0')+' de 08\n\n'+origin+'\n\n'+(prior?'Sustituirá la repetición anterior. ':'')+'Tu campaña principal se conserva.',[
     ['Jugar capítulo',()=>{resume(data,true);save()}],['Volver',selectChapter]])
   }]),
@@ -961,7 +1001,7 @@ function pause(){
  if(paused)return
  active=false;save();options()
 }
-function options(){panel('Pausa',(replaying?'REPETICIÓN   /   ':'')+goals[stage]+' / '+timing(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Ayuda de ruta',explain],['Menú',menu]])}
+function options(){panel('Pausa',(replaying?'REPETICIÓN   /   ':'')+goals[stage]+' / '+timing(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Tiempos',()=>times(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Ayuda de ruta',explain],['Menú',menu]])}
 const goals=['Lee el monitor verde de Control','Habla con Júlia en Clínica','Restablece la corriente en el panel A B C','Busca REC 05 en Radio','Escucha la cinta en ON AIR','Vuelve a la cama de Clínica','Ve al ascensor al fondo de Control','Habla con Miquel a la derecha','Lee las actas a la izquierda en Archivo','Rebobina en el monitor de la derecha','Activa el geófono al final del Pozo','Da media vuelta y vuelve a Bombas','Regresa al monitor de Control']
 const targets=[[-1.6,.4],[-1.52,-4.75],[1.86,-9.3],[-2,-13],[0,-16.7],[-2,-7.7],[0,5.86],[21.54,1.1],[18.47,-5.7],[21.54,-8.92],[20,-16.3],[21.54,1.1],[-1.6,.4]]
 goals.push('Abril · Examina la foto de la litera izquierda','Lee el recibo de la derecha en Comedor','Abre la caja de la izquierda en Laboratorio','Encuentra a Miquel en la galería','Usa la llave en la cavidad','Da media vuelta y vuelve al muro del comedor')
@@ -1084,7 +1124,7 @@ function use(){
  case 1:panel('Júlia   /   Enfermería','—Me dijiste que lo desenchufara si volvía a hablar.\n—¿Al director?\n—Al altavoz, Pau.\n\nTe pone una llave en la mano. Sigue sujetándote los dedos.\n—Ayer me llamaste mamá, Pau. ¿Te acuerdas de eso?\n—El cuadro está al fondo a la derecha. Primero Clínica, después Radio y al final el Pozo.',[['Coger la llave',()=>interlude(0,next)]]);break
  case 2:power();break
  case 3:panel('Casete 05','En la etiqueta reconoces tu letra.\n\n«Para cuando vuelva a preguntar por mí.»\n\nHay un pelo atrapado entre las dos mitades de la carcasa. Todavía está húmedo.',[['Llevar al terminal del fondo',next]]);break
- case 4:panel('Transcripción   /   Cara B','JÚLIA   Pau, si puedes oírme, mueve un dedo.\n\nSe oyen tres golpes en metal.\n\nJÚLIA   Bien. Ahora intenta abrir los ojos. Voy a quitarte las vendas.\n\nSe oye mi voz, muy cerca del micro. «Júlia, si abre los ojos, ¿qué hacemos conmigo?»',[['Volver a la cama',next]]);break
+ case 4:panel('Transcripción   /   Cara B','JÚLIA   Pau, si puedes oírme, mueve un dedo.\n\nSe oyen tres golpes en metal.\n\nJÚLIA   Bien. Ahora intenta abrir los ojos. Voy a quitarte las vendas.\n\nSe oye tu voz, muy cerca del micro. «Júlia, si abre los ojos, ¿qué hacemos conmigo?»',[['Volver a la cama',next]]);break
  case 5:panel('Pulsera de ingreso','PAU SERRA   /   TÉCNICO DE RADIO\n\nEl hombre de la cama te sujeta por la muñeca. Sientes tus propios dedos apretando desde el otro lado.\n\nJúlia ha dejado una nota en la mesilla. «Si vuelves a oírte en la cinta, no contestes. La última vez os despertasteis los dos».',[['Soltar la mano',next]]);break
  case 6:panel('II   /   El parte de bajas','El ascensor está abierto. Alguien ha pegado una foto al botón de la planta inferior.\n\nEn la foto, Júlia y tú sopláis las velas de una tarta. Llevas el uniforme de un hombre al que enterraste en abril.\n\nAl dorso, la fecha de mañana. Al cerrarse las puertas descubres una segunda foto pegada a la primera. En esa, Júlia sopla sola.',[['Bajar a Bombas',()=>{x=20;z=4.8;yaw=pitch=0;next()}]]);break
  case 7:panel('Miquel   /   Bombas','—¿Todavía te hace eso de los dedos?\n\nAl levantar la mano, Miquel descubre una alianza atada a la muñeca con un cordel.\n\n—Cada vez que te pregunta cuántos somos, le enseñas cuatro. Entonces me toca bajar. Hoy me gustaría cenar con vosotros.',[['Preguntar por la alianza',()=>panel('Miquel','—Mi mujer me la mandó por el montacargas. Aquí abajo se me hinchan las manos.\n\n»Busca el parte del día del derrumbe en el archivo. Tengo que enseñarle a la mutua que estaba fichado. Si no, a ella no le queda nada.',[['Buscar el parte',()=>interlude(1,next)]])]]);break

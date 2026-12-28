@@ -1,5 +1,12 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.9.0-alpha · 28 de diciembre de 2026
+
+- Medición por capítulo y corrección del tiempo heredado al empezar una repetición.
+- Color por vértice para agrupar superficies estáticas. Comparación de siete escenas con la Alpha 1.8.
+- El comienzo del turno explica el salto del reloj. El último monitor, su iluminación y el eco de la llamada reaccionan a la decisión de la planta 0.
+- Pruebas de tiempo, recuperación de partidas y dos variantes de la llamada.
+
 ## 1.8.0-alpha · 27 de diciembre de 2026
 
 - Nuevo menú principal con ubicación y tiempo de partida. Prólogo opcional de tres escenas.
