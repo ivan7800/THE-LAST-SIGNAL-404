@@ -1,4 +1,12 @@
-# THE LAST SIGNAL — 404 · Alpha 1.8
+# THE LAST SIGNAL — 404 · Alpha 1.9
+
+## Duración y rendimiento
+
+Abre **Pausa → Tiempos** o **Después del turno → Tiempos** para ver el tiempo por capítulo y los mecanismos saltados. Cada repetición nueva empieza a contar desde cero y mantiene las decisiones del punto de entrada. El tiempo de guardados anteriores se conserva sin atribuirlo a capítulos desconocidos. Las cifras incluyen lectura y espera en primer plano, excluyen prólogo y pausa y son aproximadas.
+
+Los 90–120 minutos siguen siendo un objetivo pendiente de pruebas con jugadores. Los 44 textos de los expedientes suman 3.122 palabras al contar secuencias de letras o números. A 180 palabras por minuto serían unos 17 minutos solo para esos textos. No se puede deducir de ahí el tiempo de la partida completa.
+
+Para medir las órdenes de dibujo de siete escenas en Chromium usa `node perfil.cjs` después de compilar. El informe de esta versión está en QA.txt. Esta prueba no mide FPS ni sustituye las pruebas físicas.
 
 ## Menú y capítulos
 
