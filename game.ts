@@ -908,7 +908,7 @@ function times(back:()=>void){
  const mode=replaying?'Repetición':run.full?'Campaña':'Versión breve'
  function detail(){
   const body=summary(run.stats,run.elapsed,duration)
-  const report=['THE LAST SIGNAL 404 · RC 1.0',mode+' · '+(run.finished?'Finalizada':'En curso'),duration(),...rows,body,'Mecanismos saltados en la partida   '+skipped,'Tiempo en primer plano, incluye esperas.'].join('\n')
+  const report=['THE LAST SIGNAL 404 · GOLD 1.0',mode+' · '+(run.finished?'Finalizada':'En curso'),duration(),...rows,body,'Mecanismos saltados en la partida   '+skipped,'Tiempo en primer plano, incluye esperas.'].join('\n')
   panel('Ritmo de partida',mode+'   /   '+duration()+'\n\n'+body+'\n\nIncluye esperas en primer plano. El informe se descarga en este dispositivo.',[
    ['Descargar TXT',()=>{
     const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}))
@@ -1037,7 +1037,7 @@ function panel(title,body,options:any[],home=false){
  panelVersion++
  main.classList.remove('chapters')
  main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
- main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　RC 1.0</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
+ main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　GOLD 1.0</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
  for(let [label,action] of options){
  let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
  }

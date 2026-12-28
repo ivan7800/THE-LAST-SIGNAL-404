@@ -1,4 +1,7 @@
-RC 1.0 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico ni duración humana.
+GOLD 1.0 · 28 de diciembre de 2026
+Aceptación de RC 1.0 por el responsable del proyecto para duración y dispositivos físicos. Sin tiempos exactos ni modelos comunicados.
+La compilación GOLD solo cambia la identificación de versión en el juego.
+Referencia de RC 1.0 · Chromium Linux automatizado. Tiempo y entradas simulados.
 1 La centralita 8
 1 El reloj de guardia 11
 1 La cinta cortada 6
