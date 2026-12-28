@@ -1,4 +1,10 @@
-# THE LAST SIGNAL — 404 · Alpha 1.9
+# THE LAST SIGNAL — 404 · Alpha 2.0
+
+## El patio de la lluvia
+
+En la campaña completa, sube desde la planta 0 o elige **Capítulos → El patio de la lluvia**. Lee el plano y elige una caseta. La flecha bordea el depósito y te lleva a la segunda caseta después de inspeccionar la primera. Contrasta los registros con Júlia y escucha el repetidor. Si te atascas puedes pedir pistas o usar la conexión automática. La decisión sobre el agua cambia el patio y el informe final.
+
+Las partidas que ya llegaron a la llamada siguen allí. Puedes visitar el patio desde Capítulos sin perder la partida principal. Una repetición nueva sustituye la repetición anterior.
 
 ## Duración y rendimiento
 
@@ -12,7 +18,7 @@ Para medir las órdenes de dibujo de siete escenas en Chromium usa `node perfil.
 
 **Nueva partida** abre un prólogo de tres planos. Avanza a tu ritmo o pulsa **Saltar introducción**. Puedes volver al menú antes de empezar. Al iniciar el turno o elegir la versión breve se sustituye el guardado principal y se conserva la copia rotativa.
 
-**Continuar** recupera la partida principal. **Capítulos** permite empezar desde cualquiera de los ocho puntos de la historia y seguir jugando. Al llegar a uno de esos puntos en la campaña completa, se guarda una copia de las decisiones que llevabas. Si no has llegado desde la Alpha 1.8, el selector ofrece un inicio predefinido y lo indica antes de entrar.
+**Continuar** recupera la partida principal. **Capítulos** permite empezar desde cualquiera de los nueve puntos de la historia y seguir jugando. Al llegar a uno de esos puntos en la campaña completa, se guarda una copia de las decisiones que llevabas. Si no has llegado desde la Alpha 1.8, el selector ofrece un inicio predefinido y lo indica antes de entrar.
 
 La repetición usa una única ranura separada. Puedes retomarla desde **Capítulos → Retomar repetición**. Empezar otra la reemplaza. La flecha circular junto al objetivo identifica una repetición. Todos los datos se guardan en este navegador.
 
@@ -110,7 +116,7 @@ El juego guarda el estado en el navegador al avanzar y al entrar en pausa. **Par
 |---|---|
 | game.ts | Escenas, personajes, interacción y campaña |
 | ecos.ts | Sucesos ambientales y reacciones a la historia |
-| guia.ts | Trayectos, puertas y pistas de los 29 objetivos de la campaña completa |
+| guia.ts | Trayectos, puertas y pistas de los 36 objetivos de la campaña completa |
 | motor.ts | Inicialización gráfica, perfiles, controles y diagnóstico |
 | guardado.ts | Lectura, validación, copia y recuperación |
 | casos.ts y mesas.ts | Guion de las investigaciones y mecanismos |
@@ -160,7 +166,7 @@ Con Node 24 ejecuta npm ci y después npm run build.
 Para reproducir el recorrido en Linux, ejecuta npm test desde la raíz con Python 3 disponible y el puerto 8091 libre. La prueba usa Chromium con tiempo simulado y omite el renderizado para comprobar la lógica. Requiere un entorno aislado para el navegador sin sandbox. No mide rendimiento.
 
 ## Alcance
-Tres plantas, un recuerdo jugable, el apeadero y Drenaje, veintinueve objetivos de exploración, cuatro puzles de ruta y once investigaciones, decisiones y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Cuatro personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento. Pendientes las pruebas en dispositivos físicos y la campaña extendida.
+Tres plantas, un recuerdo jugable, el apeadero, Drenaje y el patio, treinta y seis objetivos de exploración, cinco puzles de ruta y once investigaciones, decisiones y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Cuatro personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento. Pendientes las pruebas en dispositivos físicos y la campaña extendida.
 
 ## Alpha 0.2
 El guardado de 0.1 se conserva por separado porque ha cambiado la secuencia de objetivos. Para acceder a la segunda planta, vuelve desde Clínica a Control y sigue hasta el ascensor al fondo. En la planta inferior mantén el centro del pasillo al regresar desde el pozo. Los muebles tienen colisión. Hay que acercarse y mirar hacia el objetivo para interactuar.

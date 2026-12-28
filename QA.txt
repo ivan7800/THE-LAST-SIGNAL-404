@@ -1,67 +1,69 @@
-Alpha 1.9 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico.
-1 / 29   ·   Control     Lee el monitor verde Abrir investigación · E · Usar
+Alpha 2.0 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico.
+1 / 36   ·   Control     Lee el monitor verde Abrir investigación · E · Usar
 Resuelto La niña de la línea tres La centralita
-2 / 29   ·   Clínica     Habla con Júlia Interactuar · E · Usar
-3 / 29   ·   Clínica     Activa el panel A B C Abrir investigación · E · Usar
+2 / 36   ·   Clínica     Habla con Júlia Interactuar · E · Usar
+3 / 36   ·   Clínica     Activa el panel A B C Abrir investigación · E · Usar
 Resuelto Los siete minutos de Júlia El reloj de guardia
-4 / 29   ·   Radio     Recoge la cinta REC 05 Interactuar · E · Usar
-5 / 29   ·   Radio     Reproduce la cinta Abrir investigación · E · Usar
+4 / 36   ·   Radio     Recoge la cinta REC 05 Interactuar · E · Usar
+5 / 36   ·   Radio     Reproduce la cinta Abrir investigación · E · Usar
 Resuelto El hombre que grababa los domingos La cinta cortada
-6 / 29   ·   Clínica     Examina la cama Interactuar · E · Usar
-7 / 29   ·   Control     Baja en el ascensor Interactuar · E · Usar
-8 / 29   ·   Bombas     Habla con Miquel Abrir investigación · E · Usar
+6 / 36   ·   Clínica     Examina la cama Interactuar · E · Usar
+7 / 36   ·   Control     Baja en el ascensor Interactuar · E · Usar
+8 / 36   ·   Bombas     Habla con Miquel Abrir investigación · E · Usar
 Resuelto Una nómina de menos El último puente
-9 / 29   ·   Archivo     Lee las actas Abrir investigación · E · Usar
+9 / 36   ·   Archivo     Lee las actas Abrir investigación · E · Usar
 Resuelto El hombre del fotomatón La ampliadora
-10 / 29   ·   Dormitorio     Examina la fotografía Interactuar · E · Usar
-11 / 29   ·   Comedor     Recoge el recibo Abrir investigación · E · Usar
+10 / 36   ·   Dormitorio     Examina la fotografía Interactuar · E · Usar
+11 / 36   ·   Comedor     Recoge el recibo Abrir investigación · E · Usar
 Resuelto La mesa de los que faltan La receta de Mercè
-12 / 29   ·   Laboratorio     Abre la caja de negativos Abrir investigación · E · Usar
+12 / 36   ·   Laboratorio     Abre la caja de negativos Abrir investigación · E · Usar
 Resuelto Objetos perdidos La consigna
-13 / 29   ·   Galería     Busca a Miquel Abrir investigación · E · Usar
+13 / 36   ·   Galería     Busca a Miquel Abrir investigación · E · Usar
 Resuelto El día que la roca aprendió a hablar Los raíles
-14 / 29   ·   Cavidad     Gira la llave Interactuar · E · Usar
-15 / 29   ·   Laboratorio     Regresa al comedor Interactuar · E · Usar
-16 / 29   ·   Archivo     Rebobina la cinta Interactuar · E · Usar
-17 / 29   ·   Pozo     Activa el geófono Abrir investigación · E · Usar
+14 / 36   ·   Cavidad     Gira la llave Interactuar · E · Usar
+15 / 36   ·   Laboratorio     Regresa al comedor Interactuar · E · Usar
+16 / 36   ·   Archivo     Rebobina la cinta Interactuar · E · Usar
+17 / 36   ·   Pozo     Activa el geófono Abrir investigación · E · Usar
 Resuelto La declaración de tu padre Los fusibles del pozo
-18 / 29   ·   Bombas     Vuelve junto a las bombas Abrir investigación · E · Usar
+18 / 36   ·   Bombas     Vuelve junto a las bombas Abrir investigación · E · Usar
 Resuelto El tren de las seis Vía muerta
-19 / 29   ·   Apeadero     Valida el billete Interactuar · E · Usar
-20 / 29   ·   Andén 2     Habla con el revisor Interactuar · E · Usar
-21 / 29   ·   Salida     Abre el paso Interactuar · E · Usar
-22 / 29   ·   Drenaje     Abre la válvula roja Interactuar · E · Usar
-23 / 29   ·   Galería B3     Alcanza el cierre verde Interactuar · E · Usar
-24 / 29   ·   Montacargas     Sube a Control Interactuar · E · Usar
-25 / 29   ·   Central 0     Lee la placa de Teresa Interactuar · E · Usar
-26 / 29   ·   Telefonistas     Habla con Teresa Interactuar · E · Usar
-27 / 29   ·   Enlaces     Conecta la línea 0 Interactuar · E · Usar
+19 / 36   ·   Apeadero     Valida el billete Interactuar · E · Usar
+20 / 36   ·   Andén 2     Habla con el revisor Interactuar · E · Usar
+21 / 36   ·   Salida     Abre el paso Interactuar · E · Usar
+22 / 36   ·   Drenaje     Abre la válvula roja Interactuar · E · Usar
+23 / 36   ·   Galería B3     Alcanza el cierre verde Interactuar · E · Usar
+24 / 36   ·   Montacargas     Sube a planta 0 Interactuar · E · Usar
+25 / 36   ·   Central 0     Lee la placa de Teresa Interactuar · E · Usar
+26 / 36   ·   Telefonistas     Habla con Teresa Interactuar · E · Usar
+27 / 36   ·   Enlaces     Conecta la línea 0 Interactuar · E · Usar
  
-28 / 29   ·   Ascensor     Regresa a Control Interactuar · E · Usar
-29 / 29   ·   Control     Contesta la llamada Abrir investigación · E · Usar
+28 / 36   ·   Ascensor     Sube al patio Interactuar · E · Usar
+29 / 36   ·   Patio     Lee el plano de la izquierda Interactuar · E · Usar
+30 / 36   ·   Pluviómetros     Ve a la caseta A · Oeste Interactuar · E · Usar
+31 / 36   ·   Pluviómetros     Ve a la caseta B · Este Interactuar · E · Usar
+32 / 36   ·   Patio     Pregunta a Júlia Interactuar · E · Usar
+33 / 36   ·   Antena     Ajusta el repetidor Interactuar · E · Usar
+ 
+34 / 36   ·   Depósito     Examina el desagüe Interactuar · E · Usar
+35 / 36   ·   Patio     Vuelve a Control Interactuar · E · Usar
+36 / 36   ·   Control     Contesta la llamada Abrir investigación · E · Usar
 Resuelto El último abonado La última bobina
 I / Alta médica
 II / Relevo
 III / Línea muerta
-Ocho puntos de entrada con expedientes y decisiones de campaña OK
+Nueve puntos de entrada con expedientes y decisiones de campaña OK
 Guardado anterior, tiempos por capítulo, pausa y expediente OK
 Offline, rango de audio, opciones, carga antigua y copia recuperada OK
 Diagnóstico sin WebGL OK
 19 objetivos con flecha, giros y avance manual + 6 ecos OK
 Flecha del apeadero, Drenaje y planta 0 con conexión automática OK
-Prólogo, menú adaptable, 8 capítulos, reanudación, campaña y copia intactas OK
-Variantes de la llamada, el pozo y pausa OK
-
-Órdenes WebGL, primer fotograma de cada posición, Chromium SwiftShader 800 × 450, perfil Clásico sin linterna. Ejecutar node perfil.cjs en cada versión.
-Objetivo interno / Alpha 1.8 / Alpha 1.9
-0 341 274
-1 176 139
-7 326 271
-13 251 208
-20 128 109
-22 215 188
-26 120 110
-Total 1557 1299
-Touch: portrait, rotation, movement and interaction OK
-Ayuda táctil y LB, RB simulados OK
-Simulated pad: left stick, A, Start and D-pad OK
+Patio, visita este primero, diálogo, depósito y migración del último capítulo OK
+Prólogo, menú adaptable, 9 capítulos, reanudación, campaña y copia intactas OK
+Etapa y órdenes de dibujo
+0 274
+1 139
+7 271
+13 208
+20 109
+22 188
+26 115

@@ -1,5 +1,12 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 2.0.0-alpha · 28 de diciembre de 2026
+
+- Nuevo capítulo VIII, El patio de la lluvia. Siete objetivos, dos órdenes de investigación, conversación con Júlia y un repetidor con pistas.
+- La decisión del depósito cambia el escenario y deja huella en el informe de los tres desenlaces.
+- La llamada pasa al capítulo IX. Se conservan los tiempos anteriores y el progreso al recargar el repetidor.
+- Pruebas de ambas rutas, migración y controles táctiles simulados.
+
 ## 1.9.0-alpha · 28 de diciembre de 2026
 
 - Medición por capítulo y corrección del tiempo heredado al empezar una repetición.
