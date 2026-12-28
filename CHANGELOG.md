@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.0.0-rc.1 · 28 de diciembre de 2026
+
+- Pausa al desconectar el mando, cancelación táctil y recuperación al volver del segundo plano.
+- Menos renderizados detrás de menús sin cámara cinematográfica.
+- Compatibilidad cuando el navegador bloquea el mando o Web Audio. Pruebas de pérdida del contexto WebGL y recarga.
+
 ## 1.0.0-beta · 28 de diciembre de 2026
 
 - Campaña de prueba cerrada en nueve capítulos y tres desenlaces.

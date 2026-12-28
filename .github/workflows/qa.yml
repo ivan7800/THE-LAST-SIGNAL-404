@@ -1,4 +1,4 @@
-name: Alpha checks
+name: Campaign checks
 on:
   pull_request:
   push:
@@ -34,3 +34,4 @@ jobs:
       - run: node retorno.cjs
       - run: node balance.cjs
       - run: node ritmo.cjs
+      - run: node rc.cjs

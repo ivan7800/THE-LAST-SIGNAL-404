@@ -37,3 +37,8 @@ export function writeSide(snapshot:any[],id?:number){
  try{localStorage.setItem(slot(id),JSON.stringify(snapshot))}
  catch{notice('No hay espacio para guardar el capítulo. La partida principal está intacta.')}
 }
+
+// Compare the exact slot contents before an automatic save on focus loss.
+export function slotVersion(replay:boolean){
+ try{return localStorage.getItem(replay?replayKey:key)}catch{return null}
+}

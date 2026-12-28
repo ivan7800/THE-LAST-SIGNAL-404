@@ -3,7 +3,7 @@ import {errands,returnWard} from './retorno'
 import {acting,bindCostume} from './retrato'
 import {courtyard,yardTargets,yardValid} from './patio'
 import {act,chapters,opening} from './capitulos'
-import {readSide,writeSide} from './guardado'
+import {readSide,writeSide,slotVersion} from './guardado'
 import {exchange} from './central'
 import {surface} from './superficies'
 import {keepsakes,moments} from './hora'
@@ -14,7 +14,7 @@ import {station} from './apeadero'
 import {production,inserts,shotAt,extraShot} from './cine'
 import {createEchoes} from './ecos'
 import {route,steps} from './guia'
-import {graphics,config,profiles,change,sensitivity,vertical,deadzones,axis as stick,fullScreen,notice} from './motor'
+import {controller,graphics,config,profiles,change,sensitivity,vertical,deadzones,axis as stick,fullScreen,notice} from './motor'
 import {read,write,restore,key} from './guardado'
 import {cases} from './casos'
 import {boards,recovery} from './mesas'
@@ -733,22 +733,33 @@ function atmosphere(t){
  $('#flash').textContent=torch?'F ●':'F ○'
 }
 
+let noSynth=false
 function sound(){
  mix();if(score.paused)score.play().catch(()=>{})
+ if(noSynth)return
+ try{
  if(!ac){
  ac=new AudioContext();gain=ac.createGain();gain.connect(ac.destination);gain.gain.value=.045
  for(let f of [49,50.2,98]){let o=ac.createOscillator();o.frequency.value=f;o.connect(gain);o.start()}
- }ac.resume()
+ }
+ if(ac.state==='suspended')ac.resume().catch(()=>{})
+ }catch{
+  noSynth=true;ac=undefined;gain=undefined
+  notice('Audio de ambiente limitado. Puedes seguir jugando.')
+ }
 }
 function beep(f=460){
  if(!ac)return
  let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.connect(v);v.connect(gain);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.32);o.start();o.stop(ac.currentTime+.33)
 }
 let replaying=false
+let savedVersion:string|null=null
 function save(restart=false,arrival=false){
  const snapshot=[stage,x,z,yaw,pitch,choice,torch,april,run]
- if(replaying)return writeSide(snapshot)
- write(snapshot,restart)
+ if(replaying)writeSide(snapshot)
+ else write(snapshot,restart)
+ savedVersion=slotVersion(replaying)
+ if(replaying)return
  if((restart||arrival)&&run.full&&chapters.some(c=>c.stage===stage))writeSide(snapshot,stage)
 }
 // Each shot stores the camera dolly path and its focal point.
@@ -897,7 +908,7 @@ function times(back:()=>void){
  const mode=replaying?'Repetición':run.full?'Campaña':'Versión breve'
  function detail(){
   const body=summary(run.stats,run.elapsed,duration)
-  const report=['THE LAST SIGNAL 404 · Beta 1.0',mode+' · '+(run.finished?'Finalizada':'En curso'),duration(),...rows,body,'Mecanismos saltados en la partida   '+skipped,'Tiempo en primer plano, incluye esperas.'].join('\n')
+  const report=['THE LAST SIGNAL 404 · RC 1.0',mode+' · '+(run.finished?'Finalizada':'En curso'),duration(),...rows,body,'Mecanismos saltados en la partida   '+skipped,'Tiempo en primer plano, incluye esperas.'].join('\n')
   panel('Ritmo de partida',mode+'   /   '+duration()+'\n\n'+body+'\n\nIncluye esperas en primer plano. El informe se descarga en este dispositivo.',[
    ['Descargar TXT',()=>{
     const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}))
@@ -1023,9 +1034,10 @@ function play(){
  paused=false;main.style.display='none';hud.hidden=false;sound()
 }
 function panel(title,body,options:any[],home=false){
+ panelVersion++
  main.classList.remove('chapters')
  main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
- main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　BETA 1.0</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
+ main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　RC 1.0</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
  for(let [label,action] of options){
  let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
  }
@@ -1043,6 +1055,7 @@ function settings(back){
 }
 function resume(data,replay=false){
  replaying=replay
+ savedVersion=slotVersion(replaying)
  if(!data)return menu()
  echoes.reset()
  ;[stage,x,z,yaw,pitch,choice,torch=false,april=false,run=fresh(false)]=data
@@ -1097,11 +1110,11 @@ function menu(){
 function help(back){
  panel('Controles','WASD o flechas para caminar y girar. Pulsa en la escena para mirar con el ratón. E para usar. G o LB resalta la flecha. H o RB abre Ayuda. P para pausar. F para linterna e I para inventario.\n\nEn móvil, arrastra para mirar. Mando estándar con dos sticks, A para usar y Start para pausa. X para luz e Y para inventario. En menús usa la cruceta y A.\n\nAutoguardado al avanzar. Hay luces fluctuantes.',[['Volver',back]])
 }
-function pause(){
+function pause(automatic=false){
  if(paused)return
- active=false;save();options()
+ active=false;if(!automatic||savedVersion===slotVersion(replaying))save();options()
 }
-function options(){panel('Pausa',(replaying?'REPETICIÓN   /   ':'')+goals[stage]+' / '+timing(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Tiempos',()=>times(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Ayuda de ruta',explain],['Menú',menu]])}
+function options(){panel('Pausa',(replaying?'REPETICIÓN   /   ':'')+goals[stage]+' / '+timing(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Tiempos',()=>times(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;if(gain)gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Ayuda de ruta',explain],['Menú',menu]])}
 const goals=['Lee el monitor verde de Control','Habla con Júlia en Clínica','Restablece la corriente en el panel A B C','Busca REC 05 en Radio','Escucha la cinta en ON AIR','Vuelve a la cama de Clínica','Ve al ascensor al fondo de Control','Habla con Miquel a la derecha','Lee las actas a la izquierda en Archivo','Rebobina en el monitor de la derecha','Activa el geófono al final del Pozo','Da media vuelta y vuelve a Bombas','Regresa al monitor de Control']
 const targets=[[-1.6,.4],[-1.52,-4.75],[1.86,-9.3],[-2,-13],[0,-16.7],[-2,-7.7],[0,5.86],[21.54,1.1],[18.47,-5.7],[21.54,-8.92],[20,-16.3],[21.54,1.1],[-1.6,.4]]
 goals.push('Abril · Examina la foto de la litera izquierda','Lee el recibo de la derecha en Comedor','Abre la caja de la izquierda en Laboratorio','Encuentra a Miquel en la galería','Usa la llave en la cavidad','Da media vuelta y vuelve al muro del comedor')
@@ -1320,25 +1333,54 @@ function end(n){
  panel(['I   /   Alta médica','II   /   Relevo','III   /   Línea muerta'][n],['Abres los ojos. Júlia te retira la venda.\n—Esta vez has vuelto entero.\n\nEn Control alguien sigue pulsando las teclas con tus dedos.','El ascensor baja por primera vez en seis meses. Dentro hay cinco camillas. En todas las pulseras pone Pau Serra.','El teléfono deja de sonar. Durante un minuto solo oyes la respiración de Júlia.\n\nEntonces empieza a sonar dentro de tu pecho.'][n]+(choice?['\n\nEn la mesilla tienes una citación judicial. Tu padre ha pedido que declares primero.','\n\nEn el bolsillo de la quinta camilla encuentras un resguardo doblado en cuatro. Esta vez figura su nombre.','\n\nEn la superficie, una impresora despierta en una oficina vacía. La viuda de Miquel tendrá su copia.'][n]:'\n\nEn abril del año siguiente, la viuda recibe una carta. Según la empresa, Miquel nunca trabajó aquí.')+'\n\nFIN   /   '+duration(),[...(run.full?[['Después del turno',report]]:[]),['Repetir decisión',useAgain],['Menú',menu]])
 }
 function useAgain(){play();use()}
-$('#flash').onclick=()=>torch=!torch;$('#bag').onclick=journal;$('#pause').onclick=pause;$('#use').onclick=use
+$('#flash').onclick=()=>torch=!torch;$('#bag').onclick=journal;$('#pause').onclick=()=>pause();$('#use').onclick=use
 onkeydown=e=>{if(e.repeat)return;if(paused)return;keys[e.code]=1;if(e.code==='KeyG')highlight();if(e.code==='KeyH')explain();if(e.code==='KeyE')use();if(e.code==='KeyF')torch=!torch;if(e.code==='KeyI')journal();if(['KeyP','Escape'].includes(e.code))pause()}
 onkeyup=e=>keys[e.code]=0
-onblur=()=>{keys={};pause()}
+function releaseInput(){
+ keys={};drag=null
+ if(!paused)pause(true)
+}
+onblur=releaseInput
+let hidden=false
+function background(){
+ if(hidden)return
+ hidden=true
+ releaseInput()
+ if(active&&!run.finished&&savedVersion===slotVersion(replaying))save()
+ score.pause();breath.pause();film.stop()
+ ac?.suspend().catch(()=>{})
+}
+function foreground(){
+ if(!hidden||document.hidden)return
+ hidden=false;previous=performance.now();last=previous
+ if(active)sound()
+}
+document.addEventListener('visibilitychange',()=>document.hidden?background():foreground())
+addEventListener('pagehide',background)
+addEventListener('pageshow',foreground)
+let gpuLost=false
+r.domElement.addEventListener('webglcontextlost',()=>{
+ gpuLost=true;active=false
+ // The diagnostics page has already replaced the HUD.
+ if(!paused&&savedVersion===slotVersion(replaying))save()
+ score.pause();breath.pause();film.stop();ac?.suspend().catch(()=>{})
+})
 document.querySelectorAll('span').forEach((el,i)=>{
  const k=['KeyW','KeyA','KeyS','KeyD'][i]
  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);keys[k]=1}
- el.onlostpointercapture=()=>keys[k]=0
+ el.onpointercancel=el.onlostpointercapture=()=>keys[k]=0
 })
 let drag
 r.domElement.onpointerdown=e=>{
  if(e.pointerType==='mouse'){r.domElement.requestPointerLock?.()?.catch(()=>{});return}
- r.domElement.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]
+ if(drag)return
+ r.domElement.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,e.pointerId]
 }
-r.domElement.onlostpointercapture=()=>drag=null
+r.domElement.onpointercancel=r.domElement.onlostpointercapture=e=>{if(drag?.[2]===e.pointerId)drag=null}
 onpointermove=e=>{
  if(paused)return
  if(document.pointerLockElement){yaw-=e.movementX*.003*sensitivity();pitch-=e.movementY*.003*sensitivity()*vertical()}
- else if(drag&&r.domElement.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-drag[0])*.007*sensitivity();pitch-=(e.clientY-drag[1])*.005*sensitivity()*vertical();drag=[e.clientX,e.clientY]}
+ else if(drag?.[2]===e.pointerId&&r.domElement.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-drag[0])*.007*sensitivity();pitch-=(e.clientY-drag[1])*.005*sensitivity()*vertical();drag=[e.clientX,e.clientY,e.pointerId]}
 }
 function valid(a,b){
  if(stage>=29)return yardValid(a,b)
@@ -1368,19 +1410,36 @@ function valid(a,b){
  const lower=stage>=7&&stage<=11,offset=Math.abs(a-(lower?20:0))
  return offset<(lower?1.88:2.65)&&b<5.6&&b>-17.6&&![-2,-10].some(v=>Math.abs(v-b)<.42&&offset>(lower?.84:.63))&&!(stage<5&&Math.abs(a+1.52)<.54&&Math.abs(b+4.75)<.5)&&!solids.some(([u,v,w,d])=>!(stage===11&&!choice&&u===21.54&&v===1.1)&&Math.abs(u-a)<w&&Math.abs(v-b)<d)
 }
-let last=0,pressed=[],step=0
+let last=0,pressed=[],step=0,lastPaint=-Infinity
+let padIndex:number|undefined,hadPad=false
+let panelVersion=0,painted=-1
+addEventListener('resize',()=>panelVersion++)
 function frame(ms){
+ if(gpuLost)return
+ if(hidden||document.hidden){requestAnimationFrame(frame);return}
  keepTime()
  const dt=Math.min(.06,(ms-last)/1000),t=ms*.001;last=ms
- let pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected),buttons=pad?.buttons.map(b=>b.pressed)||[]
+ const pad=controller(ms,padIndex),buttons=pad?.buttons.map(b=>b.pressed)||[]
+ if(hadPad&&(!pad||pad.index!==padIndex)){
+  pressed=buttons
+  if(!paused){releaseInput();notice('Mando desconectado. Puedes continuar con teclado o pantalla táctil.')}
+ }
+ hadPad=!!pad;padIndex=pad?.index
  const hit=i=>buttons[i]&&!pressed[i],axis=i=>stick(pad,i)
  if(paused){
- const all=Array.from(main.querySelectorAll('button'))
  let dir=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:0
+ if(dir||hit(0)){
+ const all=Array.from(main.querySelectorAll('button'))
  if(dir)all[(all.indexOf(document.activeElement as HTMLButtonElement)+dir+all.length)%all.length]?.focus()
  if(hit(0))((document.activeElement as HTMLElement)?.matches('main button')?document.activeElement as HTMLElement:all[0])?.click()
+ }
  }else if(hit(4))highlight();else if(hit(5))explain();else if(hit(9))pause();else if(hit(2))torch=!torch;else if(hit(3))journal();else if(hit(0))use()
  pressed=buttons
+ // Keep polling inputs at display rate even when the 3D view is obscured.
+ if(paused&&!shot&&painted===panelVersion&&ms>=lastPaint&&ms-lastPaint<1000/15){
+  requestAnimationFrame(frame);return
+ }
+ painted=panelVersion;lastPaint=ms
  if(!paused){
  const k=s=>keys[s]?1:0
  yaw+=dt*2.35*(k('ArrowLeft')-k('ArrowRight')-axis(2)*sensitivity());pitch=T.MathUtils.clamp(pitch-dt*axis(3)*1.6*vertical()*sensitivity(),-1.23,1.23)

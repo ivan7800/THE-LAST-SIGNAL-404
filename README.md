@@ -1,12 +1,18 @@
-# THE LAST SIGNAL — 404 · Beta 1.0
+# THE LAST SIGNAL — 404 · RC 1.0
 
-## Beta 1.0 · Prueba de campaña
+## RC 1.0 · Compatibilidad
+
+La exploración se pausa al desconectar el mando o abandonar la ventana. Al volver, pulsa **Seguir**. Si WebGL pierde la conexión, usa **Reintentar** y luego **Continuar** para recuperar el guardado local. Si el navegador bloquea el mando o la síntesis de sonido, puedes seguir con teclado o pantalla táctil.
+
+La vista 3D tras menús sin plano cinematográfico se actualiza como máximo unas 15 veces por segundo. El mando se consulta en cada ciclo. Ejecuta `node rc.cjs` tras compilar para simular los fallos y medir las actualizaciones en pausa.
+
+## Prueba de campaña
 
 En un mecanismo sin solución, pulsa **Pista → Recuperar ruta**. Solo se deshacen los movimientos necesarios para volver a la última posición con salida. Al volver al expediente, el botón resaltado corresponde al paso pendiente.
 
 Para medir una primera partida, elige Nueva partida y juega la campaña completa. Pausa si te ausentas. Al terminar elige **Después del turno → Tiempos → Ver desglose → Descargar TXT**. También puedes consultarlo desde Pausa. El archivo se guarda localmente y no se envía al servidor. Separa exploración, escenas y consultas, lectura de expedientes, cronologías y mecanismos. Los datos anteriores sin clasificar se muestran aparte. Las repeticiones reinician estas métricas.
 
-La beta fija el contenido de campaña para pruebas. Antes de RC hay que contrastar primeras partidas completas con el objetivo de 90 minutos y revisar los capítulos con más pistas o abandonos. No se han certificado mandos ni móviles físicos.
+Antes de GOLD hay que contrastar primeras partidas completas con el objetivo de 90 minutos y revisar los capítulos con más pistas o abandonos. No se han certificado mandos ni móviles físicos.
 
 ## Toma diecisiete
 

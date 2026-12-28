@@ -55,3 +55,23 @@ export async function fullScreen(){
   else notice('Pantalla completa no disponible. Prueba Añadir a pantalla de inicio.')
  }catch{notice('El navegador no ha permitido cambiar a pantalla completa.')}
 }
+
+// Some embedded browsers expose the API but deny polling.
+let retryAt=0
+export function controller(ms:number,preferred?:number){
+ if(ms<retryAt)return
+ try{
+  const pads=navigator.getGamepads?.()
+  if(!pads)return
+  let first:Gamepad|undefined
+  for(const pad of pads){
+   if(!pad?.connected)continue
+   if(pad.index===preferred)return pad
+   first??=pad
+  }
+  return first
+ }catch{
+  retryAt=ms+5000
+  return
+ }
+}

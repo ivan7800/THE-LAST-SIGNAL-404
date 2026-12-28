@@ -1,4 +1,4 @@
-const CACHE='tls404-1794f355135acd53'
+const CACHE='tls404-8987c18a8e373394'
 const ASSETS=["index.html","game.js","manifest.webmanifest","turno.mp3","eco.mp3","llamada.mp3","ascensor.mp3","derrumbe.mp3","magnetofono.mp3","comprobar.html","icon-192.png","icon-512.png"]
 self.addEventListener('install',event=>event.waitUntil(
  caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'}))))
