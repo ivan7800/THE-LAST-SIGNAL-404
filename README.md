@@ -1,4 +1,8 @@
-# THE LAST SIGNAL — 404 · Alpha 2.0
+# THE LAST SIGNAL — 404 · Alpha 2.1
+
+## Personajes y primeros planos
+
+Júlia, Miquel, Ferran y Teresa tienen gestos propios. En Enfermería se ve la llave antes de recogerla. La cámara fija sigue disponible en Opciones. Los accesorios rígidos se agrupan por hueso y los elementos móviles del rostro se animan por separado.
 
 ## El patio de la lluvia
 
