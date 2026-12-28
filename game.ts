@@ -1,3 +1,4 @@
+import {acting,bindCostume} from './retrato'
 import {courtyard,yardTargets,yardValid} from './patio'
 import {act,chapters,opening} from './capitulos'
 import {readSide,writeSide} from './guardado'
@@ -186,6 +187,29 @@ function actor(X,Z,miner=false,rail=false,operator=false){
  shape(neck,-.112,.21,.091,.077,.19,.103,hair,1.45).rotation.z=-.29
  box(0,.054,.14,.226,.103,.057,0x99bebb,neck)
  }
+ const role=operator?'operator':rail?'rail':miner?'miner':X===214?'shore':'ward'
+ // Personal details visible in the close shots
+ for(const sign of [-1,1]){
+  box(sign*.062,.158,.15,.062,.006,.009,hair,neck).rotation.z=sign*.08
+  shape(neck,sign*.118,.18,.046,.039,.096,.054,hair,.76,5)
+  if(operator||rail)box(sign*.099,.146,.11,.015,.009,.106,0xba9459,neck).rotation.y=sign*.35
+  if(!miner&&!operator&&!rail){
+   tube([[sign*.105,.078,.154],[sign*.15,.124,.022],[sign*.145,.085,-.04]],0xc8d7ce,.004,neck)
+   shape(neck,sign*.134,.073,.02,.018,.021,.018,0xd7b571)
+  }
+ }
+ if(operator||rail)box(0,.15,.172,.03,.008,.01,0xc0a067,neck)
+ if(miner){
+  for(let i=0;i<7;i++)box(.046+i*.011,.091+i*.005,.143-i*.002,.014,.025-(i%3)*.006,.009,0x603829,neck).rotation.z=-.42
+  for(const sign of [-1,1])box(sign*.13,.291,.105,.052,.044,.031,0xecc570,neck).rotation.y=sign*.76
+ }else if(rail){
+  for(let j=0;j<3;j++)box(.013,.113+j*.062,.174,.017,.017,.014,0xd59f58,body)
+ }else if(operator){
+  for(let j=0;j<4;j++)box(-.15+j*.012,.243+j*.009,.091,.012,.05,.024,0xb78870,neck).rotation.z=-.54
+ }else{
+  for(const y of [.034,.058,.082])box(0,y,.169,.192,.005,.006,0x739c98,neck)
+  if(role==='shore')for(let j=0;j<6;j++)box(-.118+j*.043,.21,.115,.014,.096-(j%3)*.021,.067,hair,neck).rotation.z=-.22
+ }
  const arms=[],eyes=[],legs=[],brows=[],hands=[]
  for(const side of [-1,1]){
   shape(body,side*.213,.325,0,.159,.178,.226,uniform,.85)
@@ -205,7 +229,7 @@ function actor(X,Z,miner=false,rail=false,operator=false){
    hoop(.059*side,.144,.157,.052,0x302620,neck)
   }else if(!rail&&!operator){
    tube([[side*.106,.414,.145],[side*.096,.203,.193],[0,.112,.201]],0x191925,.009,body)
-   for(let i=0;i<3;i++)box(0,.028+.026*i,.17,.182,.008,.006,0x709a98,neck)
+
   }
  }
  if(!miner)shape(body,0,.117,.211,.059,.054,.03,0xbeb9af).rotation.x=1.57
@@ -240,9 +264,20 @@ function actor(X,Z,miner=false,rail=false,operator=false){
   brows.push([box(s*.062,.172,.137,.072,.013,.018,hair,neck),s])
  }
  root.updateMatrixWorld(true)
+ const key=role==='ward'?new T.Group():null
+ if(key){
+  hands[0].add(key)
+  key.position.set(0,-.116,.051)
+  const brass=0xe6b45e
+  hoop(0,0,.035,.034,brass,key).rotation.x=Math.PI/2
+  box(0,0,.121,.016,.018,.115,brass,key)
+  for(const z of [.148,.173])box(.017,0,z,.037,.018,.014,brass,key)
+ }
+ bindCostume(bones,new Set([mouth,...brows.map(([b])=>b)]))
  const rig=new T.Skeleton(bones)
  return (t,visible,walking=false)=>{
   root.visible=visible;if(!visible)return
+  if(key)key.visible=stage===1&&(!paused||shot==='nurse')
   const angle=Math.atan2(cam.position.x-X,cam.position.z-Z),close=Math.hypot(cam.position.x-X,cam.position.z-Z)<2.7
   const stride=walking?Math.sin(t*5.2)*Math.abs(Math.cos(t*1.3)):0
   root.position.z=walking?Z+.63*Math.sin(t*1.3):Z
@@ -257,7 +292,7 @@ function actor(X,Z,miner=false,rail=false,operator=false){
   body.rotation.z=Math.sin(t*.92)*.031
   neck.rotation.y=angle*.16+.17*Math.sin(t*.81)
   neck.rotation.x=.08*Math.sin(t*1.6)+(close?.042*Math.sin(t*4.4):0)
-  const talking=paused&&shot===(operator?'operator':rail?'inspector':miner?'worker':'nurse')
+  const talking=paused&&(operator?shot==='operator':rail?shot==='inspector':miner?['worker','mine'].includes(shot):shot===(role==='shore'?'shore':'nurse'))
   const phase=(t+(rail?.89:miner?1.77:0))%(rail?5.1:miner?3.7:4.3)
   const blink=Math.min(1,Math.abs(phase-.104)*10)
   const glance=Math.sin(t*.95+Z)>.67?(rail?-.012:.012):0
@@ -273,19 +308,23 @@ function actor(X,Z,miner=false,rail=false,operator=false){
    a.rotation.x=(i===0?1:-1)*stride*.43-.13-.56*gesture+.045*Math.cos(t+i)
    b.rotation.x=-.2-gesture*.98
   })
-  const performing=paused&&((miner&&['worker','mine'].includes(shot))||(rail&&shot==='inspector')||(operator&&shot==='operator')||(!operator&&!rail&&!miner&&['nurse','shore'].includes(shot)))
   const seconds=Math.max(0,(performance.now()-cutStart)/1000)
-  const lift=performing?Math.min(1,Math.max(0,(seconds-.37)*1.3)):0
-  const side=miner?1:0
-  if(performing){
-   const [arm,forearm]=arms[side]
-   arm.rotation.x=-.19-lift*.56
-   forearm.rotation.x=-.36-lift*1.41
-   neck.rotation.x+=lift*.26*Math.max(0,1-Math.abs(seconds-2)*.61)
+  const side=miner||operator?1:0
+  const [arm,forearm]=arms[side]
+  arm.rotation.z=side?.13:-.13
+  hands[side].rotation.z=neck.rotation.z=0
+  if(talking){
+   const [lift,reach,inward,turn,dip]=acting(seconds,role)
+   arm.rotation.x=-.19-lift*reach
+   arm.rotation.z+=inward*lift
+   forearm.rotation.x=-.36-lift*(operator?1.87:1.55)
+   hands[side].rotation.z=lift*(side?.54:-.52)
+   neck.rotation.x+=dip
    neck.rotation.z=(miner?-.08:.085)*lift
-   neck.rotation.y+=Math.sin(seconds*1.3)*.06
-  }else neck.rotation.z=0
-  hands[side].rotation.z=lift*(miner?.54:-.52)
+   neck.rotation.y+=turn
+   body.rotation.y=turn*.29
+   mouth.scale.y=seconds<6&&Math.sin(seconds*3)>.1?1.3+.74*Math.sin(seconds*11):.78
+  }else body.rotation.y=0
   root.updateMatrixWorld();rig.update()
  }
 }
@@ -741,7 +780,7 @@ function direct(t){
  insert(s,elapsed,!!config.still)
  if(paused&&main.dataset.camera!==s)main.dataset.camera=s
  const wind=haunt(t,stage,z,!!config.still)
- faceLight.color.set(s==='inspector'?0xffbe80:s==='nurse'?0xb4e3e1:0xffce9e)
+ faceLight.color.set(s==='inspector'?0xffbe80:s==='shore'?0xb1ceff:s==='nurse'?0xb4e3e1:0xffce9e)
  faceLight.intensity=0
  if(stage>=29&&!a){
   faceLight.color.set(run.drained?0xefa34f:0x84b9ef)
@@ -774,6 +813,7 @@ function direct(t){
  cam.rotateY(cam.aspect>1.18?Math.atan(.33*cam.aspect):0)
  if(cam.aspect<=1.18)cam.rotateX(-.32)
  faceLight.position.copy(cam.position);faceLight.position.y+=.23
+ if(['shore','worker','mine','operator','inspector','nurse'].includes(s))faceLight.position.x+=s==='operator'?-.36:.32
  faceLight.intensity=cam.position.x < -35?.54:s==='void'?1:s==='home'?1.1+.36*Math.sin(t*1.32):1.55
  }
  platform(t,stage,z,beep)
@@ -949,7 +989,7 @@ function play(){
 function panel(title,body,options:any[],home=false){
  main.classList.remove('chapters')
  main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
- main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　ALPHA 2.0</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
+ main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　ALPHA 2.1</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
  for(let [label,action] of options){
  let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
  }

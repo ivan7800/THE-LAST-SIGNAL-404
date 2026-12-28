@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 2.1.0-alpha · 28 de diciembre de 2026
+
+- Cinco interpretaciones sobre el esqueleto existente, con una segunda para Júlia en el patio.
+- Uniformes, accesorios, llave de Enfermería e iluminación de retrato.
+- Agrupación por hueso y pruebas de continuidad del gesto y separación de piezas móviles.
+
 ## 2.0.0-alpha · 28 de diciembre de 2026
 
 - Nuevo capítulo VIII, El patio de la lluvia. Siete objetivos, dos órdenes de investigación, conversación con Júlia y un repetidor con pistas.
