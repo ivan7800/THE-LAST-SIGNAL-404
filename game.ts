@@ -3,7 +3,7 @@ import {errands,returnWard} from './retorno'
 import {acting,bindCostume} from './retrato'
 import {courtyard,yardTargets,yardValid} from './patio'
 import {act,chapters,opening} from './capitulos'
-import {readSide,writeSide} from './guardado'
+import {readSide,writeSide,slotVersion} from './guardado'
 import {exchange} from './central'
 import {surface} from './superficies'
 import {keepsakes,moments} from './hora'
@@ -753,10 +753,13 @@ function beep(f=460){
  let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.connect(v);v.connect(gain);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.32);o.start();o.stop(ac.currentTime+.33)
 }
 let replaying=false
+let savedVersion:string|null=null
 function save(restart=false,arrival=false){
  const snapshot=[stage,x,z,yaw,pitch,choice,torch,april,run]
- if(replaying)return writeSide(snapshot)
- write(snapshot,restart)
+ if(replaying)writeSide(snapshot)
+ else write(snapshot,restart)
+ savedVersion=slotVersion(replaying)
+ if(replaying)return
  if((restart||arrival)&&run.full&&chapters.some(c=>c.stage===stage))writeSide(snapshot,stage)
 }
 // Each shot stores the camera dolly path and its focal point.
@@ -1052,6 +1055,7 @@ function settings(back){
 }
 function resume(data,replay=false){
  replaying=replay
+ savedVersion=slotVersion(replaying)
  if(!data)return menu()
  echoes.reset()
  ;[stage,x,z,yaw,pitch,choice,torch=false,april=false,run=fresh(false)]=data
@@ -1106,9 +1110,9 @@ function menu(){
 function help(back){
  panel('Controles','WASD o flechas para caminar y girar. Pulsa en la escena para mirar con el ratón. E para usar. G o LB resalta la flecha. H o RB abre Ayuda. P para pausar. F para linterna e I para inventario.\n\nEn móvil, arrastra para mirar. Mando estándar con dos sticks, A para usar y Start para pausa. X para luz e Y para inventario. En menús usa la cruceta y A.\n\nAutoguardado al avanzar. Hay luces fluctuantes.',[['Volver',back]])
 }
-function pause(){
+function pause(automatic=false){
  if(paused)return
- active=false;save();options()
+ active=false;if(!automatic||savedVersion===slotVersion(replaying))save();options()
 }
 function options(){panel('Pausa',(replaying?'REPETICIÓN   /   ':'')+goals[stage]+' / '+timing(),[['Seguir',play],['Inventario',journal],['Controles',()=>help(options)],['Tiempos',()=>times(options)],['Expedientes',archive],[muted?'Activar sonido':'Silenciar',()=>{muted=!muted;if(gain)gain.gain.value=muted?0:.045;mix();options()}],['Pantalla completa',fullScreen],['Opciones',()=>settings(options)],['Ayuda de ruta',explain],['Menú',menu]])}
 const goals=['Lee el monitor verde de Control','Habla con Júlia en Clínica','Restablece la corriente en el panel A B C','Busca REC 05 en Radio','Escucha la cinta en ON AIR','Vuelve a la cama de Clínica','Ve al ascensor al fondo de Control','Habla con Miquel a la derecha','Lee las actas a la izquierda en Archivo','Rebobina en el monitor de la derecha','Activa el geófono al final del Pozo','Da media vuelta y vuelve a Bombas','Regresa al monitor de Control']
@@ -1329,12 +1333,12 @@ function end(n){
  panel(['I   /   Alta médica','II   /   Relevo','III   /   Línea muerta'][n],['Abres los ojos. Júlia te retira la venda.\n—Esta vez has vuelto entero.\n\nEn Control alguien sigue pulsando las teclas con tus dedos.','El ascensor baja por primera vez en seis meses. Dentro hay cinco camillas. En todas las pulseras pone Pau Serra.','El teléfono deja de sonar. Durante un minuto solo oyes la respiración de Júlia.\n\nEntonces empieza a sonar dentro de tu pecho.'][n]+(choice?['\n\nEn la mesilla tienes una citación judicial. Tu padre ha pedido que declares primero.','\n\nEn el bolsillo de la quinta camilla encuentras un resguardo doblado en cuatro. Esta vez figura su nombre.','\n\nEn la superficie, una impresora despierta en una oficina vacía. La viuda de Miquel tendrá su copia.'][n]:'\n\nEn abril del año siguiente, la viuda recibe una carta. Según la empresa, Miquel nunca trabajó aquí.')+'\n\nFIN   /   '+duration(),[...(run.full?[['Después del turno',report]]:[]),['Repetir decisión',useAgain],['Menú',menu]])
 }
 function useAgain(){play();use()}
-$('#flash').onclick=()=>torch=!torch;$('#bag').onclick=journal;$('#pause').onclick=pause;$('#use').onclick=use
+$('#flash').onclick=()=>torch=!torch;$('#bag').onclick=journal;$('#pause').onclick=()=>pause();$('#use').onclick=use
 onkeydown=e=>{if(e.repeat)return;if(paused)return;keys[e.code]=1;if(e.code==='KeyG')highlight();if(e.code==='KeyH')explain();if(e.code==='KeyE')use();if(e.code==='KeyF')torch=!torch;if(e.code==='KeyI')journal();if(['KeyP','Escape'].includes(e.code))pause()}
 onkeyup=e=>keys[e.code]=0
 function releaseInput(){
  keys={};drag=null
- if(!paused)pause()
+ if(!paused)pause(true)
 }
 onblur=releaseInput
 let hidden=false
@@ -1342,7 +1346,7 @@ function background(){
  if(hidden)return
  hidden=true
  releaseInput()
- if(active&&!run.finished)save()
+ if(active&&!run.finished&&savedVersion===slotVersion(replaying))save()
  score.pause();breath.pause();film.stop()
  ac?.suspend().catch(()=>{})
 }
@@ -1358,7 +1362,7 @@ let gpuLost=false
 r.domElement.addEventListener('webglcontextlost',()=>{
  gpuLost=true;active=false
  // The diagnostics page has already replaced the HUD.
- if(!paused)save()
+ if(!paused&&savedVersion===slotVersion(replaying))save()
  score.pause();breath.pause();film.stop();ac?.suspend().catch(()=>{})
 })
 document.querySelectorAll('span').forEach((el,i)=>{
