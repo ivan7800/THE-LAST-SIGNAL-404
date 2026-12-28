@@ -26,7 +26,7 @@ const assert=require('node:assert/strict')
  onkeydown({code:'KeyG'});for(let i=0;i<30;i++)step()
  if(idle!==qs('#direction').textContent)throw Error('automatic movement')
  const memories=new Set()
- const sequence=station?['Picar el billete','A Miquel|Seguir sin responder','Bajar a Drenaje','Abrir y correr','Soltar la palanca','Abrir en planta 0','Seguir el cable','Escuchar con Teresa|Ir a Enlaces','Conectar automáticamente|Mantener a tu padre','Volver a Control']:['Buscar a Júlia','Coger la llave','C|B|A|Cruzar a Radio','Llevar al terminal del fondo','Volver a la cama','Soltar la mano','Bajar a Bombas','Preguntar por la alianza|Buscar el parte','Memorizar las horas|Entrar en el recuerdo','Dar la vuelta|Guardar fotografía','Guardar recibo','517|Recoger negativo','Aceptar la llave','Girar la llave','Volver a octubre','−4 min|Ir al pozo','Emitir el parte original','Subir a Control','Cinco']
+ const sequence=station?['Picar el billete','A Miquel|Seguir sin responder','Bajar a Drenaje','Abrir y correr','Soltar la palanca','Abrir en planta 0','Seguir el cable','Escuchar con Teresa|Ir a Enlaces','Conectar automáticamente|Mantener a tu padre','Salir al patio','Primero el este','Acercar el micrófono|Buscar la otra caseta','Dar la vuelta a la tira|Buscar a Júlia','Decirle que vuelva a casa|Ir al repetidor','Sintonizar automáticamente|Bajar al depósito','Sellar el depósito','Volver a Control']:['Buscar a Júlia','Coger la llave','C|B|A|Cruzar a Radio','Llevar al terminal del fondo','Volver a la cama','Soltar la mano','Bajar a Bombas','Preguntar por la alianza|Buscar el parte','Memorizar las horas|Entrar en el recuerdo','Dar la vuelta|Guardar fotografía','Guardar recibo','517|Recoger negativo','Aceptar la llave','Girar la llave','Volver a octubre','−4 min|Ir al pozo','Emitir el parte original','Subir a Control','Cinco']
  let log=[]
  for(const [idx,labels] of sequence.entries()){
   step()
@@ -46,7 +46,7 @@ const assert=require('node:assert/strict')
  if(station){if(JSON.parse(localStorage.getItem("tls404.2"))[8].ticket!=="Miquel")throw Error("ticket");return log}
  if(memories.size!==6)throw Error("Echoes: "+[...memories]);return log
  },station)
- assert.equal(result.length,station?10:19);console.log(station?'Flecha del apeadero, Drenaje y planta 0 con conexión automática OK':'19 objetivos con flecha, giros y avance manual + 6 ecos OK')
+ assert.equal(result.length,station?17:19);console.log(station?'Flecha del apeadero, Drenaje y planta 0 con conexión automática OK':'19 objetivos con flecha, giros y avance manual + 6 ecos OK')
  }
  }finally{await b.close()}
 })()

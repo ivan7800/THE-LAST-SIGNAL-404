@@ -25,7 +25,7 @@ type Check=(x:number,z:number)=>boolean
 // the opposite side of doorways, even when a target is close to a partition.
 export function route(x:number,z:number,target:number[],valid:Check,stage:number):Point[]{
  const [tx,tz]=target,step=.20
- const walls=stage>=25?[-3,-9,-15]:stage>=22?[]:stage>=19?[-11]:stage>=13?[-2,-10,-18,-26]:[-2,-10]
+ const walls=stage>=29?[]:stage>=25?[-3,-9,-15]:stage>=22?[]:stage>=19?[-11]:stage>=13?[-2,-10,-18,-26]:[-2,-10]
  const reached=(a,b)=>Math.hypot(a-tx,b-tz)<1.86&&!walls.some(v=>(v-b)*(v-tz)<0)
  const q:Point[]=[[x,z]],parents=[-1],seen=new Set<number>([0])
  const clear=([a,b]:Point,[c,d]:Point)=>{
@@ -41,7 +41,7 @@ export function route(x:number,z:number,target:number[],valid:Check,stage:number
   if(reached(...stop)&&clear([x,z],stop))return [stop]
  }
  const dirs=[[0,-1],[0,1],[1,0],[-1,0]]
- for(let i=0;i<q.length&&i<9000;i++){
+ for(let i=0;i<q.length&&i<11000;i++){
   const [a,b]=q[i]
   if(reached(a,b)){
    const raw:Point[]=[]
@@ -71,9 +71,17 @@ steps.push(
 steps.push(
  ['Drenaje','Abre la válvula roja','Avanza por la pasarela y usa la rueda roja de la izquierda.'],
  ['Galería B3','Alcanza el cierre verde','Avanza sin parar. Al llegar al cartel verde, pulsa Usar para cerrar la reja. Puedes cruzar sin persecución si te atrapan.'],
- ['Montacargas','Sube a Control','Avanza hasta el pulsador SUBIR del fondo.'])
+ ['Montacargas','Sube a planta 0','Avanza hasta el pulsador SUBIR del fondo.'])
 steps.push(
  ['Central 0','Lee la placa de Teresa','El montacargas se ha parado en una planta clausurada. Busca la placa de madera a la izquierda.'],
  ['Telefonistas','Habla con Teresa','Cruza la puerta de Telefonistas. Teresa lleva auriculares y está junto a la mesa de la derecha.'],
  ['Enlaces','Conecta la línea 0','Usa la mesa de cables de la izquierda. La Bolsa conserva el orden. Puedes pedir una pista o conectar automáticamente.'],
- ['Ascensor','Regresa a Control','Cruza la última puerta y usa el botón verde a la derecha del ascensor.'])
+ ['Ascensor','Sube al patio','Cruza la última puerta y usa el botón verde a la derecha del ascensor.'])
+steps.push(
+ ['Patio','Lee el plano de la izquierda','Sigue la flecha hasta la placa COTA 404. Elige la primera caseta.'],
+ ['Pluviómetros','Examina la primera caseta','Rodea el depósito hasta el panel bajo la marquesina que marca la flecha.'],
+ ['Pluviómetros','Cruza a la otra caseta','Ve al panel de la otra marquesina. La Bolsa conserva las anotaciones.'],
+ ['Patio','Pregunta a Júlia','Busca a Júlia en la esquina sureste, junto a las tuberías.'],
+ ['Antena','Ajusta el repetidor','Busca el panel rojo cerca de la antena. Consulta la Bolsa o usa Pista.'],
+ ['Depósito','Examina el desagüe','Ponte al norte del depósito. Busca el volante rojo entre las barandillas.'],
+ ['Patio','Vuelve a Control','Rodea el agua y usa el botón verde en la puerta de Control.'])

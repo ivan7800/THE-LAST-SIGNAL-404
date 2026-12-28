@@ -6,6 +6,7 @@ export const chapters=[
  {stage:19,x:70,z:6,title:'El tren de las seis',location:'Andén 2'},
  {stage:22,x:110,z:5,title:'Bajo la pasarela',location:'Drenaje'},
  {stage:25,x:160,z:5,title:'La última operadora',location:'Planta 0'},
+ {stage:29,x:210,z:7,title:'El patio de la lluvia',location:'Depósito'},
  {stage:12,x:0,z:4.8,title:'La llamada',location:'Control'}
 ]
 export const opening=[
@@ -15,6 +16,6 @@ export const opening=[
 ]
 
 // Stage IDs follow save-file history, not story order.
-const acts=[[0,1,2,3,4,5,6],[7,8],[13,14,15,16,17,18],[9,10,11],[19,20,21],[22,23,24],[25,26,27,28],[12]]
+const acts=[[0,1,2,3,4,5,6],[7,8],[13,14,15,16,17,18],[9,10,11],[19,20,21],[22,23,24],[25,26,27,28],[29,30,31,32,33,34,35],[12]]
 const byStage=new Map(acts.flatMap((ids,i)=>ids.map(id=>[id,i] as const)))
 export function act(stage:number){return byStage.get(stage)!}

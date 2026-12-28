@@ -3,6 +3,7 @@ import * as T from 'three'
 // Position, end of dolly and point of interest, in station coordinates.
 type Shot=[number[],number[],number[]]
 export const inserts:Record<string,Shot>={
+ shore:[[212.74,1.66,5.63],[213.42,1.61,4.87],[214,1.54,4]],
  operator:[[160.44,1.58,-4.41],[160.89,1.62,-5.1],[161.37,1.52,-6]],
  switchboard:[[159.86,1.69,-10.51],[159.17,1.43,-11.01],[158.66,1.38,-12]],
  register:[[-50.26,1.52,1.04],[-49.98,1.12,.56],[-49.83,.04,0]],

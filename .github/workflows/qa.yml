@@ -29,3 +29,4 @@ jobs:
       - run: node hora.cjs
       - run: node central.cjs
       - run: node capitulos.cjs
+      - run: node patio.cjs

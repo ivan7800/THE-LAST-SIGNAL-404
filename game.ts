@@ -1,3 +1,4 @@
+import {courtyard,yardTargets,yardValid} from './patio'
 import {act,chapters,opening} from './capitulos'
 import {readSide,writeSide} from './guardado'
 import {exchange} from './central'
@@ -272,7 +273,7 @@ function actor(X,Z,miner=false,rail=false,operator=false){
    a.rotation.x=(i===0?1:-1)*stride*.43-.13-.56*gesture+.045*Math.cos(t+i)
    b.rotation.x=-.2-gesture*.98
   })
-  const performing=paused&&((miner&&['worker','mine'].includes(shot))||(rail&&shot==='inspector')||(operator&&shot==='operator')||(!operator&&!rail&&!miner&&shot==='nurse'))
+  const performing=paused&&((miner&&['worker','mine'].includes(shot))||(rail&&shot==='inspector')||(operator&&shot==='operator')||(!operator&&!rail&&!miner&&['nurse','shore'].includes(shot)))
   const seconds=Math.max(0,(performance.now()-cutStart)/1000)
   const lift=performing?Math.min(1,Math.max(0,(seconds-.37)*1.3)):0
   const side=miner?1:0
@@ -555,6 +556,8 @@ const insert=keepsakes(scene,box,sign,hoop,wood)
 const platform=station(scene,box,sign,ceramic,steel,masonry)
 const oldFloor=exchange(scene,box,sign,tube,wood,masonry,ceramic)
 const teresa=actor(161.37,-6,false,false,true)
+const yard=courtyard(scene,box,sign,tube,hoop,masonry,grate,surface('water'))
+const shoreNurse=actor(214,4)
 const inspector=actor(71.3,-8,false,true)
 // Batch stationary architecture by material and room for mobile GPUs.
 const batches=new Map()
@@ -611,7 +614,7 @@ function mix(){
 function chill(){
  breath.currentTime=0;breath.play().catch(()=>{})
 }
-function total(){return run.full?29:19}
+function total(){return run.full?36:19}
 function number(){return stage===12?total():stage>=19?stage:stage>=13?stage-3:stage>=9?stage+7:stage+1}
 function jump(n){
  stage=n;save(false,true);play();mix()
@@ -645,6 +648,11 @@ function journal(){
  if(april&&(stage>=16||stage<13))list.push('Negativo   /   La cámara del comedor muestra un muro sin puerta.')
  if(april&&(stage>=17||stage<13))list.push('Llave del doce   /   Encontrada junto a Miquel.')
  if(stage===27)list.push('En la mano   /   Casa → Garita → Auxilio')
+ if(stage>=30&&stage<=34){
+  if(stage>=32||stage===31&&!run.eastFirst)list.push('Caseta A   /   Primero la lluvia')
+  if(stage>=32||stage===31&&run.eastFirst)list.push('Caseta B   /   La voz al final')
+  if(stage>=33)list.push('Júlia   /   La campana va en medio')
+ }
  panel('Bolsillos de Pau',list.join('\n\n'),[['Cerrar',play],...(notes(run).length?[['Recuerdos de Pau',recollections]]:[]),['Linterna',()=>{torch=!torch;journal()}]])
 }
 function flip(){
@@ -720,7 +728,7 @@ const cuts={...inserts,
 }
 function setShot(title,home){
  shot=home?'home':title.startsWith('Júlia')?'nurse':title.startsWith('Miquel')?'worker':title.startsWith('Bombas')?(choice?'worker':'lost'):title.startsWith('Casete')?'tape':title.startsWith('Pulsera')?'bed':title.startsWith('III   /   La prueba')?'void':title.startsWith('03:17')?'line':''
- shot=opening.find(p=>p.title===title)?.shot||extraShot(title)||(title.startsWith('Ferran   /')?'inspector':shot)
+ shot=stage===32&&title.startsWith('Júlia   /')?'shore':opening.find(p=>p.title===title)?.shot||extraShot(title)||(title.startsWith('Ferran   /')?'inspector':shot)
  film.cue(shot==='prologueMine'?'collapse':shot==='prologueCall'?'tape':shot,muted)
  main.dataset.scene=shot
  cutStart=performance.now();main.classList.toggle('cut',!!shot)
@@ -735,7 +743,12 @@ function direct(t){
  const wind=haunt(t,stage,z,!!config.still)
  faceLight.color.set(s==='inspector'?0xffbe80:s==='nurse'?0xb4e3e1:0xffce9e)
  faceLight.intensity=0
- if(stage>=25&&!a){
+ if(stage>=29&&!a){
+  faceLight.color.set(run.drained?0xefa34f:0x84b9ef)
+  faceLight.position.set(210,3.8,0);faceLight.distance=14
+  faceLight.intensity=25+3*Math.sin(t*.92)
+ }else faceLight.distance=2.9
+ if(stage>=25&&stage<=28&&!a){
   faceLight.color.set(stage===27?0x72cfbb:0xffc683)
   faceLight.position.set(160,2.52,Math.round(z/6)*6)
   faceLight.intensity=6+Math.sin(t*1.7)
@@ -764,6 +777,8 @@ function direct(t){
  faceLight.intensity=cam.position.x < -35?.54:s==='void'?1:s==='home'?1.1+.36*Math.sin(t*1.32):1.55
  }
  platform(t,stage,z,beep)
+ yard(stage,t,run.drained)
+ shoreNurse(t,stage>=29&&stage<=32)
  oldFloor(stage,t,run.links||0)
  teresa(t,stage===25||stage===26||(stage===27&&!run.links))
  inspector(t,stage===19||stage===20)
@@ -791,7 +806,7 @@ function direct(t){
 }
 
 type Entry={read:number[],order:number[],history:string[],solved:boolean,answer?:number,skipped?:boolean}
-function fresh(full=true){return {...({} as Notebook),full,byAct:{} as Record<number,number>,links:0,rescue:0,stories:{} as Record<number,number>,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
+function fresh(full=true){return {...({} as Notebook),full,eastFirst:false,rainTalk:0,tuned:0,drained:undefined as boolean|undefined,yardVersion:1,byAct:{} as Record<number,number>,links:0,rescue:0,stories:{} as Record<number,number>,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
 let run=fresh(),active=false,previous=performance.now()
 function keepTime(){
  const now=performance.now()
@@ -855,6 +870,8 @@ function report(){
   if(reply===0||reply===1)rows.push(m.after[reply])
  })
  if(run.rescue)rows.push(run.rescue===1?'En la placa de Teresa solo queda la fecha de nacimiento. Hoy, por primera vez, le han dado cuerda a su reloj.':'El sindicato recibe una cinta con la voz del director. En el reverso, Teresa ha escrito los nombres de todas las telefonistas.')
+ if(run.drained!==undefined)rows.push(run.drained?'A nueve kilómetros de la estación, un pescador oye a su hermano muerto pedirle que afloje el sedal.':'En la revisión de diciembre, el agua del depósito pesa exactamente lo mismo que cinco hombres.')
+ if(run.rainTalk)rows.push(['','Dentro del guardapelo, Júlia abre los ojos.','Júlia le devuelve el guardapelo a tu madre. En la foto ya salen las dos.','El primer autobús recoge a una mujer descalza. Pide un billete hasta el mar.'][run.rainTalk])
  const marked=notes(run).filter(n=>n.trust!==undefined)
  if(marked.length)rows.push(marked.every(n=>n.trust)?'Júlia lee el cuaderno y se detiene en tu firma. «Yo te enseñé a escribir así. Tenías seis años».':marked.some(n=>n.trust)?'Dos tintas en el cuaderno. Bajo cada frase de Pau, alguien ha escrito a lápiz la fecha en que va a suceder.':'Las páginas que tachaste han quedado en blanco. Al trasluz se lee la presión de una mano diminuta. «Yo sí me acuerdo de ti».')
  panel('Después del turno',rows.join('\n\n')+'\n\nTiempo de partida   '+timing(),[['Repetir decisión',useAgain],['Tiempos',()=>times(report)],['Menú',menu]])
@@ -932,7 +949,7 @@ function play(){
 function panel(title,body,options:any[],home=false){
  main.classList.remove('chapters')
  main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
- main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　ALPHA 1.9</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
+ main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　ALPHA 2.0</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
  for(let [label,action] of options){
  let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
  }
@@ -953,6 +970,11 @@ function resume(data,replay=false){
  if(!data)return menu()
  echoes.reset()
  ;[stage,x,z,yaw,pitch,choice,torch=false,april=false,run=fresh(false)]=data
+ if(!run.yardVersion){
+  if(run.byAct?.[7]!==undefined){run.byAct[8]=run.byAct[7];delete run.byAct[7]}
+  run.yardVersion=1
+ }
+ if(stage>=29)yardRoute()
  active=true;previous=performance.now();seq='';play()
 }
 
@@ -972,11 +994,11 @@ function selectChapter(){
    const checkpoint=readSide(stage)
    const initial=fresh()
    if(i>=5)initial.ticket='Pau'
-   if(i===7)initial.rescue=1
+   if(i>=7)initial.rescue=1
    const data=checkpoint||[stage,x,z,0,0,i>=4?1:0,i===2,i>=2,initial]
    if(checkpoint?.[8])Object.assign(data[8],{elapsed:0,caseMs:0,otherMs:0,byAct:{},finished:false})
    const origin=checkpoint?'Conservas tus decisiones. El tiempo de la repetición empieza en cero.':i===0?'Comenzarás desde el primer objetivo.':'Este capítulo aún no tiene un punto de entrada guardado. Usarás decisiones predefinidas.'
-   panel(title,location+'   /   '+String(i+1).padStart(2,'0')+' de 08\n\n'+origin+'\n\n'+(prior?'Sustituirá la repetición anterior. ':'')+'Tu campaña principal se conserva.',[
+   panel(title,location+'   /   '+String(i+1).padStart(2,'0')+' de 09\n\n'+origin+'\n\n'+(prior?'Sustituirá la repetición anterior. ':'')+'Tu campaña principal se conserva.',[
     ['Jugar capítulo',()=>{resume(data,true);save()}],['Volver',selectChapter]])
   }]),
   ['Menú',menu]])
@@ -1009,6 +1031,7 @@ targets.push([38.56,1],[41.57,-6],[38.46,-14],[41.47,-22],[40,-31.85],[40,-10.26
 targets.push([68.52,0],[71.3,-8],[70,-17.35])
 targets.push([108.78,0],[110.89,-17.35],[110,-25.5])
 targets.push([158.52,0],[161.37,-6],[158.66,-12],[160.9,-19.35])
+targets.push(...yardTargets.map(([u,z])=>[210+u,z]))
 goals.push(...steps.slice(19).map(row=>row[1]))
 const heading=$('header'),bearing=$('#bearing'),direction=$('#direction'),prompt=$('footer')
 const compass=$('#compass'),echoes=createEchoes(scene,$('#whisper'))
@@ -1058,7 +1081,7 @@ $('#help').onclick=explain
 
 function near(){
  const [a,b]=targets[stage],dx=a-x,dz=b-z,d=Math.hypot(dx,dz)
- return d<2.55&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)>.22*d&& !(stage>=25?[-3,-9,-15]:stage>=22?[]:stage>=19?[-11]:stage>=13?[-2,-18,-26]:[-2,-10]).some(v=>(v-b)*(v-z)<0)
+ return d<2.55&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)>.22*d&& !(stage>=29?[]:stage>=25?[-3,-9,-15]:stage>=22?[]:stage>=19?[-11]:stage>=13?[-2,-18,-26]:[-2,-10]).some(v=>(v-b)*(v-z)<0)
 }
 function next(){stage++;save(false,true);play()}
 let seq=''
@@ -1086,7 +1109,7 @@ function oldExchange(){
  if(stage===25)return panel('Planta 0   /   Clausurada','En la junta de las puertas del montacargas asoma un cable de tela. Tiras de él. Al otro extremo, en una sala sin luz, alguien arrastra una silla.\n\n«A Teresa Vidal, telefonista. 1929 – 1972. Sus compañeras de noche».\n\nEn la repisa hay un vaso de café. La leche acaba de formar una piel tan fina que se rompe cuando soplas.',[['Seguir el cable',next]])
  if(stage===26)return panel('Teresa   /   Turno de noche','—De pequeño te dormías debajo de mi mesa. Cada vez que sonaba el timbre me dabas una patada en la espinilla.\n\nSe sube la media. En la piel queda la marca de una suela diminuta.\n\n—He visto tu placa.\n—Ya. A las otras les dieron un reloj.\n\nSe aparta un auricular para que escuches. Una mujer está pidiendo una ambulancia para su hijo.',[['Escuchar con Teresa',()=>panel('Teresa   /   El enlace','—En el setenta y dos le dije a tu madre que no quedaban líneas. Mentí. Tu padre tenía una conferencia con Barcelona y yo no me atreví a cortarla.\n\nLa mujer del auricular dice tu dirección.\n\n—Hoy te toca a ti, Pau. Primero llama a Casa. De allí pasa a la Garita. Que te abran la línea de Auxilio.\n\nTe escribe las tres palabras en el dorso de la mano.',[['Ir a Enlaces',next]])]])
  if(stage===27)return patchLine()
- panel('Planta 0   /   Salida',run.rescue===1?'Antes de que se cierren las puertas, oyes a tu madre dar las gracias. De fondo, un niño protesta porque le han cortado la manga del pijama.\n\nEn el espejo del ascensor, la manga izquierda de tu uniforme se abre desde la muñeca hasta el hombro.':'Del auricular cuelga un hilo de saliva. Teresa ha dejado de respirar para que puedas oír mejor.\n\nTu padre, en Barcelona, pregunta si todavía sigue ahí la chica de la centralita. Es la primera vez que le oyes llorar.',[['Volver a Control',control]])
+ panel('Planta 0   /   Salida',run.rescue===1?'Antes de que se cierren las puertas, oyes a tu madre dar las gracias. De fondo, un niño protesta porque le han cortado la manga del pijama.\n\nEn el espejo del ascensor, la manga izquierda de tu uniforme se abre desde la muñeca hasta el hombro.':'Del auricular cuelga un hilo de saliva. Teresa ha dejado de respirar para que puedas oír mejor.\n\nTu padre, en Barcelona, pregunta si todavía sigue ahí la chica de la centralita. Es la primera vez que le oyes llorar.',[['Salir al patio',()=>{x=210;z=7;yaw=pitch=0;yardRoute();jump(29)}]])
 }
 function patchLine(note=''){
  const sequence=['Casa','Garita','Auxilio']
@@ -1103,6 +1126,51 @@ function patchLine(note=''){
   ...[2,0,1].filter(j=>j>=n).map(j=>[sequence[j],()=>join(j)]),
   ['Pista',()=>patchLine('Conecta ahora «'+sequence[n]+'».')],['Conectar automáticamente',()=>{run.links=3;save();patchLine()}],['Volver a la sala',play]])
 }
+function yardPanel(){
+ const east=run.eastFirst
+ if(stage===29){
+  const first=(right:boolean)=>{run.eastFirst=right;yardRoute();next()}
+  return panel('IV   /   El patio de la lluvia','Al salir del ascensor te mojas los zapatos. Hace seis meses que no ves el cielo.\n\nEn la pared, un plano del antiguo depósito. Dos casetas recogían la lluvia para medir la contaminación de la mina. Al pie del plano, tu firma y una instrucción.\n\n«Si los dos registros coinciden, no abra la compuerta».\n\nAlguien ha tachado el «no» con una moneda.',[['Primero el oeste',()=>first(false)],['Primero el este',()=>first(true)]])
+ }
+ if(stage===30||stage===31){
+  const west=(stage===30)!==east
+  const exit=stage===30?'Buscar la otra caseta':'Buscar a Júlia'
+  const note=stage===30?'En la caseta de enfrente se enciende una luz. Una mano empaña el cristal desde dentro.':'Vuelves a mirar el registro. Las dos casetas cuentan lo mismo. Cinco personas sobre el agua. Solo cuatro en la pasarela.'
+  if(west)return panel('Caseta A   /   La tira de papel','El pluviómetro escupe una cinta de papel cuadriculado. Empieza el nueve de abril y termina esta madrugada. Una línea recta atraviesa los seis meses.\n\nEn el margen hay una huella de pie descalzo. Apoyas tu mano. Del papel sube el calor de una baldosa al sol.\n\nEn el reverso, la letra de Miquel. «Para escuchar el depósito, empieza por la lluvia».',[['Dar la vuelta a la tira',()=>panel('Caseta A   /   06:24','La cuadrícula se vuelve transparente. Ves cinco sombras cruzar la superficie del depósito. Contienes el aliento. La del centro se para a esperarte.\n\n'+note,[[exit,next]])]])
+  return panel('Caseta B   /   El parte de voz','La caja contiene un micrófono envuelto en un calcetín de lana. Lo reconoces por el hilo verde con que tu madre te zurcía los talones.\n\nMIQUEL   Pau, voy a poner el micro al borde del agua. Quiero que le digas a mi mujer lo que oyes.\n\nCuatro pares de botas. Un niño contando con la boca llena de agua.\n\nMIQUEL   Y al final, cuando te lo pida, le das la voz.',[['Acercar el micrófono',()=>panel('Caseta B   /   La quinta voz','Te pones el calcetín en la oreja. Las cuatro personas del puente acaban de llegar al otro lado. El niño sigue contando. Al llegar a tu edad, vuelve a empezar.\n\n'+note,[[exit,next]])]])
+ }
+ if(stage===32){
+  const tell=(answer:number)=>{run.rainTalk=answer;next()}
+  return panel('Júlia   /   La orilla','—Cuando te sacaron del agua se te había deshecho el carnet en el bolsillo. Me pasé toda la noche juntando trocitos encima de una bandeja de acero.\n\nTe enseña las yemas de los dedos, teñidas de azul.\n\n—En la foto salías con el uniforme de Radio. En la fecha de nacimiento ponía el lunes pasado.\n\nLe preguntas cómo se escucha el depósito.\n—Primero lo de la caseta A, después la campana y al final lo de la B.',[
+   ['Preguntar por la foto',()=>panel('Júlia   /   El carnet','—¿Todavía la tienes?\n\n—Me la pidió tu madre. Le recortó los bordes para meterla en un guardapelo.\n\nSe toca el cuello. Acaba de darse cuenta de que lo lleva puesto.\n\n—Si te lo doy, ¿me dejas ir a casa?',[
+    ['Aceptar el guardapelo',()=>tell(1)],['Que lo conserve',()=>tell(2)]])],
+   ['Decirle que vuelva a casa',()=>panel('Júlia   /   El relevo','—¿Y quién va a quedarse contigo?\n\nLa respuesta llega desde el agua con tu voz de niño.\n\n—Yo.\n\nJúlia se quita los zapatos y los ata por los cordones. Se marcha con ellos al hombro, sin volver la cabeza.',[['Ir al repetidor',()=>tell(3)]])]])
+ }
+ if(stage===33)return tuneRain()
+ if(stage===34){
+  const decide=(open:boolean)=>{run.drained=open;chill();next()}
+  return panel('Depósito   /   Cota 404','Cinco caras asoman al ras del agua. Todas tienen la pequeña cicatriz que te hiciste al aprender a afeitarte.\n\n'+(run.rescue===1?'Una de ellas escupe una moneda contra la rejilla.':'La de en medio repite palabra por palabra la llamada de tu padre.')+'\n\nDebajo del volante, una inscripción. «Vaciado al cauce del pueblo».\n\nEl niño deja de contar.\n—Pau, aquí abajo ya no cabemos.',[['Abrir al río',()=>decide(true)],['Sellar el depósito',()=>decide(false)]])
+ }
+ panel('Patio   /   El umbral',(run.drained?'Al otro lado del muro, el río empieza a bajar con la voz de cinco hombres. Un perro ladra en el pueblo. Los cinco le contestan por su nombre.':'La lluvia cesa. El depósito queda lleno hasta el borde. Al pasar junto a la barandilla, algo golpea el metal desde dentro. Dos golpes, una pausa, otro golpe.')+'\n\n'+(run.rainTalk===1?'El guardapelo se abre en tu bolsillo. Detrás de la foto hay otra, de Júlia durmiendo en el banco del andén.':'Sobre el botón de llamada, una huella azul.')+'\n\nAl fin se enciende el letrero de Control.',[['Volver a Control',control]])
+}
+function yardRoute(){
+ for(const i of [0,1]){
+  const j=run.eastFirst?1-i:i
+  targets[30+i]=[210+yardTargets[1+j][0],-4]
+  steps[30+i][1]=j?'Ve a la caseta B · Este':'Ve a la caseta A · Oeste'
+  goals[30+i]=steps[30+i][1]
+ }
+ routeStage=-1
+}
+function tuneRain(note=''){
+ const values=['Lluvia','Campana','Voz'],n=run.tuned||0
+ if(n===3)return panel('Antena   /   Canal abierto','Entre la lluvia y la voz del niño, la campana de la iglesia da las tres. A cada golpe, una ventana del pueblo se ilumina bajo el agua.\n\nLa última es la de tu cocina. Tu madre está de espaldas, esperando a que hierva la leche.',[['Bajar al depósito',next]])
+ function connect(i:number){
+  if(i!==n){beep(78);return tuneRain('La aguja cae. Se mantienen los canales correctos.')}
+  run.tuned=i+1;beep(265+90*i);save();tuneRain()
+ }
+ panel('Antena   /   Repetidor','Reconstruye el sonido del depósito. La caseta A indicaba el primer canal y la B, el último. Júlia te dio el del medio.\n\n'+(values.slice(0,n).join(' → ')||'Sin señal')+'   ·   '+n+' de 3\n\n'+note,[...[2,0,1].filter(i=>i>=n).map(i=>[values[i],()=>connect(i)]),['Pista',()=>tuneRain('Prueba con «'+values[n]+'».')],['Sintonizar automáticamente',()=>{run.tuned=3;save();tuneRain()}],['Volver al patio',play]])
+}
 function control(){x=0;z=4.8;yaw=pitch=0;jump(12)}
 function railway(){
  if(stage===19)return panel('Andén 2   /   Sin parada','El ascensor se abre al aire libre. Te llega el olor de la lana mojada. La máquina te devuelve un billete todavía caliente.'+trace(10,'En el canto se lee «Freno de emergencia». Te han cobrado el retraso en años.','Los dos billetes están grapados. Al separarlos queda un agujero justo donde debería ir el apellido.')+'\n\nEn la vía alguien silba la canción que tu padre tarareaba antes del derrumbe.',[['Picar el billete',()=>{chill();next()}]])
@@ -1118,7 +1186,7 @@ function use(){
  if(!near()){explain();return}
  const chapter=cases.findIndex(c=>c.at===stage)
  if(run.full&&chapter>=0&&run.entries[chapter]?.answer===undefined){investigate(chapter);return}
- beep(195);if(stage>=25){oldExchange();return}if(stage>=22){underground();return}if(stage>=19){railway();return}if(stage>=13){aprilAction();return}
+ beep(195);if(stage>=29){yardPanel();return}if(stage>=25){oldExchange();return}if(stage>=22){underground();return}if(stage>=19){railway();return}if(stage>=13){aprilAction();return}
  switch(stage){
  case 0:panel('Registro automático   /   03:17','VOZ 1   ¿Cuántos bajasteis?\nTÚ   Cuatro.\nVOZ 1   Vuelve a contar.\n\nLa hora del sistema marca las 02:51. Faltan veintiséis minutos para que digas eso.',[['Buscar a Júlia',next]]);break
  case 1:panel('Júlia   /   Enfermería','—Me dijiste que lo desenchufara si volvía a hablar.\n—¿Al director?\n—Al altavoz, Pau.\n\nTe pone una llave en la mano. Sigue sujetándote los dedos.\n—Ayer me llamaste mamá, Pau. ¿Te acuerdas de eso?\n—El cuadro está al fondo a la derecha. Primero Clínica, después Radio y al final el Pozo.',[['Coger la llave',()=>interlude(0,next)]]);break
@@ -1166,6 +1234,7 @@ onpointermove=e=>{
  else if(drag&&r.domElement.hasPointerCapture(e.pointerId)){yaw-=(e.clientX-drag[0])*.007*sensitivity();pitch-=(e.clientY-drag[1])*.005*sensitivity()*vertical();drag=[e.clientX,e.clientY]}
 }
 function valid(a,b){
+ if(stage>=29)return yardValid(a,b)
  if(stage>=25){
   const u=a-160
   return Math.abs(u)<1.76&&b<6.45&&b>-20.2&&![-3,-9,-15].some(v=>Math.abs(v-b)<.47&&Math.abs(u)>.66)
