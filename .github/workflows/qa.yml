@@ -31,3 +31,4 @@ jobs:
       - run: node capitulos.cjs
       - run: node patio.cjs
       - run: node retrato.cjs
+      - run: node retorno.cjs

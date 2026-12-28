@@ -1,5 +1,10 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 2.2.0-alpha · 28 de diciembre de 2026
+
+- Toma diecisiete en el capítulo IX. Tres pasos guiados, dos estados de la estación y una grabación que afecta a la conversación final y al informe.
+- Guardado entre pasos y reproducción desde Capítulos. Pruebas de ambas decisiones, rutas y compatibilidad.
+
 ## 2.1.0-alpha · 28 de diciembre de 2026
 
 - Cinco interpretaciones sobre el esqueleto existente, con una segunda para Júlia en el patio.

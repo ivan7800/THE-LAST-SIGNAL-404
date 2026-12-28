@@ -1,3 +1,4 @@
+import {errands,returnWard} from './retorno'
 import {acting,bindCostume} from './retrato'
 import {courtyard,yardTargets,yardValid} from './patio'
 import {act,chapters,opening} from './capitulos'
@@ -599,6 +600,7 @@ const yard=courtyard(scene,box,sign,tube,hoop,masonry,grate,surface('water'))
 const shoreNurse=actor(214,4)
 const inspector=actor(71.3,-8,false,true)
 // Batch stationary architecture by material and room for mobile GPUs.
+const wardEcho=returnWard(scene,box,texture)
 const batches=new Map()
 for(const m of [...scene.children]){
  if(m===terminal.screen||m===lostMark||m===fifth||!(m instanceof T.Mesh)||!m.geometry.isBufferGeometry||m.geometry.type!=='BoxGeometry'||m.position.y<0&&m.position.y<-1)continue
@@ -782,7 +784,12 @@ function direct(t){
  const wind=haunt(t,stage,z,!!config.still)
  faceLight.color.set(s==='inspector'?0xffbe80:s==='shore'?0xb1ceff:s==='nurse'?0xb4e3e1:0xffce9e)
  faceLight.intensity=0
- if(stage>=29&&!a){
+ if(errand()&&!a){
+  faceLight.color.set(run.drained?0xff4422:0x47e6ff)
+  faceLight.position.set(-.6,2.1,z-1)
+  faceLight.distance=5
+  faceLight.intensity=config.still?6:6+1.6*Math.sin(t*1.6)
+ }else if(stage>=29&&!a){
   faceLight.color.set(run.drained?0xefa34f:0x84b9ef)
   faceLight.position.set(210,3.8,0);faceLight.distance=14
   faceLight.intensity=25+3*Math.sin(t*.92)
@@ -817,6 +824,7 @@ function direct(t){
  faceLight.intensity=cam.position.x < -35?.54:s==='void'?1:s==='home'?1.1+.36*Math.sin(t*1.32):1.55
  }
  platform(t,stage,z,beep)
+ wardEcho(errand()?run.returnPart:0,!!run.drained,z,t,!!config.still)
  yard(stage,t,run.drained)
  shoreNurse(t,stage>=29&&stage<=32)
  oldFloor(stage,t,run.links||0)
@@ -846,7 +854,7 @@ function direct(t){
 }
 
 type Entry={read:number[],order:number[],history:string[],solved:boolean,answer?:number,skipped?:boolean}
-function fresh(full=true){return {...({} as Notebook),full,eastFirst:false,rainTalk:0,tuned:0,drained:undefined as boolean|undefined,yardVersion:1,byAct:{} as Record<number,number>,links:0,rescue:0,stories:{} as Record<number,number>,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
+function fresh(full=true){return {...({} as Notebook),full,returnPart:0,airTape:undefined as boolean|undefined,eastFirst:false,rainTalk:0,tuned:0,drained:undefined as boolean|undefined,yardVersion:1,byAct:{} as Record<number,number>,links:0,rescue:0,stories:{} as Record<number,number>,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
 let run=fresh(),active=false,previous=performance.now()
 function keepTime(){
  const now=performance.now()
@@ -910,6 +918,7 @@ function report(){
   if(reply===0||reply===1)rows.push(m.after[reply])
  })
  if(run.rescue)rows.push(run.rescue===1?'En la placa de Teresa solo queda la fecha de nacimiento. Hoy, por primera vez, le han dado cuerda a su reloj.':'El sindicato recibe una cinta con la voz del director. En el reverso, Teresa ha escrito los nombres de todas las telefonistas.')
+ if(run.airTape!==undefined)rows.push(run.airTape?'El ayuntamiento recibe dieciséis quejas por ruido. En la decimoséptima llamada, una mujer pide que vuelvan a poner la voz de su hijo.':'Laia guarda la cinta en la caja de los dientes de leche. Años después descubre que el niño ha seguido grabando por la otra cara.')
  if(run.drained!==undefined)rows.push(run.drained?'A nueve kilómetros de la estación, un pescador oye a su hermano muerto pedirle que afloje el sedal.':'En la revisión de diciembre, el agua del depósito pesa exactamente lo mismo que cinco hombres.')
  if(run.rainTalk)rows.push(['','Dentro del guardapelo, Júlia abre los ojos.','Júlia le devuelve el guardapelo a tu madre. En la foto ya salen las dos.','El primer autobús recoge a una mujer descalza. Pide un billete hasta el mar.'][run.rainTalk])
  const marked=notes(run).filter(n=>n.trust!==undefined)
@@ -980,6 +989,7 @@ function archive(){
 }
 
 function play(){
+ returnRoute()
  film.stop()
  routeStage=-1;
  active=true;previous=performance.now();
@@ -989,7 +999,7 @@ function play(){
 function panel(title,body,options:any[],home=false){
  main.classList.remove('chapters')
  main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
- main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　ALPHA 2.1</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
+ main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　ALPHA 2.2</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
  for(let [label,action] of options){
  let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
  }
@@ -1037,6 +1047,7 @@ function selectChapter(){
    if(i>=7)initial.rescue=1
    const data=checkpoint||[stage,x,z,0,0,i>=4?1:0,i===2,i>=2,initial]
    if(checkpoint?.[8])Object.assign(data[8],{elapsed:0,caseMs:0,otherMs:0,byAct:{},finished:false})
+   if(stage===12){data[8].returnPart=1;data[8].drained??=false}
    const origin=checkpoint?'Conservas tus decisiones. El tiempo de la repetición empieza en cero.':i===0?'Comenzarás desde el primer objetivo.':'Este capítulo aún no tiene un punto de entrada guardado. Usarás decisiones predefinidas.'
    panel(title,location+'   /   '+String(i+1).padStart(2,'0')+' de 09\n\n'+origin+'\n\n'+(prior?'Sustituirá la repetición anterior. ':'')+'Tu campaña principal se conserva.',[
     ['Jugar capítulo',()=>{resume(data,true);save()}],['Volver',selectChapter]])
@@ -1084,7 +1095,35 @@ function highlight(){
  void compass.offsetWidth
  compass.classList.add('ping')
 }
+const finalStep=steps[12],finalTarget=targets[12],finalGoal=goals[12]
+function errand(){
+ return stage===12&&run.full?errands[run.returnPart-1]:undefined
+}
+function returnRoute(){
+ const e=errand()
+ steps[12]=e?.hint||finalStep
+ targets[12]=e?.point||finalTarget
+ goals[12]=e?.hint[1]||finalGoal
+}
+function returnPanel(){
+ const advance=()=>{run.returnPart++;save();play();chill()}
+ if(run.returnPart===1)return panel('Clínica   /   La sábana',
+  (run.drained?'Las huellas de barro llegan hasta la cama. Por debajo de la sábana asoma un junco. Lo coges entre dos dedos y tiras. Al otro extremo, a kilómetros de aquí, un perro empieza a ladrar.':'Has sellado el depósito. El agua te cubre los zapatos. Hay un vaso boca abajo sobre la almohada y, dentro, una polilla seca.')+
+  '\n\nLa cama está vacía. Al levantar la sábana descubres el molde de un niño en el colchón. En el hueco de la oreja alguien ha cosido un altavoz diminuto.\n\n—Papá dice que si grabo la frase entera ya puedo irme a casa. ¿Me la lees otra vez?\n\nEn Radio se pone en marcha una bobina.',[['Seguir la voz',advance]])
+ if(run.returnPart===2)return panel('Radio   /   Toma diecisiete',
+  'La cinta se desenrolla encima de tus zapatos. Reconoces a tu padre por la forma de carraspear antes de pedir un favor.\n\n—Otra vez, Pau. Despacio. «Mi padre hizo todo lo que pudo».\n—¿Puedo decir lo de la puerta?\n—Eso lo cuento yo.\n\nDieciséis intentos. En el último, el niño espera a que su padre salga a fumar. Acerca la boca al micrófono.\n\n—Yo estaba allí. Me dejó sujetar la linterna.'+
+  (run.ticket==='Pau'?'\n\nUn billete infantil cae de la bobina. Al dorso, con tu letra de entonces, pone «No me hagáis volver».':'\n\nOyes a Miquel al otro lado de la puerta. Le pide al niño que apunte la luz por debajo, para saber si aún es de día.')+
+  '\n\nEn Clínica salta un relé.',[['Volver al cuadro',advance]])
+ const decide=(air:boolean)=>{run.airTape=air;advance()}
+ panel('Clínica   /   Canal de guardia',
+  'Detrás de la tapa del cuadro hay un sobre con un diente de leche. Tu madre escribió la fecha a lápiz. Es el día del derrumbe.\n\n'+
+  (run.rescue===1?'Teresa baja la voz.\n—Tu madre sigue al teléfono, Pau. Si abro el canal se va a enterar con todo el pueblo.':'Teresa tapa el micrófono con la mano.\n—Tu padre está escuchando. Lleva un rato pidiéndome que corte.')+
+  '\n\nPuedes emitir la última toma por los altavoces del valle o guardar el original para Laia. La luz verde de Control parpadea.',[
+   ['Emitir la voz',()=>decide(true)],['Guardar para Laia',()=>decide(false)]])
+}
+
 function clue(){
+ if(errand())return ''
  const i=cases.findIndex(c=>c.at===stage),entry=run.entries[i]
  if(!run.full||i<0||entry?.answer!==undefined)return ''
  if(!entry)return 'Al usarlo abrirás una investigación. Lee las cuatro pistas, ordénalas y resuelve el mecanismo.'
@@ -1211,7 +1250,7 @@ function tuneRain(note=''){
  }
  panel('Antena   /   Repetidor','Reconstruye el sonido del depósito. La caseta A indicaba el primer canal y la B, el último. Júlia te dio el del medio.\n\n'+(values.slice(0,n).join(' → ')||'Sin señal')+'   ·   '+n+' de 3\n\n'+note,[...[2,0,1].filter(i=>i>=n).map(i=>[values[i],()=>connect(i)]),['Pista',()=>tuneRain('Prueba con «'+values[n]+'».')],['Sintonizar automáticamente',()=>{run.tuned=3;save();tuneRain()}],['Volver al patio',play]])
 }
-function control(){x=0;z=4.8;yaw=pitch=0;jump(12)}
+function control(){run.returnPart=run.full?1:0;x=0;z=4.8;yaw=pitch=0;jump(12)}
 function railway(){
  if(stage===19)return panel('Andén 2   /   Sin parada','El ascensor se abre al aire libre. Te llega el olor de la lana mojada. La máquina te devuelve un billete todavía caliente.'+trace(10,'En el canto se lee «Freno de emergencia». Te han cobrado el retraso en años.','Los dos billetes están grapados. Al separarlos queda un agujero justo donde debería ir el apellido.')+'\n\nEn la vía alguien silba la canción que tu padre tarareaba antes del derrumbe.',[['Picar el billete',()=>{chill();next()}]])
  if(stage===20){
@@ -1224,6 +1263,7 @@ function railway(){
 function use(){
  if(paused)return
  if(!near()){explain();return}
+ if(errand())return returnPanel()
  const chapter=cases.findIndex(c=>c.at===stage)
  if(run.full&&chapter>=0&&run.entries[chapter]?.answer===undefined){investigate(chapter);return}
  beep(195);if(stage>=29){yardPanel();return}if(stage>=25){oldExchange();return}if(stage>=22){underground();return}if(stage>=19){railway();return}if(stage>=13){aprilAction();return}
@@ -1240,7 +1280,7 @@ function use(){
  case 9:rewind();break
  case 10:panel('III   /   La prueba','El geófono repite la voz de tu padre, el director.\n\n—Pau, si reconocemos que lo mandé bajar, nos cierran esto. Firma tú por mí.\n\nLa aguja abre una línea en el papel. Del altavoz sale el ruido de una cuchara golpeando un plato. Miquel sigue esperando la cena.',[['Emitir el parte original',()=>record(true)],['Borrar a Miquel del turno',()=>record(false)]]);break
  case 11:panel('Bombas   /   03:16',choice?'Miquel sostiene el resguardo de la transmisión. Lo pliega en cuatro y te lo guarda en el bolsillo.\n\n—Guárdalo tú. Yo siempre me dejo los papeles en el mono y luego van a la lavadora.':'En el suelo hay una alianza. El cordel sigue tenso, suspendido en el aire a la altura de una muñeca.\n\nUna voz al otro lado de la puerta pregunta quién se queda a cenar.',[[run.full?'Abrir el ascensor':'Subir a Control',()=>{if(!run.full)return control();x=70;z=6;yaw=pitch=0;jump(19)}]]);break
- case 12:panel('03:17   /   Llamada entrante','—¿Cuántos bajasteis?\n\nJúlia te mira desde el reflejo del monitor. Levanta cuatro dedos. En la cama, al fondo, un hombre levanta uno más.\n\nEn el auricular, Laia coge aire. Te espera.'+(run.rescue===1?'\n\nEn la palma de tu mano hay una moneda húmeda. Al fondo de la línea Teresa le dice a tu madre que ya puedes respirar.':run.rescue===2?'\n\nTu padre sigue en la otra línea. De pronto se oye un clic. «Ahora, Pau», susurra Teresa. «Esta parte también queda grabada».':''),[['Cuatro',()=>end(0)],['Cinco',()=>end(1)],['Colgar',()=>end(2)]])
+ case 12:panel('03:17   /   Llamada entrante','—¿Cuántos bajasteis?\n\nJúlia te mira desde el reflejo del monitor. Levanta cuatro dedos. En la cama, al fondo, un hombre levanta uno más.\n\nEn el auricular, Laia coge aire. Te espera.'+(run.airTape===true?'\n\n—Te he oído por la ventana, Pau. Ahora dímelo tú.':run.airTape===false?'\n\n—Trae la cinta. La escucharemos en el coche, como antes.':'')+(run.rescue===1?'\n\nEn la palma de tu mano hay una moneda húmeda. Al fondo de la línea Teresa le dice a tu madre que ya puedes respirar.':run.rescue===2?'\n\nTu padre sigue en la otra línea. De pronto se oye un clic. «Ahora, Pau», susurra Teresa. «Esta parte también queda grabada».':''),[['Cuatro',()=>end(0)],['Cinco',()=>end(1)],['Colgar',()=>end(2)]])
  }
 }
 function record(emit){choice=+emit;beep(emit?720:80);next()}

@@ -1,4 +1,8 @@
-# THE LAST SIGNAL — 404 · Alpha 2.1
+# THE LAST SIGNAL — 404 · Alpha 2.2
+
+## Toma diecisiete
+
+En la campaña completa, tras el patio, sigue los tres pasos del objetivo 36. La flecha te llevará de Clínica a Radio y de vuelta al cuadro antes de la llamada. Cada paso guarda tu avance. Para volver a jugarlo elige Capítulos → 09 La llamada. Las partidas anteriores que ya estaban en Control continúan en la llamada. La versión breve conserva su recorrido.
 
 ## Personajes y primeros planos
 
@@ -16,7 +20,7 @@ Abre **Pausa → Tiempos** o **Después del turno → Tiempos** para ver el tiem
 
 Los 90–120 minutos siguen siendo un objetivo pendiente de pruebas con jugadores. Los 44 textos de los expedientes suman 3.122 palabras al contar secuencias de letras o números. A 180 palabras por minuto serían unos 17 minutos solo para esos textos. No se puede deducir de ahí el tiempo de la partida completa.
 
-Para medir las órdenes de dibujo de siete escenas en Chromium usa `node perfil.cjs` después de compilar. El informe de esta versión está en QA.txt. Esta prueba no mide FPS ni sustituye las pruebas físicas.
+Para medir las órdenes de dibujo de siete escenas en Chromium usa `node perfil.cjs` después de compilar. El informe de referencia de la 2.1 está en QA.txt. Esta prueba no mide FPS ni sustituye las pruebas físicas.
 
 ## Menú y capítulos
 
