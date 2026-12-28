@@ -62,3 +62,6 @@ Objetivo interno / Alpha 1.8 / Alpha 1.9
 22 215 188
 26 120 110
 Total 1557 1299
+Touch: portrait, rotation, movement and interaction OK
+Ayuda táctil y LB, RB simulados OK
+Simulated pad: left stick, A, Start and D-pad OK
