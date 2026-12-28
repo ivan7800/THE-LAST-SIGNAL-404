@@ -1,3 +1,4 @@
+import {metrics,summary} from './balance'
 import {errands,returnWard} from './retorno'
 import {acting,bindCostume} from './retrato'
 import {courtyard,yardTargets,yardValid} from './patio'
@@ -16,7 +17,7 @@ import {route,steps} from './guia'
 import {graphics,config,profiles,change,sensitivity,vertical,deadzones,axis as stick,fullScreen,notice} from './motor'
 import {read,write,restore,key} from './guardado'
 import {cases} from './casos'
-import {boards,guide} from './mesas'
+import {boards,recovery} from './mesas'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 const $=(s:string)=>document.querySelector(s) as HTMLElement
@@ -854,12 +855,14 @@ function direct(t){
 }
 
 type Entry={read:number[],order:number[],history:string[],solved:boolean,answer?:number,skipped?:boolean}
-function fresh(full=true){return {...({} as Notebook),full,returnPart:0,airTape:undefined as boolean|undefined,eastFirst:false,rainTalk:0,tuned:0,drained:undefined as boolean|undefined,yardVersion:1,byAct:{} as Record<number,number>,links:0,rescue:0,stories:{} as Record<number,number>,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
+function fresh(full=true){return {...({} as Notebook),full,stats:metrics(),returnPart:0,airTape:undefined as boolean|undefined,eastFirst:false,rainTalk:0,tuned:0,drained:undefined as boolean|undefined,yardVersion:1,byAct:{} as Record<number,number>,links:0,rescue:0,stories:{} as Record<number,number>,ticket:"",caseMs:0,otherMs:0,elapsed:0,entries:{} as Record<number,Entry>,finished:false}}
 let run=fresh(),active=false,previous=performance.now()
 function keepTime(){
  const now=performance.now()
  if(active&&document.hasFocus()&&!document.hidden&&!run.finished){
   const dt=Math.max(0,Math.min(now-previous,2000))
+  const activity=!paused?'walk':!main.classList.contains('case')?'scene':main.dataset.task==='order'?'order':main.dataset.task==='puzzle'?'puzzle':'read'
+  run.stats[activity]+=dt
   run.elapsed+=dt
   const i=act(stage)
   run.byAct??={}
@@ -892,7 +895,18 @@ function times(back:()=>void){
  const solved=Object.values(run.entries).filter(e=>e.solved)
  const skipped=solved.filter(e=>e.skipped).length
  const mode=replaying?'Repetición':run.full?'Campaña':'Versión breve'
- panel('Tiempo por capítulo',mode+'   /   '+duration()+'\n\n'+rows.join('\n')+(run.full?'\n\nExpedientes en la partida   '+solved.length+' de 11   ·   Mecanismos saltados   '+skipped:'')+'\n\nIncluye lectura y espera con la ventana activa. No cuenta el prólogo ni la pausa.',[['Volver',back]])
+ function detail(){
+  const body=summary(run.stats,run.elapsed,duration)
+  const report=['THE LAST SIGNAL 404 · Beta 1.0',mode+' · '+(run.finished?'Finalizada':'En curso'),duration(),...rows,body,'Mecanismos saltados en la partida   '+skipped,'Tiempo en primer plano, incluye esperas.'].join('\n')
+  panel('Ritmo de partida',mode+'   /   '+duration()+'\n\n'+body+'\n\nIncluye esperas en primer plano. El informe se descarga en este dispositivo.',[
+   ['Descargar TXT',()=>{
+    const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}))
+    const a=document.createElement('a')
+    a.href=url;a.download='turno-404.txt';document.body.append(a);a.click();a.remove()
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+   }],['Volver',()=>times(back)]])
+ }
+ panel('Tiempo por capítulo',mode+'   /   '+duration()+'\n\n'+rows.join('\n')+(run.full?'\n\nExpedientes en la partida   '+solved.length+' de 11   ·   Mecanismos saltados   '+skipped:'')+'\n\nIncluye lectura y espera con la ventana activa. No cuenta el prólogo ni la pausa.',[['Volver',back],['Ver desglose',detail]])
 }
 function timing(){
  const a=run.caseMs||0,b=run.otherMs||0,old=run.elapsed-a-b
@@ -928,8 +942,9 @@ function report(){
 const layout=[[2,0,3,1],[1,3,2,0],[3,1,0,2],[2,3,1,0]]
 function investigate(i:number){
  const c=cases[i],b=boards[i],e=run.entries[i]??={read:[],order:[],history:[b.start],solved:false}
- const show=(title,body,options,task='',primary='')=>{
+ const show=(title,body,options,task='',primary='',activity='read')=>{
   panel(title,body,options)
+  main.dataset.task=activity
   main.classList.add('case')
   main.querySelector('small')!.textContent='VALLFOSCA   /   '+String(chronology.indexOf(i)+1).padStart(2,'0')+' DE '+cases.length+'    ·    '+duration()
   if(task){
@@ -945,16 +960,19 @@ function investigate(i:number){
  }
  const title=j=>c.records[j][0]
  const order=layout[i%4]
+ const resumeTask=()=>e.solved?'Tomar decisión':e.order.length===4?'Abrir mecanismo':'Ordenar fragmentos'
+ const proceed=()=>e.solved?decide():e.order.length===4?board():sort()
  function hub(){
   show(c.title,c.intro+(i===9?trace(8,'La foto del bolsillo cruje. En ella, el viejo ya lleva puesto el zapato.','En el cristal de la puerta, el niño descalzo te hace sitio en el taburete.'):i===10?trace(9,'La llave se engancha en la rejilla. Dos orejas de conejo asoman entre los barrotes.','Algo cojea por el andén. Cada dos pasos oyes el golpe de un pie desnudo.'):i===7?trace(10,'Laia te pregunta si has visto bajar a su padre. Dice que lleva media hora esperando en el andén.','En el segundo billete aparece un nombre escrito a lápiz. Laia Serra.'): '')+'\n\n'+e.read.length+' de 4 fragmentos leídos. '+(e.read.length===4?c.prompt:'Abre los fragmentos en el orden que prefieras.'),[
   ...order.map(j=>[(e.read.includes(j)?'✓  ':'')+title(j),()=>page(j)]),
-  ...(e.read.length===4?[[e.solved?'Tomar decisión':e.order.length===4?'Abrir mecanismo':'Ordenar fragmentos',()=>e.solved?decide():e.order.length===4?board():sort()]]:[]),
-  ['Guardar y salir',play]],e.read.length<4?'1 / 4 · Lee los fragmentos sin marcar.':'2 / 4 · Pulsa Ordenar fragmentos para continuar.',e.read.length<4?title(order.find(j=>!e.read.includes(j))):'Ordenar fragmentos')
+  ...(e.read.length===4?[[resumeTask(),proceed]]:[]),
+  ['Guardar y salir',play]],e.read.length<4?'1 / 4 · Lee los fragmentos sin marcar.':(e.solved?'4':e.order.length===4?'3':'2')+' / 4 · Pulsa '+resumeTask()+' para continuar.',e.read.length<4?title(order.find(j=>!e.read.includes(j))):resumeTask())
  }
  function page(j){
   if(!e.read.includes(j))e.read.push(j)
+  const onward=e.order.length===4?resumeTask():'Ir a la cronología'
   const next=order.find(k=>!e.read.includes(k))
-  show(title(j),c.records[j][1],[...(next===undefined?[]:[['Leer otro',()=>page(next)]]),['Expediente',hub],...(e.read.length===4?[['Ir a la cronología',()=>sort()]]:[])],e.read.length===4?'1 / 4 · Ya has leído todo. Ve a la cronología.':'1 / 4 · '+e.read.length+' de 4 leídos. Pulsa Leer otro.',e.read.length===4?'Ir a la cronología':'Leer otro')
+  show(title(j),c.records[j][1],[...(next===undefined?[]:[['Leer otro',()=>page(next)]]),['Expediente',hub],...(e.read.length===4?[[onward,proceed]]:[])],e.read.length===4?'Ya has leído todo. Pulsa '+onward+'.':'1 / 4 · '+e.read.length+' de 4 leídos. Pulsa Leer otro.',e.read.length===4?onward:'Leer otro')
  }
  function sort(note=''){
   show('Cronología',c.prompt+'\n\n'+(e.order.map((v,k)=>(k+1)+'   '+title(v)).join('\n')||'Elige el primer fragmento.')+'\n\n'+note,[
@@ -962,10 +980,10 @@ function investigate(i:number){
    e.order.push(j)
    if(e.order.length<4)return sort()
    if(e.order.every((v,k)=>v===k))return board()
-   e.order=e.order.slice(0,e.order.findIndex((v,k)=>v!==k));sort('Hay un salto en la historia. He conservado el inicio que encaja.')
-  }]),['Deshacer',()=>{e.order.pop();sort()}],['Pista',()=>sort(c.hint)],['Ordenar por mí',()=>{e.order=[0,1,2,3];board()}],['Expediente',hub]],'2 / 4 · Elige los títulos del primero al último. Puedes usar Ordenar por mí.')
+   run.stats.misses++;e.order=e.order.slice(0,e.order.findIndex((v,k)=>v!==k));sort('Hay un salto en la historia. He conservado el inicio que encaja.')
+  }]),['Deshacer',()=>{e.order.pop();sort()}],['Pista',()=>{run.stats.hints++;sort(c.hint)}],['Ordenar por mí',()=>{run.stats.auto++;e.order=[0,1,2,3];board()}],['Expediente',hub]],'2 / 4 · Elige los títulos del primero al último. Puedes usar Ordenar por mí.','','order')
  }
- function board(note=''){
+ function board(note='',restore=0,highlight=''){
   const pos=e.history[e.history.length-1]
   if(b.win(pos)){e.solved=true;beep(680);return decide()}
   const choices=b.moves(pos)
@@ -973,8 +991,16 @@ function investigate(i:number){
    ...choices.map(([label,state])=>[label,()=>{e.history.push(state);board()}]),
    ['Deshacer',()=>{if(e.history.length>1)e.history.pop();board()}],
    ['Reiniciar',()=>{e.history=[b.start];board()}],
-   ['Pista',()=>{const p=guide(b,pos);board(p?'Prueba con «'+p[0]+'».':'No hay salida desde aquí. Deshaz movimientos o reinicia.')}],
-   ['Saltar',()=>show('Saltar mecanismo','Conservarás los fragmentos y podrás decidir qué hacer con ellos.',[['Confirmar salto',()=>{e.solved=e.skipped=true;decide()}],['Volver',()=>board()]])],['Expediente',hub]],'3 / 4 · Resuelve el mecanismo. Pista te indica el siguiente movimiento. Saltar conserva la decisión.')
+   ['Pista',()=>{
+    run.stats.hints++
+    const plan=recovery(b,e.history)
+    if(!plan)return board('Reinicia el mecanismo para recuperar la posición inicial.')
+    const n=e.history.length-plan.keep
+    if(n)return board('Desde aquí no hay solución. Puedes retroceder '+n+(n===1?' movimiento.':' movimientos.'),plan.keep,'Recuperar ruta')
+    board('Prueba con «'+plan.path[0]+'». Quedan '+plan.path.length+' pasos en esta ruta.',0,plan.path[0])
+   }],
+   ...(restore?[['Recuperar ruta',()=>{run.stats.backs++;e.history.length=restore;board('Ruta recuperada. Puedes pedir otra pista.')}]]:[]),
+   ['Saltar',()=>show('Saltar mecanismo','Conservarás los fragmentos y podrás decidir qué hacer con ellos.',[['Confirmar salto',()=>{e.solved=e.skipped=true;decide()}],['Volver',()=>board()]])],['Expediente',hub]],'3 / 4 · Resuelve el mecanismo. Pista te indica el siguiente movimiento. Saltar conserva la decisión.',highlight,'puzzle')
  }
  function decide(){
   show(c.title,e.skipped?'La señal llega entrecortada. Aún puedes elegir.':'La señal se estabiliza. El piloto de grabación se enciende.',c.decision.map((label,j)=>[label,()=>{
@@ -999,7 +1025,7 @@ function play(){
 function panel(title,body,options:any[],home=false){
  main.classList.remove('chapters')
  main.classList.toggle('home',home);mix();setShot(title,home);paused=true;keys={};hud.hidden=true;document.exitPointerLock?.();main.classList.remove("case");main.style.display='flex'
- main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　ALPHA 2.2</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
+ main.innerHTML='<small>ESTACIÓ VALLFOSCA　 /　 −1400 M</small>'+(home?'<h1>THE LAST<br>SIGNAL<b>.</b></h1><em>404　/　BETA 1.0</em>':'<h2>'+title+'</h2>')+'<p>'+body+'</p><div></div>'
  for(let [label,action] of options){
  let btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{sound();beep();action()};main.lastElementChild!.append(btn)
  }
@@ -1020,6 +1046,7 @@ function resume(data,replay=false){
  if(!data)return menu()
  echoes.reset()
  ;[stage,x,z,yaw,pitch,choice,torch=false,april=false,run=fresh(false)]=data
+ run.stats??=metrics()
  if(!run.yardVersion){
   if(run.byAct?.[7]!==undefined){run.byAct[8]=run.byAct[7];delete run.byAct[7]}
   run.yardVersion=1
@@ -1046,7 +1073,7 @@ function selectChapter(){
    if(i>=5)initial.ticket='Pau'
    if(i>=7)initial.rescue=1
    const data=checkpoint||[stage,x,z,0,0,i>=4?1:0,i===2,i>=2,initial]
-   if(checkpoint?.[8])Object.assign(data[8],{elapsed:0,caseMs:0,otherMs:0,byAct:{},finished:false})
+   if(checkpoint?.[8])Object.assign(data[8],{stats:metrics(),elapsed:0,caseMs:0,otherMs:0,byAct:{},finished:false})
    if(stage===12){data[8].returnPart=1;data[8].drained??=false}
    const origin=checkpoint?'Conservas tus decisiones. El tiempo de la repetición empieza en cero.':i===0?'Comenzarás desde el primer objetivo.':'Este capítulo aún no tiene un punto de entrada guardado. Usarás decisiones predefinidas.'
    panel(title,location+'   /   '+String(i+1).padStart(2,'0')+' de 09\n\n'+origin+'\n\n'+(prior?'Sustituirá la repetición anterior. ':'')+'Tu campaña principal se conserva.',[

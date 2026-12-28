@@ -1,4 +1,19 @@
-Alpha 2.2 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico.
+Beta 1.0 · Chromium Linux automatizado. Tiempo y entradas simulados. Sin pruebas de hardware físico ni duración humana.
+1 La centralita 8
+1 El reloj de guardia 11
+1 La cinta cortada 6
+2 El último puente 5
+3 La receta de Mercè 7
+3 Los raíles 15
+4 Los fusibles del pozo 5
+9 La última bobina 15
+2 La ampliadora 13
+3 La consigna 9
+4 Vía muerta 5
+Objetivos por capítulo 7 · 2 · 6 · 3 · 3 · 3 · 4 · 7 · 1
+Palabras de los 44 fragmentos 3122 · Movimientos mínimos de los 11 mecanismos 99
+Retroceso desde 0356 hasta 03
+Táctil simulado, recuperación, pausa, tiempos antiguos y descarga local OK
 1 / 36   ·   Control     Lee el monitor verde Abrir investigación · E · Usar
 Resuelto La niña de la línea tres La centralita
 2 / 36   ·   Clínica     Habla con Júlia Interactuar · E · Usar
@@ -60,8 +75,6 @@ Offline, rango de audio, opciones, carga antigua y copia recuperada OK
 Diagnóstico sin WebGL OK
 19 objetivos con flecha, giros y avance manual + 6 ecos OK
 Flecha del apeadero, Drenaje y planta 0 con conexión automática OK
-Retorno, depósito en ambos estados, recarga y partida anterior OK
-Prólogo, menú adaptable, 9 capítulos, reanudación, campaña y copia intactas OK
 Referencia de la Alpha 2.1
 Etapa y órdenes de dibujo
 0 220

@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.0.0-beta · 28 de diciembre de 2026
+
+- Campaña de prueba cerrada en nueve capítulos y tres desenlaces.
+- Recuperación de mecanismos sin salida y corrección de la ayuda al retomar expedientes.
+- Desglose de tiempos y descarga local de un informe de partida. Auditoría de los once mecanismos.
+
 ## 2.2.0-alpha · 28 de diciembre de 2026
 
 - Toma diecisiete en el capítulo IX. Tres pasos guiados, dos estados de la estación y una grabación que afecta a la conversación final y al informe.
