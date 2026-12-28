@@ -1,5 +1,11 @@
 # Historial de THE LAST SIGNAL — 404
 
+## 1.0.0 · GOLD · 28 de diciembre de 2026
+
+- Versión definitiva de la campaña probada en RC 1.0. Conserva los controles, las decisiones y las partidas guardadas.
+- Identificación GOLD 1.0 en el menú y en el informe descargable. Actualización de la caché sin conexión.
+- Duración y dispositivos físicos validados por el responsable del proyecto. Sin cifras exactas ni modelos documentados.
+
 ## 1.0.0-rc.1 · 28 de diciembre de 2026
 
 - Pausa al desconectar el mando, cancelación táctil y recuperación al volver del segundo plano.

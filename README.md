@@ -1,6 +1,10 @@
-# THE LAST SIGNAL — 404 · RC 1.0
+# THE LAST SIGNAL — 404 · GOLD 1.0
 
-## RC 1.0 · Compatibilidad
+[Jugar en GitHub Pages](https://ivan7800.github.io/THE-LAST-SIGNAL-404/)
+
+Terror psicológico en primera persona para navegador. La campaña completa tiene nueve capítulos, 36 objetivos, once expedientes y tres finales. Requiere WebGL 2. Contiene luces fluctuantes y sonidos súbitos.
+
+## Compatibilidad
 
 La exploración se pausa al desconectar el mando o abandonar la ventana. Al volver, pulsa **Seguir**. Si WebGL pierde la conexión, usa **Reintentar** y luego **Continuar** para recuperar el guardado local. Si el navegador bloquea el mando o la síntesis de sonido, puedes seguir con teclado o pantalla táctil.
 
@@ -12,7 +16,7 @@ En un mecanismo sin solución, pulsa **Pista → Recuperar ruta**. Solo se desha
 
 Para medir una primera partida, elige Nueva partida y juega la campaña completa. Pausa si te ausentas. Al terminar elige **Después del turno → Tiempos → Ver desglose → Descargar TXT**. También puedes consultarlo desde Pausa. El archivo se guarda localmente y no se envía al servidor. Separa exploración, escenas y consultas, lectura de expedientes, cronologías y mecanismos. Los datos anteriores sin clasificar se muestran aparte. Las repeticiones reinician estas métricas.
 
-Antes de GOLD hay que contrastar primeras partidas completas con el objetivo de 90 minutos y revisar los capítulos con más pistas o abandonos. No se han certificado mandos ni móviles físicos.
+El responsable del proyecto confirmó la duración y las pruebas con mando y móvil físicos el 28 de diciembre de 2026. No se registraron tiempos exactos ni modelos concretos.
 
 ## Toma diecisiete
 
@@ -32,7 +36,7 @@ Las partidas que ya llegaron a la llamada siguen allí. Puedes visitar el patio 
 
 Abre **Pausa → Tiempos** o **Después del turno → Tiempos** para ver el tiempo por capítulo y los mecanismos saltados. Cada repetición nueva empieza a contar desde cero y mantiene las decisiones del punto de entrada. El tiempo de guardados anteriores se conserva sin atribuirlo a capítulos desconocidos. Las cifras incluyen lectura y espera en primer plano, excluyen prólogo y pausa y son aproximadas.
 
-Los 90–120 minutos siguen siendo un objetivo pendiente de pruebas con jugadores. Los 44 textos de los expedientes suman 3.122 palabras al contar secuencias de letras o números. A 180 palabras por minuto serían unos 17 minutos solo para esos textos. No se puede deducir de ahí el tiempo de la partida completa.
+Los 44 textos de los expedientes suman 3.122 palabras al contar secuencias de letras o números. A 180 palabras por minuto serían unos 17 minutos solo para esos textos. No se puede deducir de ahí el tiempo de la partida completa.
 
 Para medir las órdenes de dibujo de siete escenas en Chromium usa `node perfil.cjs` después de compilar. El informe de referencia de la 2.1 está en QA.txt. Esta prueba no mide FPS ni sustituye las pruebas físicas.
 
@@ -94,7 +98,7 @@ Pausa y el informe final separan el tiempo dedicado a los expedientes del resto 
 
 [Jugar en GitHub Pages](https://ivan7800.github.io/THE-LAST-SIGNAL-404/) · [Comprobar el dispositivo](https://ivan7800.github.io/THE-LAST-SIGNAL-404/comprobar.html) · [Cambios](CHANGELOG.md)
 
-Terror en primera persona en español. Requiere WebGL 2. Contiene luces fluctuantes y sonidos súbitos. La campaña completa apunta a 90 minutos pendientes de medir con jugadores.
+Terror en primera persona en español. Requiere WebGL 2. Contiene luces fluctuantes y sonidos súbitos.
 
 ## Escenas
 
@@ -151,7 +155,7 @@ La publicación sirve los archivos ya compilados de la raíz. Tras modificar có
 
 Elige **Nueva partida** para la campaña ampliada o **Versión breve** para la ruta de 0.4. Las dos usan la misma ranura. Continuar con un guardado antiguo mantiene el recorrido breve. Iniciar una partida reemplaza ese guardado.
 
-**Duración objetivo de la primera partida completa: 90 minutos.** Es una previsión de diseño. Todavía no hay una medición con jugadores. La duración real depende de la lectura, la exploración, los intentos y las ayudas utilizadas. No hay temporizadores que impidan avanzar. Los tiempos de los relojes de arena y del puente son internos a esos puzles.
+**Duración objetivo de la primera partida completa: 90 minutos.** La duración real depende de la lectura, la exploración, los intentos y las ayudas utilizadas. No hay temporizadores que impidan avanzar. Los tiempos de los relojes de arena y del puente son internos a esos puzles.
 
 ### Cómo investigar
 
@@ -191,7 +195,7 @@ Con Node 24 ejecuta npm ci y después npm run build.
 Para reproducir el recorrido en Linux, ejecuta npm test desde la raíz con Python 3 disponible y el puerto 8091 libre. La prueba usa Chromium con tiempo simulado y omite el renderizado para comprobar la lógica. Requiere un entorno aislado para el navegador sin sandbox. No mide rendimiento.
 
 ## Alcance
-Tres plantas, un recuerdo jugable, el apeadero, Drenaje y el patio, treinta y seis objetivos de exploración, cinco puzles de ruta y once investigaciones, decisiones y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Cuatro personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento. Pendientes las pruebas en dispositivos físicos y la campaña extendida.
+Tres plantas, un recuerdo jugable, el apeadero, Drenaje y el patio, treinta y seis objetivos de exploración, cinco puzles de ruta y once investigaciones, decisiones y tres desenlaces con variantes. Los diálogos y grabaciones se leen en pantalla. El sonido es ambiental y de interacción. Cuatro personajes con esqueletos articulados y animación procedural por segmentos rígidos. Sin doblaje ni captura de movimiento.
 
 ## Alpha 0.2
 El guardado de 0.1 se conserva por separado porque ha cambiado la secuencia de objetivos. Para acceder a la segunda planta, vuelve desde Clínica a Control y sigue hasta el ascensor al fondo. En la planta inferior mantén el centro del pasillo al regresar desde el pozo. Los muebles tienen colisión. Hay que acercarse y mirar hacia el objetivo para interactuar.
